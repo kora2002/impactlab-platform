@@ -1,55 +1,217 @@
+/* ─── Jetons de design : une seule source pour les couleurs, les rayons et les durées ─── */
+:root {
+  --marine: #042C53;        /* marque : menu, boutons principaux */
+  --vert: #0F6E56;          /* marque : élément actif, focus */
+  --fond: #F7F6F3;          /* blanc cassé chaud plutôt que gris froid */
+  --surface: #FFFFFF;
+  --texte: #1F2933;
+  --texte-doux: #5B6672;    /* 5,9:1 sur blanc : lisible pour les notes et les en-têtes */
+  --bordure: #E6E2DB;
+  --rayon: 12px;
+  --ombre: 0 1px 2px rgba(31, 41, 51, 0.04), 0 4px 14px rgba(31, 41, 51, 0.05);
+  --anneau: 0 0 0 3px rgba(15, 110, 86, 0.28);
+  --duree: 180ms;
+  --menu: 240px;            /* largeur du menu latéral, reprise par la marge du contenu */
+}
+
+/* Écran étroit : le menu se réduit à ses icônes pour rendre la place au contenu */
+@media (max-width: 900px) {
+  :root {
+    --menu: 72px;
+  }
+
+  .menu-texte,
+  .nav-item span {
+    display: none;
+  }
+
+  .nav-item {
+    justify-content: center;
+    padding: 11px 0;
+  }
+}
+
 * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--fond);
+  color: var(--texte);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(15, 110, 86, 0.2);
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+  transition: color var(--duree) ease-out, opacity var(--duree) ease-out;
+}
+
+/* ─── Boutons : chaque geste reçoit une réponse (survol, appui, désactivé) ─── */
+button {
+  cursor: pointer;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  padding: 6px 10px; /* défaut des boutons sans marge propre (croix de fermeture des fenêtres) : la cible reste cliquable */
+  transition: filter var(--duree) ease-out, transform var(--duree) ease-out,
+    background-color var(--duree) ease-out, box-shadow var(--duree) ease-out;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+input,
+select,
+textarea {
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color var(--duree) ease-out, box-shadow var(--duree) ease-out;
+}
+
+/* ─── Focus au clavier toujours visible ─── */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--vert);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--vert) !important; /* les champs portent leur bordure en style en ligne */
+  box-shadow: var(--anneau);
+}
+
+/* ─── Tableaux : la ligne survolée se repère d'un coup d'œil ─── */
+tbody tr {
+  transition: background-color var(--duree) ease-out;
+}
+
+tbody tr:hover {
+  background-color: rgba(4, 44, 83, 0.035);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* ─── Menu latéral ─── */
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  margin-bottom: 2px;
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13.5px;
+  transition: background-color var(--duree) ease-out, color var(--duree) ease-out;
+}
+
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.nav-item.active {
+  background: var(--vert);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(15, 110, 86, 0.35);
+}
+
+.nav-item:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+/* Lien d'évitement : visible seulement au clavier */
+.lien-evitement {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 1000;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--marine);
+  font-weight: 600;
+}
+
+.lien-evitement:focus {
+  left: 8px;
+}
+
+/* ─── Mouvement : une page qui arrive, un contenu qui se charge ─── */
+@keyframes apparition {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Pas de « forwards » : une animation de transform qui reste appliquée ancrerait
+   les fenêtres en position fixe sur la page au lieu de l'écran. */
+main > * {
+  animation: apparition 220ms ease-out;
+}
+
+@keyframes miroitement {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+.squelette {
+  border-radius: var(--rayon);
+  background: linear-gradient(90deg, #ECE9E3 25%, #F5F3EF 37%, #ECE9E3 63%);
+  background-size: 400% 100%;
+  animation: miroitement 1.4s ease infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
-  
-  body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: #f8f9fa;
-    color: #1a1a1a;
-    font-size: 14px;
-    overflow-x: hidden;
-  }
- 
-  a {
-    text-decoration: none;
-    color: inherit;
-  }
-  
-  button {
-    cursor: pointer;
-    border: none;
-    outline: none;
-  }
-  
-  input,
-  select,
-  textarea {
-    outline: none;
-    font-family: inherit;
-    font-size: 14px;
+}
+
+/* Impression des fiches, des synthèses et des procès-verbaux : A4 paysage, sans menu ni boutons */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
   }
 
-  #root {
-    min-height: 100vh;
+  aside,
+  .no-print {
+    display: none !important;
   }
 
-  /* Impression des fiches et de la synthèse Conductor : A4 paysage, sans menu ni boutons */
-  @media print {
-    @page {
-      size: A4 landscape;
-      margin: 10mm;
-    }
-
-    aside,
-    .no-print {
-      display: none !important;
-    }
-
-    main {
-      margin-left: 0 !important;
-      padding: 0 !important;
-      background: #fff !important;
-    }
+  main {
+    margin-left: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
   }
+}

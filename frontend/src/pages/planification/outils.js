@@ -21,7 +21,7 @@ export function messageErreur(err) {
   return Object.values(data).flat().join(" ");
 }
 
-// Petit bouton d'action dans une ligne de tableau (width auto : voir le « button » global de Login.css)
+// Petit bouton d'action dans une ligne de tableau
 export const btnLigne = {
   width: "auto", padding: "2px 7px", marginLeft: "4px", background: "#fff", color: "#042C53",
   border: "1px solid #d0d7de", borderRadius: "6px", fontSize: "11px", fontWeight: "600", cursor: "pointer",

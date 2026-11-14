@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
 import { login } from "../../services/authService";
 import { useAuth } from "../../contexts/AuthContext";
 import "./Login.css";
@@ -15,6 +16,7 @@ export default function Login() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [visible, setVisible] = useState(false);
 
   const handleChange = (e) => {
     setForm({
@@ -36,7 +38,10 @@ export default function Login() {
 
       navigate("/");
     } catch (err) {
-      setError("Nom d'utilisateur ou mot de passe incorrect.");
+      // Sans réponse du serveur, la saisie n'y est pour rien : on le dit
+      setError(err.response
+        ? "Identifiant ou mot de passe incorrect. Vérifiez votre saisie, puis réessayez."
+        : "Le serveur ne répond pas. Vérifiez votre connexion internet, puis réessayez.");
     } finally {
       setLoading(false);
     }
@@ -45,29 +50,34 @@ export default function Login() {
   return (
     <div className="login-page">
 
-      <div className="login-card">
+      <main className="login-card">
 
         <div className="logo">
-          <div className="logo-circle">IL</div>
+          <div className="logo-circle" aria-hidden="true">IL</div>
 
           <div>
             <h2>Impact'Lab GDC</h2>
-            <p>Plateforme de Suivi & Évaluation</p>
+            <p>Suivi, pilotage et impact</p>
           </div>
         </div>
 
-        <h1>Connexion</h1>
+        <h1>Bon retour parmi nous</h1>
+        <p className="login-intro">
+          Connectez-vous pour retrouver vos programmes et les personnes que vous accompagnez.
+        </p>
 
         <form onSubmit={handleSubmit}>
 
           <div className="form-group">
 
-            <label>Nom d'utilisateur</label>
+            <label htmlFor="username">Votre identifiant</label>
 
             <input
+              id="username"
               type="text"
               name="username"
-              placeholder="admin"
+              autoComplete="username"
+              autoFocus
               value={form.username}
               onChange={handleChange}
               required
@@ -77,35 +87,52 @@ export default function Login() {
 
           <div className="form-group">
 
-            <label>Mot de passe</label>
+            <label htmlFor="password">Votre mot de passe</label>
 
-            <input
-              type="password"
-              name="password"
-              placeholder="********"
-              value={form.password}
-              onChange={handleChange}
-              required
-            />
+            <div className="login-secret">
+              <input
+                id="password"
+                type={visible ? "text" : "password"}
+                name="password"
+                autoComplete="current-password"
+                value={form.password}
+                onChange={handleChange}
+                required
+              />
+              <button
+                type="button"
+                className="login-oeil"
+                onClick={() => setVisible(!visible)}
+                aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                aria-pressed={visible}
+              >
+                {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+              </button>
+            </div>
 
           </div>
 
           {error && (
-            <div className="error">
+            <div className="error" role="alert">
               {error}
             </div>
           )}
 
           <button
             type="submit"
+            className="login-valider"
             disabled={loading}
           >
-            {loading ? "Connexion..." : "Se connecter"}
+            {loading ? "Connexion en cours…" : "Se connecter"}
           </button>
 
         </form>
 
-      </div>
+        <p className="login-aide">
+          Un souci pour vous connecter ? Parlez-en à la personne qui gère vos accès.
+        </p>
+
+      </main>
 
     </div>
   );

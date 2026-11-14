@@ -36,8 +36,10 @@ export function useDonnees(url, params) {
       .catch((err) => {
         if (!actif) return;
         const erreur = err.response?.status === 403
-          ? "Accès non autorisé pour votre rôle."
-          : err.response?.status === 404 ? "Fiche introuvable." : "Erreur de chargement.";
+          ? "Cette page n'est pas ouverte à votre profil. Si vous en avez besoin, parlez-en à la direction."
+          : err.response?.status === 404
+            ? "Cette fiche est introuvable. Elle a peut-être été supprimée."
+            : "Le chargement n'a pas abouti. Vérifiez votre connexion, puis réessayez.";
         setEtat({ requete, data: null, erreur });
       });
     return () => { actif = false; };
@@ -64,23 +66,22 @@ export function telecharger(url, nomFichier) {
 
 export const s = {
   entete:        { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", gap: "1rem", flexWrap: "wrap" },
-  titre:         { fontSize: "22px", fontWeight: "700", color: "#1a1a1a" },
-  sousTitre:     { fontSize: "13px", color: "#666", marginTop: "4px" },
-  carte:         { background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" },
-  titreCarte:    { fontWeight: "600", fontSize: "14px", color: "#1a1a1a", marginBottom: "0.75rem" },
-  centre:        { padding: "2rem", textAlign: "center", color: "#666" },
+  titre:         { fontSize: "23px", fontWeight: "700", color: "var(--texte)", lineHeight: 1.25 },
+  sousTitre:     { fontSize: "13.5px", color: "var(--texte-doux)", marginTop: "4px" },
+  carte:         { background: "var(--surface)", borderRadius: "var(--rayon)", padding: "1.25rem", border: "1px solid var(--bordure)", boxShadow: "var(--ombre)" },
+  titreCarte:    { fontWeight: "600", fontSize: "14.5px", color: "var(--texte)", marginBottom: "0.75rem" },
+  centre:        { padding: "2rem", textAlign: "center", color: "var(--texte-doux)" },
   erreur:        { ...TEINTES.rouge, padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },
   succes:        { ...TEINTES.vert, padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },
   avertissement: { ...TEINTES.orange, padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },
   table:         { width: "100%", borderCollapse: "collapse" },
-  th:            { textAlign: "left", padding: "8px 10px", fontSize: "11px", fontWeight: "600", color: "#666", borderBottom: "2px solid #f0f0f0", textTransform: "uppercase", whiteSpace: "nowrap" },
-  td:            { padding: "8px 10px", fontSize: "13px", color: "#444", borderBottom: "1px solid #f5f5f5", verticalAlign: "middle" },
-  lien:          { color: BLEU_BANDEAU, fontWeight: "600", textDecoration: "underline" },
-  // width « auto » : Login.css pose un « button { width: 100% } » global qui s'applique à toute l'application
-  btnPrimaire:   { width: "auto", padding: "9px 16px", background: "#042C53", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "13px", border: "none", cursor: "pointer" },
-  btnSecondaire: { width: "auto", padding: "8px 14px", background: "#fff", color: "#042C53", borderRadius: "8px", fontWeight: "600", fontSize: "13px", border: "1px solid #d0d7de", cursor: "pointer" },
-  champ:         { padding: "8px 10px", border: "1px solid #d0d7de", borderRadius: "8px", fontSize: "13px", background: "#fff" },
+  th:            { textAlign: "left", padding: "9px 10px", fontSize: "11.5px", fontWeight: "600", color: "var(--texte-doux)", borderBottom: "2px solid var(--bordure)", textTransform: "uppercase", letterSpacing: "0.03em", whiteSpace: "nowrap" },
+  td:            { padding: "9px 10px", fontSize: "13.5px", color: "var(--texte)", borderBottom: "1px solid #F1EEE9", verticalAlign: "middle" },
+  lien:          { color: BLEU_BANDEAU, fontWeight: "600", textDecoration: "underline", textUnderlineOffset: "2px" },
+  btnPrimaire:   { padding: "10px 18px", background: "var(--marine)", color: "#fff", borderRadius: "10px", fontWeight: "600", fontSize: "13.5px", border: "none", cursor: "pointer", boxShadow: "0 2px 6px rgba(4,44,83,0.18)" },
+  btnSecondaire: { padding: "9px 16px", background: "var(--surface)", color: "var(--marine)", borderRadius: "10px", fontWeight: "600", fontSize: "13.5px", border: "1px solid #CFD6DD", cursor: "pointer" },
+  champ:         { padding: "9px 11px", border: "1px solid #CFD6DD", borderRadius: "10px", fontSize: "13.5px", background: "var(--surface)" },
   grille:        (colonnes) => ({ display: "grid", gridTemplateColumns: `repeat(${colonnes}, minmax(0, 1fr))`, gap: "1rem", marginBottom: "1rem" }),
   bandeau:       { background: BLEU_BANDEAU, color: "#fff", borderRadius: "12px", padding: "1rem 1.25rem", display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", gap: "1rem", flexWrap: "wrap" },
-  note:          { fontSize: "12px", color: "#666" },
+  note:          { fontSize: "12.5px", color: "var(--texte-doux)" },
 };

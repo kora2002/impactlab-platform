@@ -1,31 +1,49 @@
 import { NavLink } from "react-router-dom";
+import {
+  Building2, ClipboardList, Compass, FilePenLine, Folder, GraduationCap,
+  LayoutDashboard, LogOut, Map as IconePlan, Plug, TrendingUp, Users, Wallet,
+} from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 
 // ─── Navigation avec permissions par rôle ─────────────────────────────────────
 
 const navItems = [
-  { path: "/",             label: "Dashboard",       icon: "📊", roles: ["direction", "merl"] },
-  { path: "/beneficiaires",label: "Bénéficiaires",   icon: "👥", roles: ["direction", "merl", "responsable", "terrain"] },
-  { path: "/programmes",   label: "Programmes",      icon: "📋", roles: ["direction", "merl", "responsable", "terrain"] },
-  { path: "/inscriptions", label: "Inscriptions",    icon: "📝", roles: ["direction", "merl", "responsable", "terrain"] },
-  { path: "/suivi",        label: "Suivi Insertion", icon: "📈", roles: ["direction", "merl"] },
-  { path: "/conductor",    label: "Suivi Conductor", icon: "🧭", roles: ["direction", "merl", "responsable"] },
-  { path: "/planification", label: "Planification",  icon: "🗺️", roles: ["direction", "merl", "responsable", "finances"] },
-  { path: "/structures",   label: "Structures",      icon: "🏢", roles: ["direction", "merl", "terrain"] },
-  { path: "/academy", label: "Academy", icon: "🎓", roles: ["direction", "merl", "responsable", "terrain"] },
-  { path: "/connecteurs", label: "Connecteurs", icon: "🔌", roles: ["direction"] },
+  { path: "/",              label: "Tableau de bord",   icon: LayoutDashboard, roles: ["direction", "merl"] },
+  { path: "/beneficiaires", label: "Bénéficiaires",     icon: Users,           roles: ["direction", "merl", "responsable", "terrain"] },
+  { path: "/programmes",    label: "Programmes",        icon: ClipboardList,   roles: ["direction", "merl", "responsable", "terrain"] },
+  { path: "/inscriptions",  label: "Inscriptions",      icon: FilePenLine,     roles: ["direction", "merl", "responsable", "terrain"] },
+  { path: "/suivi",         label: "Suivi d'insertion", icon: TrendingUp,      roles: ["direction", "merl"] },
+  { path: "/conductor",     label: "Suivi Conductor",   icon: Compass,         roles: ["direction", "merl", "responsable"] },
+  { path: "/planification", label: "Planification",     icon: IconePlan,       roles: ["direction", "merl", "responsable", "finances"] },
+  { path: "/structures",    label: "Structures",        icon: Building2,       roles: ["direction", "merl", "terrain"] },
+  { path: "/academy",       label: "Academy",           icon: GraduationCap,   roles: ["direction", "merl", "responsable", "terrain"] },
+  { path: "/connecteurs",   label: "Connecteurs",       icon: Plug,            roles: ["direction"] },
 ];
 
 const navBottom = [
-  { path: "/financements", label: "Financements", icon: "💰", roles: ["direction", "finances"] },
-  { path: "/documents",    label: "Documents",    icon: "📁", roles: ["direction", "merl", "responsable", "terrain", "finances"] },
+  { path: "/financements", label: "Financements", icon: Wallet, roles: ["direction", "finances"] },
+  { path: "/documents",    label: "Documents",    icon: Folder, roles: ["direction", "merl", "responsable", "terrain", "finances"] },
 ];
+
+// Le rôle tel qu'on le dirait à un collègue, pas son code technique
+const ROLES = {
+  direction: "Direction", responsable: "Responsable de programme", merl: "Suivi-évaluation",
+  finances: "Finances", terrain: "Équipe terrain",
+};
 
 // ─── Composant ────────────────────────────────────────────────────────────────
 
 export default function Sidebar() {
   const { deconnexion, utilisateur } = useAuth();
   const role = utilisateur?.role || "";
+  const nom = utilisateur?.nom || utilisateur?.username || "";
+
+  const liens = (items) => items.filter((item) => item.roles.includes(role)).map(({ path, label, icon: Icone }) => (
+    <NavLink key={path} to={path} end={path === "/"} className="nav-item" title={label}>
+      <Icone size={18} strokeWidth={1.75} aria-hidden="true" />
+      <span>{label}</span>
+    </NavLink>
+  ));
 
   return (
     <aside style={styles.sidebar}>
@@ -33,59 +51,31 @@ export default function Sidebar() {
       {/* ── Logo ── */}
       <div style={styles.logo}>
         <div style={styles.logoCircle}>IL</div>
-        <div>
+        <div className="menu-texte">
           <div style={styles.logoTitle}>Impact'Lab GDC</div>
-          <div style={styles.logoSub}>CRM / M&E</div>
+          <div style={styles.logoSub}>Suivi, pilotage et impact</div>
         </div>
       </div>
 
-      {/* ── Navigation principale ── */}
-      <nav style={styles.nav}>
-        <div style={styles.navSection}>Menu principal</div>
-        {navItems.filter(item => item.roles.includes(role)).map((item) => (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            end={item.path === "/"}
-            style={({ isActive }) => ({
-              ...styles.navItem,
-              ...(isActive ? styles.navItemActive : {}),
-            })}
-          >
-            <span>{item.icon}</span>
-            <span>{item.label}</span>
-          </NavLink>
-        ))}
-
-        <div style={{ ...styles.navSection, marginTop: "1.5rem" }}>Gestion</div>
-        {navBottom.filter(item => item.roles.includes(role)).map((item) => (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            style={({ isActive }) => ({
-              ...styles.navItem,
-              ...(isActive ? styles.navItemActive : {}),
-            })}
-          >
-            <span>{item.icon}</span>
-            <span>{item.label}</span>
-          </NavLink>
-        ))}
+      {/* ── Navigation ── */}
+      <nav style={styles.nav} aria-label="Menu principal">
+        <div className="menu-texte" style={styles.navSection}>Au quotidien</div>
+        {liens(navItems)}
+        <div className="menu-texte" style={{ ...styles.navSection, marginTop: "1.5rem" }}>Gestion</div>
+        {liens(navBottom)}
       </nav>
 
-      {/* ── Utilisateur connecté ── */}
+      {/* ── Personne connectée ── */}
       <div style={styles.userZone}>
         <div style={styles.userInfo}>
-          <div style={styles.userAvatar}>
-            {utilisateur?.username?.charAt(0).toUpperCase()}
-          </div>
-          <div>
-            <div style={styles.userName}>{utilisateur?.username}</div>
-            <div style={styles.userRole}>{utilisateur?.role}</div>
+          <div style={styles.userAvatar} aria-hidden="true">{nom.charAt(0).toUpperCase()}</div>
+          <div className="menu-texte" style={{ minWidth: 0 }}>
+            <div style={styles.userName}>{nom}</div>
+            <div style={styles.userRole}>{ROLES[role] || role}</div>
           </div>
         </div>
-        <button onClick={deconnexion} style={styles.logoutBtn}>
-          Déconnexion
+        <button onClick={deconnexion} style={styles.logoutBtn} title="Se déconnecter" aria-label="Se déconnecter">
+          <LogOut size={15} strokeWidth={1.75} aria-hidden="true" /> <span className="menu-texte">Se déconnecter</span>
         </button>
       </div>
     </aside>
@@ -94,9 +84,8 @@ export default function Sidebar() {
 
 const styles = {
   sidebar: {
-    width: "230px",
-    background: "#042C53",
-    borderRight: "none",
+    width: "var(--menu)",
+    background: "linear-gradient(180deg, #042C53 0%, #05345F 100%)",
     display: "flex",
     flexDirection: "column",
     height: "100vh",
@@ -113,9 +102,9 @@ const styles = {
     borderBottom: "1px solid rgba(255,255,255,0.1)",
   },
   logoCircle: {
-    width: "36px",
-    height: "36px",
-    borderRadius: "10px",
+    width: "38px",
+    height: "38px",
+    borderRadius: "12px",
     background: "#0F6E56",
     color: "#fff",
     display: "flex",
@@ -125,34 +114,17 @@ const styles = {
     fontSize: "14px",
     flexShrink: 0,
   },
-  logoTitle: { fontWeight: "600", fontSize: "14px", color: "#ffffff" },
-  logoSub:   { fontSize: "11px", color: "rgba(255,255,255,0.6)" },
+  logoTitle: { fontWeight: "600", fontSize: "14.5px", color: "#ffffff" },
+  logoSub:   { fontSize: "11.5px", color: "rgba(255,255,255,0.7)" },
   nav:       { flex: 1, padding: "1rem 0.75rem", overflowY: "auto" },
   navSection: {
     fontSize: "11px",
-    color: "rgba(255,255,255,0.4)",
+    color: "rgba(255,255,255,0.6)",
     fontWeight: "600",
     textTransform: "uppercase",
-    letterSpacing: "0.05em",
-    padding: "0 0.25rem",
-    marginBottom: "6px",
-  },
-  navItem: {
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-    padding: "9px 12px",
-    borderRadius: "8px",
-    color: "rgba(255,255,255,0.7)",
-    fontSize: "13px",
-    marginBottom: "2px",
-    transition: "background 0.15s",
-    textDecoration: "none",
-  },
-  navItemActive: {
-    background: "#0F6E56",
-    color: "#ffffff",
-    fontWeight: "600",
+    letterSpacing: "0.06em",
+    padding: "0 0.5rem",
+    marginBottom: "8px",
   },
   userZone: {
     padding: "1rem",
@@ -162,11 +134,11 @@ const styles = {
     display: "flex",
     alignItems: "center",
     gap: "10px",
-    marginBottom: "10px",
+    marginBottom: "12px",
   },
   userAvatar: {
-    width: "32px",
-    height: "32px",
+    width: "36px",
+    height: "36px",
     borderRadius: "50%",
     background: "#0F6E56",
     color: "#fff",
@@ -174,20 +146,23 @@ const styles = {
     alignItems: "center",
     justifyContent: "center",
     fontWeight: "600",
-    fontSize: "13px",
+    fontSize: "14px",
     flexShrink: 0,
   },
-  userName:  { fontSize: "13px", fontWeight: "500", color: "#ffffff" },
-  userRole:  { fontSize: "11px", color: "rgba(255,255,255,0.6)", textTransform: "capitalize" },
+  userName:  { fontSize: "13.5px", fontWeight: "600", color: "#ffffff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+  userRole:  { fontSize: "11.5px", color: "rgba(255,255,255,0.7)" },
   logoutBtn: {
     width: "100%",
-    padding: "8px",
+    padding: "9px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "8px",
     background: "rgba(255,255,255,0.1)",
     color: "#ffffff",
-    borderRadius: "8px",
-    fontSize: "12px",
+    borderRadius: "10px",
+    fontSize: "12.5px",
     fontWeight: "500",
-    textAlign: "center",
     border: "1px solid rgba(255,255,255,0.2)",
     cursor: "pointer",
   },

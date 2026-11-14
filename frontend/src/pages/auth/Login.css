@@ -1,114 +1,144 @@
+/* Tout est confiné à .login-page : ce fichier est chargé pour toute l'application,
+   une règle « button » nue y redessinait chaque bouton de chaque page. */
+
 .login-page {
     min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    background: 
+    padding: 16px;
+    background:
         linear-gradient(135deg, rgba(4, 44, 83, 0.85), rgba(15, 110, 86, 0.85)),
         url('https://images.unsplash.com/photo-1531482615713-2afd69097998?w=1920&q=80') center/cover no-repeat;
 }
 
-.login-card {
-    width: 420px;
-    background: white;
-    border-radius: 16px;
-    padding: 40px;
+.login-page .login-card {
+    width: 100%;
+    max-width: 430px;
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 40px 36px 32px;
     box-shadow: 0 20px 60px rgba(4, 44, 83, 0.25);
+    animation: apparition 320ms ease-out;
 }
 
-.logo {
+.login-page .logo {
     display: flex;
     align-items: center;
-    gap: 15px;
-    margin-bottom: 30px;
+    gap: 14px;
+    margin-bottom: 28px;
 }
 
-.logo-circle {
-    width: 50px;
-    height: 50px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #042C53, #0F6E56);
+.login-page .logo-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--marine), var(--vert));
     color: white;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: bold;
-    font-size: 20px;
-}
-
-.logo h2 {
-    margin: 0;
-    color: #042C53;
+    font-weight: 700;
     font-size: 18px;
 }
 
-.logo p {
-    margin: 0;
-    color: #888;
-    font-size: 12px;
+.login-page .logo h2 {
+    color: var(--marine);
+    font-size: 17px;
 }
 
-.login-card h1 {
-    margin-bottom: 25px;
-    color: #042C53;
+.login-page .logo p {
+    color: var(--texte-doux);
+    font-size: 12.5px;
+}
+
+.login-page .login-card h1 {
+    color: var(--marine);
     font-size: 26px;
     font-weight: 700;
+    line-height: 1.25;
 }
 
-.form-group {
+.login-page .login-intro {
+    margin: 8px 0 26px;
+    color: var(--texte-doux);
+    font-size: 14.5px;
+}
+
+.login-page .form-group {
     display: flex;
     flex-direction: column;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
 
-.form-group label {
-    margin-bottom: 8px;
+.login-page .form-group label {
+    margin-bottom: 7px;
     font-weight: 600;
-    color: #333;
+    color: var(--texte);
     font-size: 14px;
 }
 
-.form-group input {
-    padding: 12px 14px;
-    border: 1.5px solid #e0e0e0;
-    border-radius: 8px;
-    font-size: 14px;
-    background: #fafafa;
-    transition: border-color 0.2s;
-}
-
-.form-group input:focus {
-    outline: none;
-    border-color: #0F6E56;
-    background: white;
-}
-
-button {
+.login-page .form-group input {
     width: 100%;
-    padding: 13px;
-    background: linear-gradient(135deg, #042C53, #0F6E56);
+    padding: 13px 14px;
+    border: 1.5px solid var(--bordure);
+    border-radius: 10px;
+    font-size: 16px; /* 16px : pas de zoom automatique à la saisie sur téléphone */
+    background: #FBFAF8;
+}
+
+.login-page .form-group input:focus {
+    background: var(--surface);
+}
+
+.login-page .login-secret {
+    position: relative;
+}
+
+.login-page .login-secret input {
+    padding-right: 48px;
+}
+
+.login-page .login-oeil {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+    display: flex;
+    padding: 11px;
+    border-radius: 8px;
+    background: none;
+    color: var(--texte-doux);
+}
+
+.login-page .login-oeil:active {
+    transform: translateY(-50%); /* le décalage d'appui global ferait sauter l'icône */
+}
+
+.login-page .login-valider {
+    width: 100%;
+    margin-top: 6px;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--marine), var(--vert));
     color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 15px;
+    border-radius: 10px;
+    font-size: 15.5px;
     font-weight: 600;
-    cursor: pointer;
-    transition: opacity 0.2s;
+    box-shadow: 0 6px 16px rgba(4, 44, 83, 0.22);
 }
 
-button:hover {
-    opacity: 0.9;
-}
-
-button:disabled {
-    opacity: 0.6;
-}
-
-.error {
+.login-page .error {
     background: #FDECEC;
-    color: #C62828;
-    padding: 12px;
-    border-radius: 8px;
-    margin-bottom: 20px;
+    color: #A3261B;
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    font-size: 13.5px;
+}
+
+.login-page .login-aide {
+    margin-top: 22px;
+    text-align: center;
+    color: var(--texte-doux);
     font-size: 13px;
 }

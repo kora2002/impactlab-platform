@@ -22,8 +22,16 @@ export function Carte({ titre, children, style }) {
 
 /** Attend la ressource de useDonnees, puis appelle children(data). */
 export function Etat({ ressource, children }) {
-  if (ressource.chargement) return <div style={s.centre}>Chargement…</div>;
-  if (ressource.erreur) return <div style={s.erreur}>{ressource.erreur}</div>;
+  // Une silhouette qui miroite annonce le contenu ; une erreur propose toujours de réessayer
+  if (ressource.chargement) return <div className="squelette" style={{ height: "160px" }} role="status" aria-label="Chargement en cours" />;
+  if (ressource.erreur) {
+    return (
+      <div style={{ ...s.erreur, display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap" }} role="alert">
+        <span>{ressource.erreur}</span>
+        <button className="no-print" style={{ ...s.btnSecondaire, padding: "5px 12px" }} onClick={ressource.recharger}>Réessayer</button>
+      </div>
+    );
+  }
   return children(ressource.data);
 }
 
@@ -43,7 +51,7 @@ export function Barre({ taux, repere, couleur = BLEU_BARRE, hauteur = 10 }) {
 /** Barre empilée à 100 %. segments : [{ libelle, valeur, couleur }]. La légende porte les chiffres. */
 export function BarreEmpilee({ segments }) {
   const total = segments.reduce((somme, segment) => somme + segment.valeur, 0);
-  if (!total) return <div style={s.note}>Aucune donnée.</div>;
+  if (!total) return <div style={s.note}>Pas encore de données à afficher.</div>;
   return (
     <div>
       <div style={{ display: "flex", height: "18px", borderRadius: "6px", overflow: "hidden" }}>
@@ -84,7 +92,7 @@ export function Presence({ taux, seuil = 0.7 }) {
 }
 
 export function TableJP({ jps, avecJL = false }) {
-  if (!jps.length) return <div style={s.centre}>Aucun Jeune Pair.</div>;
+  if (!jps.length) return <div style={s.centre}>Aucun Jeune Pair à afficher pour l'instant.</div>;
   const colonnes = ["Nom", "Genre", "Âge", "Cohorte", ...(avecJL ? ["Classe", "Jeune Leader"] : []), "Présence", "Statut", "Alerte"];
   return (
     <table style={s.table}>
