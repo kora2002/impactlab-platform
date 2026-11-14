@@ -39,4 +39,7 @@ urlpatterns = [
 
     # API Suivi DOT Conductor
     path('api/conductor/', include('apps.conductor.urls')),
+
+    # API Planification IMPACT'LAB 360 (plan stratégique, MAB, PTBA)
+    path('api/planification/', include('apps.planification.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

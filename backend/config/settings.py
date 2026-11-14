@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "apps.documents",
     "apps.dashboard",   # Supprimer si l'application n'existe pas
     "apps.conductor",
+    "apps.planification",
 ]
 
 # ==========================================================

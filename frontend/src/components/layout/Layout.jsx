@@ -9,6 +9,7 @@ export default function Layout() {
         style={{
           marginLeft: "230px",
           flex: 1,
+          minWidth: 0, // sans cela un tableau large élargit toute la page, que « overflow-x: hidden » du body rogne
           padding: "1.5rem",
           background: "#f8f9fa",
           minHeight: "100vh",

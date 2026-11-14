@@ -35,6 +35,16 @@ class LectureResponsableEcritureMERL(BasePermission):
         return request.user.role in ['direction', 'merl']
 
 
+class LecturePilotageEcriturePlanification(BasePermission):
+    """Lecture : Direction, MERL, Responsable ou Finances. Écriture : Direction, Responsable ou Finances."""
+    def has_permission(self, request, view):
+        if not request.user.is_authenticated:
+            return False
+        if request.method in ['GET', 'HEAD', 'OPTIONS']:
+            return request.user.role in ['direction', 'merl', 'responsable', 'finances']
+        return request.user.role in ['direction', 'responsable', 'finances']
+
+
 class LectureSeulementSaufDirection(BasePermission):
     """Lecture pour tous, écriture pour Direction seulement"""
     def has_permission(self, request, view):
