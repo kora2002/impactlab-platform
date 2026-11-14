@@ -41,6 +41,12 @@ DATABASE_USER=impactlab_user
 DATABASE_PASSWORD=impactlab2026
 DATABASE_HOST=localhost
 DATABASE_PORT=5432
+# Connecteurs externes (demander les valeurs à l'équipe)
+ASSO_PRO_USERNAME=
+ASSO_PRO_PASSWORD=
+SAGEO_EMAIL=
+SAGEO_PASSWORD=
+MOODLE_TOKEN=
 
 # 5. Créer la base de données PostgreSQL
 psql -U postgres -c "CREATE DATABASE impactlab_db;"

@@ -1,16 +1,18 @@
+import os
 import requests
 from .models import Structure
 
+# Identifiants lus dans backend/.env (chargé par config/settings.py)
 ASSO_PRO_BASE_URL = "https://addj.impactlab-cilis.org/api"
-ASSO_PRO_USERNAME = "crm_service"
-ASSO_PRO_PASSWORD = "fwTXAxfmpkqdUgtXtXrhm25GKkG2"
+ASSO_PRO_USERNAME = os.getenv("ASSO_PRO_USERNAME")
+ASSO_PRO_PASSWORD = os.getenv("ASSO_PRO_PASSWORD")
 
 SAGEO_BASE_URL = "https://api-sageo.impactlab-cilis.org/api/v1"
-SAGEO_EMAIL    = "crm-sageo@impactlab-cilis.org"
-SAGEO_PASSWORD = "JjSaeSRhZuwpbzRWPCZqFRJMt5qp"
+SAGEO_EMAIL    = os.getenv("SAGEO_EMAIL")
+SAGEO_PASSWORD = os.getenv("SAGEO_PASSWORD")
 
 MOODLE_BASE_URL = "https://academy.impactlab-cilis.org/webservice/rest/server.php"
-MOODLE_TOKEN    = "6e5d883d537c460e1054f7ab2cd57c54"
+MOODLE_TOKEN    = os.getenv("MOODLE_TOKEN")
 
 
 
