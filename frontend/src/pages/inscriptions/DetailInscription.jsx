@@ -91,7 +91,7 @@ export default function DetailInscription() {
   };
 
   const progressionColors = {
-    en_cours:         { background: "#E6F1FB", color: "#042C53" },
+    en_cours:         { background: "#E6F1FB", color: "#1F75BE" },
     termine:          { background: "#ECFDF5", color: "#065F46" },
     abandonne:        { background: "#FEF2F2", color: "#B91C1C" },
     en_attente_valid: { background: "#FEF9EC", color: "#92400E" },
@@ -169,7 +169,7 @@ export default function DetailInscription() {
               return prochaine ? (
                 <button
                   onClick={() => handleAvancer(prochaine.etape)}
-                  style={{ ...s.btnAction, background: "#E6F1FB", color: "#042C53", border: "1px solid #BFDBFE" }}
+                  style={{ ...s.btnAction, background: "#E6F1FB", color: "#1F75BE", border: "1px solid #BFDBFE" }}
                 >
                   ➡ Passer à : {prochaine.etape_nom}
                 </button>
@@ -238,7 +238,7 @@ const s = {
   card:             { background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0" },
   cardTitle:        { fontWeight: "600", fontSize: "14px", color: "#1a1a1a", marginBottom: "1rem" },
   badge:            { padding: "6px 14px", borderRadius: "20px", fontSize: "13px", fontWeight: "600" },
-  btnPrimary:       { padding: "10px 18px", background: "#1F4E5F", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
+  btnPrimary:       { padding: "10px 18px", background: "#1F75BE", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
   btnSecondary:     { padding: "8px 14px", background: "#f0f0f0", color: "#333", borderRadius: "8px", fontSize: "13px", border: "none", cursor: "pointer" },
   btnAction:        { width: "100%", padding: "12px", borderRadius: "8px", fontWeight: "600", fontSize: "14px", cursor: "pointer", textAlign: "left" },
   alertSuccess:     { background: "#ECFDF5", color: "#065F46", padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },

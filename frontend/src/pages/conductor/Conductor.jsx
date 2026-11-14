@@ -70,7 +70,7 @@ const styles = {
   onglet: (actif) => ({
     width: "auto", borderRadius: 0,
     padding: "9px 16px", fontSize: "13px", fontWeight: "600", background: "none", cursor: "pointer",
-    color: actif ? "#042C53" : "#666", border: "none",
-    borderBottom: actif ? "3px solid #0F6E56" : "3px solid transparent", marginBottom: "-2px",
+    color: actif ? "#1F75BE" : "#666", border: "none",
+    borderBottom: actif ? "3px solid #2A7A22" : "3px solid transparent", marginBottom: "-2px",
   }),
 };

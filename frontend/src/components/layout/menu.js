@@ -1,0 +1,52 @@
+import {
+  Building2, ClipboardList, Compass, FilePenLine, Folder, GraduationCap,
+  LayoutDashboard, Map as IconePlan, Plug, TrendingUp, Users, Wallet,
+} from "lucide-react";
+
+// Le rôle tel qu'on le dirait à un collègue, pas son code technique
+export const ROLES = {
+  direction: "Direction", responsable: "Responsable de programme", merl: "Suivi-évaluation",
+  finances: "Finances", terrain: "Équipe terrain",
+};
+
+const EQUIPES = ["direction", "merl", "responsable", "terrain"];
+const PILOTAGE = ["direction", "merl", "responsable", "finances"];
+
+// Rubriques calquées sur les blocs du cahier des charges IMPACT'LAB 360 ; chaque lien porte les rôles qui y ont accès.
+const RUBRIQUES = [
+  { label: "Planification", icon: IconePlan, liens: [
+    { path: "/planification", label: "Plan stratégique", icon: IconePlan, roles: PILOTAGE },
+    { path: "/programmes", label: "Programmes", icon: ClipboardList, roles: EQUIPES },
+  ] },
+  { label: "Accompagnement", icon: Users, liens: [
+    { path: "/beneficiaires", label: "Bénéficiaires", icon: Users, roles: EQUIPES },
+    { path: "/inscriptions", label: "Inscriptions", icon: FilePenLine, roles: EQUIPES },
+    { path: "/structures", label: "Structures", icon: Building2, roles: ["direction", "merl", "terrain"] },
+    { path: "/academy", label: "Academy", icon: GraduationCap, roles: EQUIPES },
+  ] },
+  { label: "Impact", icon: TrendingUp, liens: [
+    { path: "/impact", label: "Tableau de bord", icon: LayoutDashboard, roles: ["direction", "merl"] },
+    { path: "/suivi", label: "Suivi d'insertion", icon: TrendingUp, roles: ["direction", "merl"] },
+    { path: "/conductor", label: "Suivi Conductor", icon: Compass, roles: ["direction", "merl", "responsable"] },
+  ] },
+  { label: "Ressources", icon: Wallet, liens: [
+    { path: "/financements", label: "Financements", icon: Wallet, roles: ["direction", "finances"] },
+    { path: "/documents", label: "Documents", icon: Folder, roles: [...EQUIPES, "finances"] },
+  ] },
+  { label: "Administration", icon: Plug, liens: [
+    { path: "/connecteurs", label: "Connecteurs", icon: Plug, roles: ["direction"] },
+  ] },
+];
+
+/** Les rubriques qu'un rôle voit, sans les liens qui ne lui sont pas ouverts. */
+export const rubriquesPour = (role) => RUBRIQUES
+  .map((rubrique) => ({ ...rubrique, liens: rubrique.liens.filter((lien) => lien.roles.includes(role)) }))
+  .filter((rubrique) => rubrique.liens.length);
+
+// Les écrans du quotidien, par ordre d'usage : barre du téléphone et accès rapides de l'accueil
+const QUOTIDIEN = ["/beneficiaires", "/inscriptions", "/financements", "/conductor", "/planification", "/documents"];
+
+export const raccourcisPour = (role, nombre) => {
+  const liens = rubriquesPour(role).flatMap((rubrique) => rubrique.liens);
+  return QUOTIDIEN.map((path) => liens.find((lien) => lien.path === path)).filter(Boolean).slice(0, nombre);
+};

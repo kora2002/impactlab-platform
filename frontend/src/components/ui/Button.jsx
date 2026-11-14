@@ -18,7 +18,7 @@ export default function Button({
     };
   
     const variants = {
-      primary: { background: "#1F4E5F", color: "#fff" },
+      primary: { background: "#1F75BE", color: "#fff" },
       secondary: { background: "#f0f0f0", color: "#333" },
       danger: { background: "#FEF2F2", color: "#B91C1C" },
       success: { background: "#ECFDF5", color: "#065F46" },

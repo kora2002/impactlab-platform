@@ -107,7 +107,7 @@ export default function Connecteurs() {
         {["1. Configurer l'API", "2. Mapper les champs", "3. Résultat"].map((label, i) => (
           <div key={i} style={{
             ...s.etape,
-            background: etape === i + 1 ? "#042C53" : etape > i + 1 ? "#0F6E56" : "#f0f0f0",
+            background: etape === i + 1 ? "#1F75BE" : etape > i + 1 ? "#2A7A22" : "#f0f0f0",
             color: etape >= i + 1 ? "#fff" : "#888",
           }}>
             {label}
@@ -259,7 +259,7 @@ export default function Connecteurs() {
         <div style={s.card}>
           <div style={{ textAlign: "center", padding: "2rem" }}>
             <div style={{ fontSize: "48px", marginBottom: "1rem" }}>✅</div>
-            <div style={{ fontSize: "18px", fontWeight: "700", color: "#042C53", marginBottom: "0.5rem" }}>
+            <div style={{ fontSize: "18px", fontWeight: "700", color: "#1F75BE", marginBottom: "0.5rem" }}>
               Import réussi !
             </div>
             <div style={{ fontSize: "14px", color: "#888", marginBottom: "2rem" }}>{succes}</div>
@@ -288,7 +288,7 @@ const s = {
   th:           { textAlign: "left", padding: "10px 12px", fontSize: "12px", fontWeight: "600", color: "#888", borderBottom: "2px solid #f0f0f0", textTransform: "uppercase" },
   tr:           { borderBottom: "1px solid #f5f5f5" },
   td:           { padding: "12px", fontSize: "13px", color: "#444" },
-  btnPrimary:   { padding: "10px 20px", background: "#042C53", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
+  btnPrimary:   { padding: "10px 20px", background: "#1F75BE", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
   btnSecondary: { padding: "10px 20px", background: "#f0f0f0", color: "#333", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
   alertSuccess: { background: "#ECFDF5", color: "#065F46", padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },
   alertError:   { background: "#FEF2F2", color: "#B91C1C", padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },

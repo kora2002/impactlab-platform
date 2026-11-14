@@ -18,7 +18,7 @@ const TYPE_DOC_COLORS = {
   photo:          { background: "#FDF2F8", color: "#9D174D" },
   livrable:       { background: "#FEF9EC", color: "#92400E" },
   rapport:        { background: "#FEF2F2", color: "#B91C1C" },
-  convention:     { background: "#E6F1FB", color: "#042C53" },
+  convention:     { background: "#E6F1FB", color: "#1F75BE" },
   autre:          { background: "#f0f0f0", color: "#555" },
 };
 
@@ -306,9 +306,9 @@ const s = {
   tr:           { borderBottom: "1px solid #f5f5f5" },
   td:           { padding: "12px", fontSize: "13px", color: "#444", verticalAlign: "middle" },
   badge:        { padding: "3px 10px", borderRadius: "20px", fontSize: "12px", fontWeight: "600" },
-  btnPrimary:   { padding: "10px 18px", background: "#1F4E5F", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
+  btnPrimary:   { padding: "10px 18px", background: "#1F75BE", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
   btnSecondary: { padding: "10px 20px", background: "#f0f0f0", color: "#333", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
-  btnVoir:      { padding: "6px 12px", background: "#EEF5F7", color: "#1F4E5F", borderRadius: "8px", fontSize: "12px", fontWeight: "500", border: "none", cursor: "pointer" },
+  btnVoir:      { padding: "6px 12px", background: "#EEF5F7", color: "#1F75BE", borderRadius: "8px", fontSize: "12px", fontWeight: "500", border: "none", cursor: "pointer" },
   btnClose:     { background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#888" },
   alertSuccess: { background: "#ECFDF5", color: "#065F46", padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },
   alertError:   { background: "#FEF2F2", color: "#B91C1C", padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },

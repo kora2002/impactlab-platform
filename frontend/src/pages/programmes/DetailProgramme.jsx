@@ -110,7 +110,7 @@ export default function DetailProgramme() {
       {/* ── MÉTRIQUES ── */}
       {dashboard && (
         <div style={s.metricsGrid}>
-          <MetricCard icon="👥" label="Bénéficiaires inscrits" value={dashboard.total_inscrits} color="#1F4E5F" />
+          <MetricCard icon="👥" label="Bénéficiaires inscrits" value={dashboard.total_inscrits} color="#1F75BE" />
           <MetricCard icon="👩" label="Femmes" value={dashboard.femmes} color="#9D174D"
             sub={`Taux de parité : ${dashboard.taux_parite}%`}
             alert={dashboard.taux_parite < 43 ? "⚠ Objectif 43% non atteint" : "✅ Objectif 43% atteint"}
@@ -167,7 +167,7 @@ export default function DetailProgramme() {
             <div style={s.cardTitle}>👥 Cohortes ({programme.cohortes?.length})</div>
             <button
               onClick={() => setShowModalCohorte(true)}
-              style={{ padding: "6px 14px", background: "#1F4E5F", color: "#fff", borderRadius: "8px", fontSize: "13px", fontWeight: "600", border: "none", cursor: "pointer" }}
+              style={{ padding: "6px 14px", background: "#1F75BE", color: "#fff", borderRadius: "8px", fontSize: "13px", fontWeight: "600", border: "none", cursor: "pointer" }}
             >
               + Ajouter une cohorte
             </button>
@@ -347,13 +347,13 @@ const s = {
   card:            { background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0" },
   cardTitle:       { fontSize: "15px", fontWeight: "700", color: "#1a1a1a" },
   etapeItem:       { display: "flex", alignItems: "center", gap: "12px", padding: "10px", background: "#f8f9fa", borderRadius: "8px" },
-  etapeNumero:     { width: "28px", height: "28px", borderRadius: "50%", background: "#1F4E5F", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", fontWeight: "700", flexShrink: 0 },
+  etapeNumero:     { width: "28px", height: "28px", borderRadius: "50%", background: "#1F75BE", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", fontWeight: "700", flexShrink: 0 },
   badgeValidation: { fontSize: "11px", padding: "2px 8px", borderRadius: "20px", background: "#FEF9EC", color: "#92400E" },
   table:           { width: "100%", borderCollapse: "collapse" },
   th:              { textAlign: "left", padding: "10px 12px", fontSize: "12px", fontWeight: "600", color: "#888", borderBottom: "2px solid #f0f0f0", textTransform: "uppercase" },
   tr:              { borderBottom: "1px solid #f5f5f5" },
   td:              { padding: "12px", fontSize: "13px", color: "#444", verticalAlign: "middle" },
-  btnPrimary:      { padding: "10px 18px", background: "#1F4E5F", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
+  btnPrimary:      { padding: "10px 18px", background: "#1F75BE", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
   btnSecondary:    { padding: "8px 14px", background: "#f0f0f0", color: "#333", borderRadius: "8px", fontSize: "13px", border: "none", cursor: "pointer" },
   btnClose:        { background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#888" },
   alertSuccess:    { background: "#ECFDF5", color: "#065F46", padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },

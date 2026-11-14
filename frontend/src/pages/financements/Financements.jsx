@@ -102,7 +102,7 @@ export default function Financements() {
   };
 
   const statutColors = {
-    en_cours: { background: "#E6F1FB", color: "#042C53" },
+    en_cours: { background: "#E6F1FB", color: "#1F75BE" },
     termine:  { background: "#ECFDF5", color: "#065F46" },
     suspendu: { background: "#FEF2F2", color: "#B91C1C" },
   };
@@ -131,7 +131,7 @@ export default function Financements() {
               setFinancementEnCoursId(null);
               setFormFinancement(formFinancementVide);
             }}
-            style={{ padding: "10px 18px", background: "#1F4E5F", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" }}
+            style={{ padding: "10px 18px", background: "#1F75BE", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" }}
           >
             + Nouveau financement
           </button>
@@ -148,12 +148,12 @@ export default function Financements() {
       {/* Indicateurs globaux */}
       {total && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "1rem", marginBottom: "1rem" }}>
-          <div style={{ background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0", borderTop: "3px solid #1F4E5F" }}>
-            <div style={{ fontSize: "24px", fontWeight: "700", color: "#1F4E5F" }}>{formatMontant(total.total_prevu)}</div>
+          <div style={{ background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0", borderTop: "3px solid #1F75BE" }}>
+            <div style={{ fontSize: "24px", fontWeight: "700", color: "#1F75BE" }}>{formatMontant(total.total_prevu)}</div>
             <div style={{ fontSize: "13px", color: "#555", marginTop: "4px" }}>Total prévu</div>
           </div>
-          <div style={{ background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0", borderTop: "3px solid #0F6E56" }}>
-            <div style={{ fontSize: "24px", fontWeight: "700", color: "#0F6E56" }}>{formatMontant(total.total_realise)}</div>
+          <div style={{ background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0", borderTop: "3px solid #2A7A22" }}>
+            <div style={{ fontSize: "24px", fontWeight: "700", color: "#2A7A22" }}>{formatMontant(total.total_realise)}</div>
             <div style={{ fontSize: "13px", color: "#555", marginTop: "4px" }}>Total réalisé</div>
           </div>
           <div style={{ background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0", borderTop: "3px solid #BA7517" }}>
@@ -191,7 +191,7 @@ export default function Financements() {
                   <td style={{ padding: "12px", fontSize: "13px" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                       <div style={{ flex: 1, height: "6px", background: "#f0f0f0", borderRadius: "99px", overflow: "hidden" }}>
-                        <div style={{ width: `${Math.min(f.taux_execution, 100)}%`, height: "100%", background: f.taux_execution >= 100 ? "#0F6E56" : "#1F4E5F", borderRadius: "99px" }} />
+                        <div style={{ width: `${Math.min(f.taux_execution, 100)}%`, height: "100%", background: f.taux_execution >= 100 ? "#2A7A22" : "#1F75BE", borderRadius: "99px" }} />
                       </div>
                       <span style={{ fontSize: "12px", fontWeight: "600", color: "#444", minWidth: "36px" }}>{f.taux_execution}%</span>
                     </div>
@@ -373,7 +373,7 @@ export default function Financements() {
                 <button
                   type="submit"
                   disabled={envoi}
-                  style={{ padding: "10px 20px", background: "#1F4E5F", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer", opacity: envoi ? 0.7 : 1 }}
+                  style={{ padding: "10px 20px", background: "#1F75BE", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer", opacity: envoi ? 0.7 : 1 }}
                 >
                   {envoi ? "Enregistrement..." : financementEnCoursId ? "Enregistrer les modifications" : "Enregistrer"}
                 </button>
@@ -432,7 +432,7 @@ export default function Financements() {
                 <button
                   type="submit"
                   disabled={envoi}
-                  style={{ padding: "10px 20px", background: "#1F4E5F", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer", opacity: envoi ? 0.7 : 1 }}
+                  style={{ padding: "10px 20px", background: "#1F75BE", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer", opacity: envoi ? 0.7 : 1 }}
                 >
                   {envoi ? "Enregistrement..." : "Enregistrer"}
                 </button>

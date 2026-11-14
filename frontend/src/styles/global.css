@@ -1,7 +1,10 @@
 /* ─── Jetons de design : une seule source pour les couleurs, les rayons et les durées ─── */
 :root {
-  --marine: #042C53;        /* marque : menu, boutons principaux */
-  --vert: #0F6E56;          /* marque : élément actif, focus */
+  --bleu: #1F75BE;          /* charte Impact'Lab (cahier des charges §12.6) : structure, actions principales */
+  --bleu-fonce: #155A94;    /* titres, dégradé de la page de connexion */
+  --bleu-pale: #E8F1FA;     /* survol et sélection légère */
+  --vert: #3CA330;          /* charte : progressions et repères ; trop clair pour du petit texte blanc (3,2:1) */
+  --vert-texte: #2A7A22;    /* le vert de la charte assombri : lisible en texte et sous du texte blanc (5,4:1) */
   --fond: #F7F6F3;          /* blanc cassé chaud plutôt que gris froid */
   --surface: #FFFFFF;
   --texte: #1F2933;
@@ -9,26 +12,9 @@
   --bordure: #E6E2DB;
   --rayon: 12px;
   --ombre: 0 1px 2px rgba(31, 41, 51, 0.04), 0 4px 14px rgba(31, 41, 51, 0.05);
-  --anneau: 0 0 0 3px rgba(15, 110, 86, 0.28);
+  --anneau: 0 0 0 3px rgba(31, 117, 190, 0.3);
   --duree: 180ms;
-  --menu: 240px;            /* largeur du menu latéral, reprise par la marge du contenu */
-}
-
-/* Écran étroit : le menu se réduit à ses icônes pour rendre la place au contenu */
-@media (max-width: 900px) {
-  :root {
-    --menu: 72px;
-  }
-
-  .menu-texte,
-  .nav-item span {
-    display: none;
-  }
-
-  .nav-item {
-    justify-content: center;
-    padding: 11px 0;
-  }
+  --menu: 248px;            /* largeur du menu latéral, reprise par la marge du contenu */
 }
 
 * {
@@ -48,7 +34,7 @@ body {
 }
 
 ::selection {
-  background: rgba(15, 110, 86, 0.2);
+  background: rgba(31, 117, 190, 0.2);
 }
 
 a {
@@ -92,15 +78,16 @@ textarea {
 
 /* ─── Focus au clavier toujours visible ─── */
 a:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--vert);
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--bleu);
   outline-offset: 2px;
 }
 
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  border-color: var(--vert) !important; /* les champs portent leur bordure en style en ligne */
+  border-color: var(--bleu) !important; /* les champs portent leur bordure en style en ligne */
   box-shadow: var(--anneau);
 }
 
@@ -110,41 +97,203 @@ tbody tr {
 }
 
 tbody tr:hover {
-  background-color: rgba(4, 44, 83, 0.035);
+  background-color: rgba(31, 117, 190, 0.05);
 }
 
 #root {
   min-height: 100vh;
 }
 
-/* ─── Menu latéral ─── */
-.nav-item {
+/* ─── Contenu de page ─── */
+.contenu {
+  flex: 1;
+  min-width: 0; /* sans cela un tableau large élargit toute la page, que « overflow-x: hidden » du body rogne */
+  min-height: 100vh;
+  margin-left: var(--menu);
+  padding: 1.5rem 1.75rem 2rem;
+}
+
+/* ─── Menu latéral : rubriques repliables, écran actif en bleu ─── */
+.menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: var(--menu);
+  height: 100vh;
+  background: var(--surface);
+  border-right: 1px solid var(--bordure);
+}
+
+.menu-entree,
+.menu summary {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 9px 12px;
   margin-bottom: 2px;
   border-radius: 10px;
-  color: rgba(255, 255, 255, 0.78);
-  font-size: 13.5px;
+  color: var(--texte);
+  font-size: 14px;
+  cursor: pointer;
   transition: background-color var(--duree) ease-out, color var(--duree) ease-out;
 }
 
-.nav-item:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+.menu summary {
+  list-style: none;
 }
 
-.nav-item.active {
-  background: var(--vert);
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu svg {
+  flex-shrink: 0;
+  color: var(--bleu);
+}
+
+.menu-entree:hover,
+.menu summary:hover {
+  background: var(--bleu-pale);
+}
+
+.menu-entree.active {
+  background: var(--bleu);
   color: #fff;
   font-weight: 600;
-  box-shadow: 0 4px 12px rgba(15, 110, 86, 0.35);
 }
 
-.nav-item:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: -2px;
+.menu-entree.active svg {
+  color: #fff;
+}
+
+.menu .menu-chevron {
+  margin-left: auto;
+  color: var(--texte-doux);
+  transition: transform var(--duree) ease-out;
+}
+
+.menu details[open] .menu-chevron {
+  transform: rotate(90deg);
+}
+
+.menu-sous {
+  margin: 0 0 4px 21px;
+  padding-left: 10px;
+  border-left: 1px solid var(--bordure);
+}
+
+.menu-sous .menu-entree {
+  padding: 7px 10px;
+  font-size: 13.5px;
+  color: var(--texte-doux);
+}
+
+.menu-sous .menu-entree.active {
+  color: #fff;
+}
+
+/* ─── Téléphone : le menu passe derrière une barre en bas d'écran ─── */
+.barre-bas {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  :root {
+    --menu: 0px;
+  }
+
+  .contenu {
+    padding: 1rem 1rem 80px;
+    overflow-x: auto; /* un tableau trop large défile ici, au lieu d'élargir l'écran et d'emporter la barre du bas */
+  }
+
+  .menu {
+    display: none;
+    bottom: 60px;
+    width: 100%;
+    height: auto;
+    border-right: none;
+  }
+
+  .menu.ouvert {
+    display: flex;
+  }
+
+  .barre-bas {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    height: 60px;
+    background: var(--surface);
+    border-top: 1px solid var(--bordure);
+  }
+
+  .barre-bas a,
+  .barre-bas button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 0;
+    background: none;
+    color: var(--texte-doux);
+    font-size: 11.5px;
+  }
+
+  .barre-bas a.active {
+    color: var(--bleu);
+    font-weight: 600;
+  }
+}
+
+/* ─── Accueil : lignes « à traiter » et accès rapides ─── */
+.ligne-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--bordure);
+  font-size: 14.5px;
+  transition: background-color var(--duree) ease-out;
+}
+
+.ligne-action:last-child {
+  border-bottom: none;
+}
+
+.ligne-action:hover {
+  background: var(--bleu-pale);
+}
+
+.raccourci {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  font-size: 14px;
+  font-weight: 600;
+  transition: border-color var(--duree) ease-out, box-shadow var(--duree) ease-out;
+}
+
+.raccourci:hover {
+  border-color: var(--bleu);
+  box-shadow: var(--ombre);
+}
+
+.raccourci svg {
+  color: var(--bleu);
 }
 
 /* Lien d'évitement : visible seulement au clavier */
@@ -156,7 +305,7 @@ tbody tr:hover {
   padding: 8px 14px;
   border-radius: 8px;
   background: #fff;
-  color: var(--marine);
+  color: var(--bleu-fonce);
   font-weight: 600;
 }
 
@@ -172,7 +321,7 @@ tbody tr:hover {
 
 /* Pas de « forwards » : une animation de transform qui reste appliquée ancrerait
    les fenêtres en position fixe sur la page au lieu de l'écran. */
-main > * {
+.contenu > * {
   animation: apparition 220ms ease-out;
 }
 

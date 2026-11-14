@@ -294,7 +294,7 @@ export default function Structures() {
                       padding: "3px 10px", borderRadius: "20px", fontSize: "12px", fontWeight: "600",
                       background: st.source === "asso_pro" ? "#EEF5F7" :
                                   st.source === "sageo"    ? "#F5F3FF" : "#f0f0f0",
-                      color: st.source === "asso_pro" ? "#1F4E5F" :
+                      color: st.source === "asso_pro" ? "#1F75BE" :
                              st.source === "sageo"    ? "#5B21B6" : "#555",
                     }}>
                       {st.source_display}
@@ -417,9 +417,9 @@ const s = {
   badgeGris:    { padding: "3px 10px", borderRadius: "20px", fontSize: "12px", background: "#f0f0f0", color: "#555" },
   select:       { padding: "10px 14px", borderRadius: "8px", border: "1.5px solid #e0e0e0", fontSize: "14px", background: "#fafafa" },
   actionsCell:  { display: "flex", gap: "8px" },
-  btnPrimary:   { padding: "10px 18px", background: "#042C53", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
+  btnPrimary:   { padding: "10px 18px", background: "#1F75BE", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
   btnSecondary: { padding: "10px 18px", background: "#f0f0f0", color: "#333", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
-  btnAssoPro:   { padding: "10px 18px", background: "#0F6E56", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
+  btnAssoPro:   { padding: "10px 18px", background: "#2A7A22", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
   btnVoir:      { padding: "6px 12px", background: "#f0f0f0", color: "#333", borderRadius: "8px", fontSize: "12px", border: "none", cursor: "pointer" },
   btnSupprimer: { padding: "6px 12px", background: "#FEF2F2", color: "#B91C1C", borderRadius: "8px", fontSize: "12px", border: "none", cursor: "pointer" },
   btnClose:     { background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#888" },

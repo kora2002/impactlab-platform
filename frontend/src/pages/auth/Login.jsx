@@ -57,7 +57,7 @@ export default function Login() {
 
           <div>
             <h2>Impact'Lab GDC</h2>
-            <p>Suivi, pilotage et impact</p>
+            <p>IMPACT'LAB 360</p>
           </div>
         </div>
 

@@ -58,7 +58,7 @@ function Fiche({ f }) {
         </Carte>
 
         <Carte titre="Présence">
-          <div style={{ fontSize: "24px", fontWeight: "700", color: "#1F3A5F" }}>{pct(presence.taux)}</div>
+          <div style={{ fontSize: "24px", fontWeight: "700", color: "#1F75BE" }}>{pct(presence.taux)}</div>
           <div style={{ margin: "10px 0" }}><Barre taux={presence.taux} repere={presence.seuil} hauteur={14} /></div>
           <div style={s.note}>Le trait rouge marque le seuil de {pct(presence.seuil, 0)}.</div>
           <div style={{ marginTop: "12px" }}>

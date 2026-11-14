@@ -321,7 +321,7 @@ export default function Beneficiaires() {
                         style={{
                           ...s.btnSecondary,
                           padding: "8px 14px",
-                          background: p === page ? "#042C53" : "#f0f0f0",
+                          background: p === page ? "#1F75BE" : "#f0f0f0",
                           color: p === page ? "#fff" : "#333",
                         }}
                       >
@@ -383,8 +383,8 @@ export default function Beneficiaires() {
               <button onClick={() => setShowModalImport(false)} style={s.btnClose}>✕</button>
             </div>
 
-            <div style={{ background: "#EEF5F7", padding: "12px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px", color: "#1F4E5F" }}>
-              <button type="button" onClick={handleTelechargerModele} style={{ padding: "6px 12px", background: "#1F4E5F", color: "#fff", borderRadius: "6px", fontSize: "12px", border: "none", cursor: "pointer" }}>
+            <div style={{ background: "#EEF5F7", padding: "12px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px", color: "#1F75BE" }}>
+              <button type="button" onClick={handleTelechargerModele} style={{ padding: "6px 12px", background: "#1F75BE", color: "#fff", borderRadius: "6px", fontSize: "12px", border: "none", cursor: "pointer" }}>
                 📥 Télécharger le modèle Excel
               </button>
             </div>
@@ -449,13 +449,13 @@ const s = {
   tr:           { borderBottom: "1px solid #f5f5f5" },
   td:           { padding: "8px 10px", fontSize: "12px", color: "#444", verticalAlign: "middle" },
   nomCell:      { display: "flex", alignItems: "center", gap: "8px" },
-  avatar:       { width: "28px", height: "28px", borderRadius: "50%", background: "#042C53", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "600", fontSize: "12px", flexShrink: 0 },
+  avatar:       { width: "28px", height: "28px", borderRadius: "50%", background: "#1F75BE", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "600", fontSize: "12px", flexShrink: 0 },
   badge:        { padding: "2px 8px", borderRadius: "20px", fontSize: "11px", fontWeight: "600" },
   badgeGris:    { padding: "2px 8px", borderRadius: "20px", fontSize: "11px", background: "#f0f0f0", color: "#555" },
   actionsCell:  { display: "flex", gap: "6px", flexDirection: "row" },
-  btnPrimary:   { padding: "8px 14px", background: "#042C53", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "13px", border: "none", cursor: "pointer" },
+  btnPrimary:   { padding: "8px 14px", background: "#1F75BE", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "13px", border: "none", cursor: "pointer" },
   btnSecondary: { padding: "8px 14px", background: "#f0f0f0", color: "#333", borderRadius: "8px", fontWeight: "600", fontSize: "13px", border: "none", cursor: "pointer" },
-  btnAssoPro:   { padding: "8px 14px", background: "#0F6E56", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "13px", border: "none", cursor: "pointer" },
+  btnAssoPro:   { padding: "8px 14px", background: "#2A7A22", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "13px", border: "none", cursor: "pointer" },
   btnVoir:      { padding: "4px 10px", background: "#DBEAFE", color: "#1D4ED8", borderRadius: "6px", fontSize: "12px", border: "none", cursor: "pointer" },
   btnSupprimer: { padding: "4px 10px", background: "#FEF2F2", color: "#ef4444", borderRadius: "6px", fontSize: "12px", border: "none", cursor: "pointer" },
   btnClose:     { background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#888" },

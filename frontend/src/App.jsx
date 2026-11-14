@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import { useAuth } from "./contexts/AuthContext";
 import Layout from "./components/layout/Layout";
 import Login from "./pages/auth/Login";
+import Accueil from "./pages/accueil/Accueil";
 import Dashboard from "./pages/dashboard/Dashboard";
 import Beneficiaires from "./pages/beneficiaires/Beneficiaires";
 import FicheBeneficiaire from "./pages/beneficiaires/FicheBeneficiaire";
@@ -39,7 +39,8 @@ export default function App() {
           </PrivateRoute>
         }
       >
-        <Route index element={<Dashboard />} />
+        <Route index element={<Accueil />} />
+        <Route path="impact" element={<Dashboard />} />
         <Route path="beneficiaires" element={<Beneficiaires />} />
         <Route path="programmes" element={<Programmes />} />
         <Route path="inscriptions" element={<Inscriptions />} />

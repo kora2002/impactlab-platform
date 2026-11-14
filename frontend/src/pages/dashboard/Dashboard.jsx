@@ -47,13 +47,13 @@ export default function Dashboard() {
         <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
           <button
             onClick={() => handleExport("excel")}
-            style={styles.exportBtn("#0F6E56")}
+            style={styles.exportBtn("#2A7A22")}
           >
             <FileSpreadsheet size={16} aria-hidden="true" /> Export Excel
           </button>
           <button
             onClick={() => handleExport("pdf")}
-            style={styles.exportBtn("#1F4E5F")}
+            style={styles.exportBtn("#1F75BE")}
           >
             <FileText size={16} aria-hidden="true" /> Export PDF
           </button>
@@ -62,8 +62,8 @@ export default function Dashboard() {
 
       {/* Métriques principales */}
       <div style={styles.metricsGrid}>
-        <MetricCard label="Bénéficiaires accompagnés" value={beneficiaires.total} icon={Users} color="#1F4E5F" />
-        <MetricCard label="Programmes actifs" value={programmes.actifs} icon={ClipboardList} color="#0F6E56" sub={`sur ${programmes.total} programmes`} />
+        <MetricCard label="Bénéficiaires accompagnés" value={beneficiaires.total} icon={Users} color="#1F75BE" />
+        <MetricCard label="Programmes actifs" value={programmes.actifs} icon={ClipboardList} color="#2A7A22" sub={`sur ${programmes.total} programmes`} />
         <MetricCard label="Taux d'insertion" value={`${insertion.taux_insertion}%`} icon={TrendingUp} color="#5B52C7" sub={`${insertion.total_inseres} bénéficiaires insérés`} />
         <MetricCard label="Financements réalisés" value={formatMontant(financements.total_realise)} icon={Wallet} color="#9A5F0E" sub={`Taux : ${financements.taux_execution}%`} />
       </div>
@@ -75,14 +75,14 @@ export default function Dashboard() {
           <div style={styles.pariteContainer}>
             <svg viewBox="0 0 120 120" width="110" height="110" style={{ flexShrink: 0 }}>
               <circle cx="60" cy="60" r="50" fill="none" stroke="#f0f0f0" strokeWidth="12" />
-              <circle cx="60" cy="60" r="50" fill="none" stroke="#1D9E75" strokeWidth="12"
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#3CA330" strokeWidth="12"
                 strokeDasharray={`${(beneficiaires.taux_parite / 100) * 314} 314`}
                 strokeLinecap="round" transform="rotate(-90 60 60)" />
               <text x="60" y="55" textAnchor="middle" fontSize="20" fontWeight="bold" fill="#1a1a1a">{beneficiaires.taux_parite}%</text>
               <text x="60" y="72" textAnchor="middle" fontSize="10" fill="#999">femmes</text>
             </svg>
             <div style={{ flex: 1 }}>
-              <div style={styles.pariteRow}><span style={styles.dot("#1D9E75")} />Femmes : {beneficiaires.femmes}</div>
+              <div style={styles.pariteRow}><span style={styles.dot("#3CA330")} />Femmes : {beneficiaires.femmes}</div>
               <div style={styles.pariteRow}><span style={styles.dot("#378ADD")} />Hommes : {beneficiaires.hommes}</div>
               <div style={{ marginTop: "12px", padding: "8px 12px", borderRadius: "8px", display: "flex", alignItems: "center", gap: "6px", background: beneficiaires.parite_atteinte ? "#ECFDF5" : "#FEF9EC", color: beneficiaires.parite_atteinte ? "#065F46" : "#92400E", fontSize: "12.5px", fontWeight: "500" }}>
                 {beneficiaires.parite_atteinte
@@ -117,7 +117,7 @@ export default function Dashboard() {
             {repartition_localite.slice(0, 6).map((loc) => (
               <div key={loc.localite} style={styles.localiteCard}>
                 <div style={{ fontSize: "12.5px", color: "var(--texte-doux)", marginBottom: "4px" }}>{loc.localite || "Non renseigné"}</div>
-                <div style={{ fontSize: "24px", fontWeight: "700", color: "#1F4E5F" }}>{loc.total}</div>
+                <div style={{ fontSize: "24px", fontWeight: "700", color: "#1F75BE" }}>{loc.total}</div>
                 <div style={{ fontSize: "12px", color: "var(--texte-doux)" }}>bénéficiaires</div>
               </div>
             ))}

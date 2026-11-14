@@ -145,7 +145,7 @@ function CarteKpi({ k }) {
   return (
     <div style={{ ...s.carte, padding: "1rem", background: k.couleur ? teinte.background : "#fff" }}>
       <div style={{ fontSize: "11px", fontWeight: "700", color: k.couleur ? teinte.color : "#666" }}>{k.code}</div>
-      <div style={{ fontSize: "24px", fontWeight: "700", margin: "2px 0", color: k.couleur ? teinte.color : "#1F3A5F" }}>{valeurKpi(k)}</div>
+      <div style={{ fontSize: "24px", fontWeight: "700", margin: "2px 0", color: k.couleur ? teinte.color : "#1F75BE" }}>{valeurKpi(k)}</div>
       <div style={{ fontSize: "13px", fontWeight: "600", color: "#333" }}>{k.libelle}</div>
       <div style={{ fontSize: "12px", color: "#555", marginTop: "4px" }}>
         Cible : {k.cible}{k.detail ? ` · ${k.detail}` : ""}

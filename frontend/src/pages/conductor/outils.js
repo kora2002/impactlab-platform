@@ -8,8 +8,8 @@ export const TEINTES = {
   rouge:  { background: "#FBE3E1", color: "#A3261B" },
   "":     { background: "#F3F4F6", color: "#444" },
 };
-export const BLEU_BANDEAU = "#1F3A5F";
-export const BLEU_BARRE = "#4A78B5";
+export const BLEU_BANDEAU = "#1F75BE";
+export const BLEU_BARRE = "#1F75BE";
 
 export const pct = (v, decimales = 1) =>
   v === null || v === undefined ? "—" : `${(v * 100).toFixed(decimales).replace(".", ",")} %`;
@@ -78,8 +78,8 @@ export const s = {
   th:            { textAlign: "left", padding: "9px 10px", fontSize: "11.5px", fontWeight: "600", color: "var(--texte-doux)", borderBottom: "2px solid var(--bordure)", textTransform: "uppercase", letterSpacing: "0.03em", whiteSpace: "nowrap" },
   td:            { padding: "9px 10px", fontSize: "13.5px", color: "var(--texte)", borderBottom: "1px solid #F1EEE9", verticalAlign: "middle" },
   lien:          { color: BLEU_BANDEAU, fontWeight: "600", textDecoration: "underline", textUnderlineOffset: "2px" },
-  btnPrimaire:   { padding: "10px 18px", background: "var(--marine)", color: "#fff", borderRadius: "10px", fontWeight: "600", fontSize: "13.5px", border: "none", cursor: "pointer", boxShadow: "0 2px 6px rgba(4,44,83,0.18)" },
-  btnSecondaire: { padding: "9px 16px", background: "var(--surface)", color: "var(--marine)", borderRadius: "10px", fontWeight: "600", fontSize: "13.5px", border: "1px solid #CFD6DD", cursor: "pointer" },
+  btnPrimaire:   { padding: "10px 18px", background: "var(--bleu)", color: "#fff", borderRadius: "10px", fontWeight: "600", fontSize: "13.5px", border: "none", cursor: "pointer", boxShadow: "0 2px 6px rgba(4,44,83,0.18)" },
+  btnSecondaire: { padding: "9px 16px", background: "var(--surface)", color: "var(--bleu)", borderRadius: "10px", fontWeight: "600", fontSize: "13.5px", border: "1px solid #CFD6DD", cursor: "pointer" },
   champ:         { padding: "9px 11px", border: "1px solid #CFD6DD", borderRadius: "10px", fontSize: "13.5px", background: "var(--surface)" },
   grille:        (colonnes) => ({ display: "grid", gridTemplateColumns: `repeat(${colonnes}, minmax(0, 1fr))`, gap: "1rem", marginBottom: "1rem" }),
   bandeau:       { background: BLEU_BANDEAU, color: "#fff", borderRadius: "12px", padding: "1rem 1.25rem", display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", gap: "1rem", flexWrap: "wrap" },

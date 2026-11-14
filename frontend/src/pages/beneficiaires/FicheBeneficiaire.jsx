@@ -118,13 +118,13 @@ export default function FicheBeneficiaire() {
         <div style={{ display: "flex", gap: "12px" }}>
           <button
             onClick={ouvrirModalInscrire}
-            style={{ padding: "10px 18px", background: "#0F6E56", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" }}
+            style={{ padding: "10px 18px", background: "#2A7A22", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" }}
           >
             + Inscrire à un programme
           </button>
           <button
             onClick={() => { setShowModalModifier(true); setErreur(""); setSucces(""); }}
-            style={{ padding: "10px 18px", background: "#1F4E5F", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" }}
+            style={{ padding: "10px 18px", background: "#1F75BE", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" }}
           >
             ✏️ Modifier
           </button>
@@ -270,7 +270,7 @@ export default function FicheBeneficiaire() {
                 <button
                   type="submit"
                   disabled={envoi}
-                  style={{ padding: "10px 20px", background: "#0F6E56", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer", opacity: envoi ? 0.7 : 1 }}
+                  style={{ padding: "10px 20px", background: "#2A7A22", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer", opacity: envoi ? 0.7 : 1 }}
                 >
                   {envoi ? "Inscription..." : "Inscrire"}
                 </button>
@@ -340,7 +340,7 @@ export default function FicheBeneficiaire() {
                 <button
                   type="submit"
                   disabled={envoi}
-                  style={{ padding: "10px 20px", background: "#1F4E5F", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer", opacity: envoi ? 0.7 : 1 }}
+                  style={{ padding: "10px 20px", background: "#1F75BE", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer", opacity: envoi ? 0.7 : 1 }}
                 >
                   {envoi ? "Enregistrement..." : "Enregistrer les modifications"}
                 </button>

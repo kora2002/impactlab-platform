@@ -23,6 +23,6 @@ export function messageErreur(err) {
 
 // Petit bouton d'action dans une ligne de tableau
 export const btnLigne = {
-  width: "auto", padding: "2px 7px", marginLeft: "4px", background: "#fff", color: "#042C53",
+  width: "auto", padding: "2px 7px", marginLeft: "4px", background: "#fff", color: "#1F75BE",
   border: "1px solid #d0d7de", borderRadius: "6px", fontSize: "11px", fontWeight: "600", cursor: "pointer",
 };

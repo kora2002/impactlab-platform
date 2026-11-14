@@ -225,7 +225,7 @@ function Chiffre({ titre, valeur, note }) {
   return (
     <div style={{ ...s.carte, padding: "1rem" }}>
       <div style={{ fontSize: "12px", color: "#666", fontWeight: "600" }}>{titre}</div>
-      <div style={{ fontSize: "20px", fontWeight: "700", color: "#1F3A5F", margin: "6px 0" }}>{valeur}</div>
+      <div style={{ fontSize: "20px", fontWeight: "700", color: "#1F75BE", margin: "6px 0" }}>{valeur}</div>
       <div style={{ fontSize: "11px", color: "#666" }}>{note}</div>
     </div>
   );
@@ -236,5 +236,5 @@ const styles = {
   tdNombre:      { ...s.td, textAlign: "right", whiteSpace: "nowrap" },
   ligneObjectif: { background: "#E5E9EE", fontWeight: "700" },
   ligneAxe:      { background: "#F3F5F7", fontWeight: "600" },
-  ligneTotal:    { background: "#1F3A5F", color: "#fff", fontWeight: "700" },
+  ligneTotal:    { background: "#1F75BE", color: "#fff", fontWeight: "700" },
 };

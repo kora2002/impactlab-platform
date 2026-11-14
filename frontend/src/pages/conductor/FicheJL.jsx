@@ -66,7 +66,7 @@ function Fiche({ f }) {
         </Carte>
 
         <Carte titre="Formation du JL">
-          <div style={{ fontSize: "24px", fontWeight: "700", color: "#1F3A5F" }}>{pct(formation.formation)}</div>
+          <div style={{ fontSize: "24px", fontWeight: "700", color: "#1F75BE" }}>{pct(formation.formation)}</div>
           <div style={{ margin: "8px 0" }}><Barre taux={formation.formation} hauteur={14} /></div>
           <Ligne libelle="Modules terminés / prévus">
             {formation.modules_total ? `${formation.modules_faits ?? 0} / ${formation.modules_total}` : "—"}
@@ -158,7 +158,7 @@ function Chiffre({ titre, valeur, note }) {
   return (
     <div style={{ ...s.carte, padding: "1rem", textAlign: "center" }}>
       <div style={{ fontSize: "12px", color: "#666", fontWeight: "600" }}>{titre}</div>
-      <div style={{ fontSize: "24px", fontWeight: "700", color: "#1F3A5F", margin: "4px 0" }}>{valeur}</div>
+      <div style={{ fontSize: "24px", fontWeight: "700", color: "#1F75BE", margin: "4px 0" }}>{valeur}</div>
       {note && <div style={{ fontSize: "11px", color: "#666" }}>{note}</div>}
     </div>
   );
