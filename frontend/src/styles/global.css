@@ -296,6 +296,72 @@ tbody tr:hover {
   color: var(--bleu);
 }
 
+/* ─── Fenêtre modale (<dialog>) ─── */
+.fenetre {
+  width: calc(100% - 2rem);
+  max-height: 90vh;
+  margin: auto; /* la remise à zéro globale des marges décentrerait le <dialog> */
+  padding: 1.5rem;
+  overflow-y: auto;
+  border: none;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--texte);
+  box-shadow: 0 20px 60px rgba(31, 41, 51, 0.25);
+}
+
+.fenetre::backdrop {
+  background: rgba(31, 41, 51, 0.45);
+}
+
+/* ─── Menu déroulant d'un bouton (importer, exporter) ─── */
+.deroulant {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 100;
+  min-width: 250px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  box-shadow: 0 8px 24px rgba(31, 41, 51, 0.12);
+}
+
+.deroulant button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  background: none;
+  border-radius: 8px;
+  color: var(--texte);
+  font-size: 13.5px;
+  text-align: left;
+}
+
+.deroulant button:hover {
+  background: var(--bleu-pale);
+  filter: none;
+}
+
+.deroulant svg {
+  flex-shrink: 0;
+  color: var(--bleu);
+}
+
+.deroulant-titre {
+  margin-top: 4px;
+  padding: 8px 12px 4px;
+  border-top: 1px solid var(--bordure);
+  color: var(--texte-doux);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
 /* Lien d'évitement : visible seulement au clavier */
 .lien-evitement {
   position: absolute;

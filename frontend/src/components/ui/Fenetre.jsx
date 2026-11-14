@@ -1,0 +1,22 @@
+import { useEffect, useRef } from "react";
+import { X } from "lucide-react";
+
+/** Fenêtre modale sur le <dialog> natif : Échap, piège du focus et fond grisé viennent du navigateur. */
+export default function Fenetre({ titre, onFermer, largeur = "520px", children }) {
+  const ref = useRef(null);
+
+  // « open » vérifié : en mode strict React rejoue l'effet, et un second showModal() lève une erreur
+  useEffect(() => { if (!ref.current.open) ref.current.showModal(); }, []);
+
+  return (
+    <dialog ref={ref} className="fenetre" style={{ maxWidth: largeur }} onClose={onFermer} aria-labelledby="fenetre-titre">
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem", marginBottom: "1.25rem" }}>
+        <h2 id="fenetre-titre" style={{ fontSize: "18px", fontWeight: "700", color: "var(--texte)" }}>{titre}</h2>
+        <button type="button" onClick={onFermer} aria-label="Fermer" style={{ display: "flex", padding: "8px", background: "none", color: "var(--texte-doux)", borderRadius: "8px" }}>
+          <X size={20} aria-hidden="true" />
+        </button>
+      </div>
+      {children}
+    </dialog>
+  );
+}
