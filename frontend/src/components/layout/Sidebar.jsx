@@ -9,6 +9,7 @@ const navItems = [
   { path: "/programmes",   label: "Programmes",      icon: "📋", roles: ["direction", "merl", "responsable", "terrain"] },
   { path: "/inscriptions", label: "Inscriptions",    icon: "📝", roles: ["direction", "merl", "responsable", "terrain"] },
   { path: "/suivi",        label: "Suivi Insertion", icon: "📈", roles: ["direction", "merl"] },
+  { path: "/conductor",    label: "Suivi Conductor", icon: "🧭", roles: ["direction", "merl", "responsable"] },
   { path: "/structures",   label: "Structures",      icon: "🏢", roles: ["direction", "merl", "terrain"] },
   { path: "/academy", label: "Academy", icon: "🎓", roles: ["direction", "merl", "responsable", "terrain"] },
   { path: "/connecteurs", label: "Connecteurs", icon: "🔌", roles: ["direction"] },

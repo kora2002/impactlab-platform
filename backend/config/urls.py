@@ -36,4 +36,7 @@ urlpatterns = [
 
     # API Dashboard
     path('api/dashboard/', include('apps.dashboard.urls')),
+
+    # API Suivi DOT Conductor
+    path('api/conductor/', include('apps.conductor.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

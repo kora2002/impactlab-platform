@@ -25,6 +25,16 @@ class EstFinancesOuDirection(BasePermission):
         return request.user.is_authenticated and request.user.role in ['direction', 'finances']
 
 
+class LectureResponsableEcritureMERL(BasePermission):
+    """Lecture : Direction, MERL ou Responsable. Écriture : Direction ou MERL."""
+    def has_permission(self, request, view):
+        if not request.user.is_authenticated:
+            return False
+        if request.method in ['GET', 'HEAD', 'OPTIONS']:
+            return request.user.role in ['direction', 'merl', 'responsable']
+        return request.user.role in ['direction', 'merl']
+
+
 class LectureSeulementSaufDirection(BasePermission):
     """Lecture pour tous, écriture pour Direction seulement"""
     def has_permission(self, request, view):

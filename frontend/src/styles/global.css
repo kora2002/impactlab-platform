@@ -34,3 +34,22 @@
   #root {
     min-height: 100vh;
   }
+
+  /* Impression des fiches et de la synthèse Conductor : A4 paysage, sans menu ni boutons */
+  @media print {
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+
+    aside,
+    .no-print {
+      display: none !important;
+    }
+
+    main {
+      margin-left: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+    }
+  }
