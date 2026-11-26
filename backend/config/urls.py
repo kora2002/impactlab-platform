@@ -43,6 +43,9 @@ urlpatterns = [
     # API Planification IMPACT'LAB 360 (plan stratégique, MAB, PTBA)
     path('api/planification/', include('apps.planification.urls')),
 
+    # API Gouvernance IMPACT'LAB 360 (organes, mandats, réunions, décisions)
+    path('api/gouvernance/', include('apps.gouvernance.urls')),
+
     # API Projets IMPACT'LAB 360 (projets, activités, tâches, tranches)
     path('api/projets/', include('apps.projets.urls')),
 

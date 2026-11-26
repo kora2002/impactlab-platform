@@ -1,5 +1,5 @@
 import {
-  Building2, ClipboardList, Compass, FilePenLine, Folder, FolderKanban, GraduationCap,
+  Building2, ClipboardList, Compass, FilePenLine, Folder, FolderKanban, GraduationCap, Landmark,
   LayoutDashboard, Map as IconePlan, PiggyBank, Plug, Receipt, TrendingUp, Users, Wallet,
 } from "lucide-react";
 
@@ -14,6 +14,9 @@ const PILOTAGE = ["direction", "merl", "responsable", "finances"];
 
 // Rubriques calquées sur les blocs du cahier des charges IMPACT'LAB 360 ; chaque lien porte les rôles qui y ont accès.
 const RUBRIQUES = [
+  { label: "Gouvernance", icon: Landmark, liens: [
+    { path: "/gouvernance", label: "Gouvernance", icon: Landmark, roles: ["direction"] },
+  ] },
   { label: "Planification", icon: IconePlan, liens: [
     { path: "/planification", label: "Plan stratégique", icon: IconePlan, roles: PILOTAGE },
     { path: "/projets", label: "Projets", icon: FolderKanban, roles: PILOTAGE },

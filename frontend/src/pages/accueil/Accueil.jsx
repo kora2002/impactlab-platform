@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronRight, CircleCheck, ClipboardCheck, Receipt, TriangleAlert } from "lucide-react";
+import { CalendarClock, ChevronRight, CircleCheck, ClipboardCheck, Landmark, Receipt, TriangleAlert } from "lucide-react";
 import api from "../../services/api";
 import { useAuth } from "../../contexts/AuthContext";
 import { raccourcisPour } from "../../components/layout/menu";
@@ -16,6 +16,15 @@ const SOURCES = [
     lignes: (d) => (d.total
       ? [{ icone: TriangleAlert, texte: `${compte(d.total, "alerte", "alertes")} sur le suivi Conductor`, vers: "/conductor?onglet=alertes" }]
       : []),
+  },
+  {
+    roles: ["direction"],
+    url: "gouvernance/tableau-de-bord/",
+    lignes: (d) => [
+      d.actions_en_retard.length && { icone: CalendarClock, texte: `${compte(d.actions_en_retard.length, "décision", "décisions")} en retard d'exécution`, vers: "/gouvernance?onglet=decisions" },
+      d.mandats_a_echeance.length && { icone: Landmark, texte: `${compte(d.mandats_a_echeance.length, "mandat arrive", "mandats arrivent")} à échéance`, vers: "/gouvernance" },
+      d.mandats_a_ratifier.length && { icone: Landmark, texte: `${compte(d.mandats_a_ratifier.length, "nomination", "nominations")} à faire ratifier par l'AG`, vers: "/gouvernance" },
+    ].filter(Boolean),
   },
   {
     roles: ["finances"],

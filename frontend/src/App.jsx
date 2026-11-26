@@ -18,6 +18,8 @@ import Connecteurs from "./pages/connecteurs/Connecteurs";
 import Conductor from "./pages/conductor/Conductor";
 import FicheJL from "./pages/conductor/FicheJL";
 import FicheJP from "./pages/conductor/FicheJP";
+import Gouvernance from "./pages/gouvernance/Gouvernance";
+import Reunion from "./pages/gouvernance/Reunion";
 import Plans from "./pages/planification/Plans";
 import Plan from "./pages/planification/Plan";
 import Projets from "./pages/projets/Projets";
@@ -61,6 +63,8 @@ export default function App() {
         <Route path="conductor" element={<Conductor />} />
         <Route path="conductor/jl/:id" element={<FicheJL />} />
         <Route path="conductor/jp/:id" element={<FicheJP />} />
+        <Route path="gouvernance" element={<Gouvernance />} />
+        <Route path="gouvernance/reunions/:id" element={<Reunion />} />
         <Route path="planification" element={<Plans />} />
         <Route path="planification/:id" element={<Plan />} />
         <Route path="projets" element={<Projets />} />
