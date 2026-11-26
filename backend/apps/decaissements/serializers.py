@@ -2,7 +2,7 @@ from django.db import transaction
 from rest_framework import serializers
 
 from . import regles
-from .models import LigneBesoin, LigneBudgetaire, Requisition
+from .models import Fournisseur, LigneBesoin, LigneBudgetaire, Requisition
 
 
 class LigneBudgetaireSerializer(serializers.ModelSerializer):
@@ -20,6 +20,12 @@ class LigneBudgetaireSerializer(serializers.ModelSerializer):
         if convention and convention.projet_id != projet.id:
             raise serializers.ValidationError({'convention': "Cette convention ne finance pas ce projet."})
         return donnees
+
+
+class FournisseurSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Fournisseur
+        fields = '__all__'
 
 
 class LigneBesoinSerializer(serializers.ModelSerializer):
@@ -94,4 +100,34 @@ def fiche(requisition, utilisateur):
         'approbations': {'requises': regles.approbations_requises(total),
                          'obtenues': len(regles.approbateurs(requisition))},
         'actions': regles.actions_permises(requisition, utilisateur),
+        # Lot D2
+        'offres': [{
+            'id': offre.id, 'fournisseur': offre.fournisseur_id, 'fournisseur_nom': offre.fournisseur.nom,
+            'liste_noire': offre.fournisseur.liste_noire, 'montant': offre.montant, 'delai': offre.delai,
+            'retenue': offre.retenue,
+        } for offre in requisition.offres.select_related('fournisseur')],
+        'offres_requises': regles.offres_requises(total),
+        'appel_offres': total > regles.SEUIL_APPEL_OFFRES,
+        'commission_requise': total > regles.SEUIL_COMMISSION,
+        'bon_commande': _bon(requisition),
+        'reception': _reception(requisition),
+        'facture': _facture(requisition),
     }
+
+
+def _bon(requisition):
+    bon = getattr(requisition, 'bon_commande', None)
+    return bon and {'numero': bon.numero, 'fournisseur': bon.fournisseur.nom, 'montant': bon.montant, 'date': bon.date,
+                    'signataire': bon.signataire.get_full_name() or bon.signataire.username}
+
+
+def _reception(requisition):
+    reception = getattr(requisition, 'reception', None)
+    return reception and {'date': reception.date, 'observations': reception.observations, 'commission': reception.commission,
+                          'auteur': reception.auteur.get_full_name() or reception.auteur.username}
+
+
+def _facture(requisition):
+    facture = getattr(requisition, 'facture', None)
+    return facture and {'numero': facture.numero, 'date': facture.date, 'montant': facture.montant,
+                        'auteur': facture.auteur.get_full_name() or facture.auteur.username}

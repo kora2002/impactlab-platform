@@ -5,6 +5,14 @@ from django.core.validators import MinValueValidator
 from django.db import models
 
 
+def numero_suivant(modele, champ, prefixe):
+    """PREFIXE-AAAA-NNN suivant pour l'année en cours (REQ-2026-001, BC-2026-014…)."""
+    # shortcut: deux créations simultanées peuvent viser le même numéro (l'unicité refuse la seconde), à verrouiller si l'usage le demande
+    debut = f"{prefixe}-{date.today().year}-"
+    dernier = modele.objects.filter(**{f"{champ}__startswith": debut}).order_by(f"-{champ}").values_list(champ, flat=True).first()
+    return f"{debut}{(int(dernier.rsplit('-', 1)[1]) + 1) if dernier else 1:03d}"
+
+
 class LigneBudgetaire(models.Model):
     """Ligne du budget d'un projet, au format du bailleur (M09-04) : toute dépense s'impute sur l'une d'elles (M17-02)."""
     projet        = models.ForeignKey('projets.Projet', on_delete=models.CASCADE, related_name='lignes_budgetaires')
@@ -30,6 +38,9 @@ class Requisition(models.Model):
         SOUMISE   = 'soumise',   'À vérifier'
         VERIFIEE  = 'verifiee',  'À approuver'
         APPROUVEE = 'approuvee', 'Approuvée'
+        COMMANDEE = 'commandee', 'Commandée'
+        RECUE     = 'receptionnee', 'Réceptionnée'
+        FACTUREE  = 'facturee',  'Facturée, à payer'
         REJETEE   = 'rejetee',   'Rejetée'
 
     reference     = models.CharField(max_length=20, unique=True, blank=True)  # REQ-AAAA-NNN, posée par save()
@@ -51,11 +62,7 @@ class Requisition(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.reference:
-            # shortcut: deux créations simultanées peuvent viser le même numéro (l'unicité refuse la seconde), à verrouiller si l'usage le demande
-            prefixe = f"REQ-{date.today().year}-"
-            derniere = Requisition.objects.filter(reference__startswith=prefixe).order_by('-reference').first()
-            numero = int(derniere.reference.rsplit('-', 1)[1]) + 1 if derniere else 1
-            self.reference = f"{prefixe}{numero:03d}"
+            self.reference = numero_suivant(Requisition, 'reference', 'REQ')
         super().save(*args, **kwargs)
 
 
@@ -93,6 +100,10 @@ class Decision(models.Model):
         SOUMISSION   = 'soumission',   'Soumission'
         VERIFICATION = 'verification', 'Vérification finance'
         APPROBATION  = 'approbation',  'Approbation'
+        CONSULTATION = 'consultation', 'Mise en concurrence'
+        COMMANDE     = 'commande',     'Bon de commande'
+        RECEPTION    = 'reception',    'Réception'
+        FACTURE      = 'facture',      'Facture'
 
     class Sens(models.TextChoices):
         VALIDEE  = 'validee',  'Validée'
@@ -109,3 +120,65 @@ class Decision(models.Model):
 
     class Meta:
         ordering = ['date', 'id']
+
+
+# ─── Lot D2 : mise en concurrence, commande, réception, facture ───────────────
+
+class Fournisseur(models.Model):
+    """Fichier fournisseurs (M18-04)."""
+    nom         = models.CharField(max_length=200, unique=True)
+    rccm        = models.CharField('RCCM', max_length=50, blank=True)
+    ncc         = models.CharField('numéro de compte contribuable', max_length=50, blank=True)
+    telephone   = models.CharField(max_length=30, blank=True)
+    email       = models.EmailField(blank=True)
+    liste_noire = models.BooleanField(default=False)
+    motif       = models.CharField(max_length=200, blank=True)  # raison de la liste noire
+
+    class Meta:
+        ordering = ['nom']
+
+    def __str__(self):
+        return self.nom
+
+
+class Offre(models.Model):
+    requisition = models.ForeignKey(Requisition, on_delete=models.CASCADE, related_name='offres')
+    fournisseur = models.ForeignKey(Fournisseur, on_delete=models.PROTECT, related_name='offres')
+    montant     = models.PositiveBigIntegerField()
+    delai       = models.CharField(max_length=100, blank=True)  # délai de livraison annoncé
+    retenue     = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['montant', 'id']
+        constraints = [models.UniqueConstraint(fields=['requisition', 'fournisseur'], name='offre_unique')]
+
+
+class BonCommande(models.Model):
+    requisition = models.OneToOneField(Requisition, on_delete=models.CASCADE, related_name='bon_commande')
+    numero      = models.CharField(max_length=20, unique=True, blank=True)  # BC-AAAA-NNN, posé par save()
+    fournisseur = models.ForeignKey(Fournisseur, on_delete=models.PROTECT, related_name='bons_commande')
+    montant     = models.PositiveBigIntegerField()
+    signataire  = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='bons_commande_signes')
+    date        = models.DateTimeField(auto_now_add=True)
+
+    def save(self, *args, **kwargs):
+        if not self.numero:
+            self.numero = numero_suivant(BonCommande, 'numero', 'BC')
+        super().save(*args, **kwargs)
+
+
+class Reception(models.Model):
+    """Service fait (M18-06) ; au-delà de 250 000 FCFA, la commission signe le procès-verbal."""
+    requisition  = models.OneToOneField(Requisition, on_delete=models.CASCADE, related_name='reception')
+    date         = models.DateField()
+    observations = models.TextField(blank=True)
+    commission   = models.CharField(max_length=300, blank=True)  # membres de la commission de réception
+    auteur       = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='receptions')
+
+
+class Facture(models.Model):
+    requisition = models.OneToOneField(Requisition, on_delete=models.CASCADE, related_name='facture')
+    numero      = models.CharField(max_length=50)  # numéro porté par la facture du fournisseur
+    date        = models.DateField()
+    montant     = models.PositiveBigIntegerField()
+    auteur      = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='factures_saisies')

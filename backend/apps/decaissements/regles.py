@@ -1,16 +1,23 @@
-"""Règles du circuit de décaissement, lot D1 (cahier des charges IMPACT'LAB 360 : M17-02, M18-01, M18-02, §10, §12.3)."""
+"""Règles du circuit de décaissement, lots D1 et D2 (cahier des charges IMPACT'LAB 360 : M17-02, M18-01 à M18-06, §10, §12.3)."""
 from collections import defaultdict
+from datetime import date
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Q, Sum
+from django.utils.dateparse import parse_date
 from rest_framework.exceptions import ValidationError
 
-from .models import Decision, Imputation, LigneBudgetaire, Requisition
+from .models import BonCommande, Decision, Facture, Fournisseur, Imputation, LigneBudgetaire, Offre, Reception, Requisition
 
-# Manuel VIII.1 : au-delà, une deuxième personne de la Direction approuve (approbation renforcée)
-SEUIL_APPROBATION_RENFORCEE = 50_000
+# Seuils du manuel (VIII.1, VIII.2), en FCFA ; à rendre paramétrables avec le moteur de règles M04
+SEUIL_APPROBATION_RENFORCEE = 50_000   # au-delà, une deuxième personne de la Direction approuve
+SEUIL_GRE_A_GRE = 250_000              # jusque-là une offre suffit ; au-delà, au moins trois
+SEUIL_APPEL_OFFRES = 5_000_000         # au-delà, consultation restreinte ou appel d'offres
+SEUIL_COMMISSION = 250_000             # au-delà, une commission réceptionne et signe un procès-verbal
 
 Statut, Etape, Sens = Requisition.Statut, Decision.Etape, Decision.Sens
+RESERVE = [Statut.VERIFIEE, Statut.APPROUVEE]                 # budget réservé, pas encore commandé
+ENGAGE = [Statut.COMMANDEE, Statut.RECUE, Statut.FACTUREE]    # bon de commande signé
 
 
 # ─── Calculs ──────────────────────────────────────────────────────────────────
@@ -40,17 +47,33 @@ def approbations_requises(montant):
     return 2 if montant > SEUIL_APPROBATION_RENFORCEE else 1
 
 
+def offres_requises(montant):
+    return 1 if montant <= SEUIL_GRE_A_GRE else 3
+
+
+def repartir(montants, total):
+    """Répartit `total` au prorata de `montants` (entiers) ; l'arrondi tombe sur la plus grosse part."""
+    somme = sum(montants)
+    parts = [m * total // somme for m in montants]
+    parts[montants.index(max(montants))] += total - sum(parts)
+    return parts
+
+
 def situation(ligne, sauf=None):
-    """Prévu, réservé (demandes à approuver), engagé (demandes approuvées) et disponible d'une ligne budgétaire."""
+    """Prévu, réservé, engagé, liquidé et disponible d'une ligne budgétaire (M17-02)."""
     imputations = Imputation.objects.filter(ligne=ligne)
     if sauf is not None:
         imputations = imputations.exclude(requisition=sauf)
     sommes = imputations.aggregate(
-        reserve=Sum('montant', filter=Q(requisition__statut=Statut.VERIFIEE)),
-        engage=Sum('montant', filter=Q(requisition__statut=Statut.APPROUVEE)),
+        reserve=Sum('montant', filter=Q(requisition__statut__in=RESERVE)),
+        engage=Sum('montant', filter=Q(requisition__statut__in=ENGAGE)),
     )
     reserve, engage = sommes['reserve'] or 0, sommes['engage'] or 0
-    return {'prevu': ligne.montant_prevu, 'reserve': reserve, 'engage': engage,
+    # La part de la ligne dans la facture suit sa part dans le bon de commande
+    liquide = sum(imp.montant * imp.requisition.facture.montant // imp.requisition.bon_commande.montant
+                  for imp in imputations.filter(requisition__statut=Statut.FACTUREE)
+                  .select_related('requisition__facture', 'requisition__bon_commande'))
+    return {'prevu': ligne.montant_prevu, 'reserve': reserve, 'engage': engage, 'liquide': liquide,
             'disponible': ligne.montant_prevu - reserve - engage}
 
 
@@ -68,6 +91,12 @@ def verificateur(requisition):
     return derniere.auteur if derniere else None
 
 
+def auteur_du_choix(requisition):
+    """Personne qui a retenu l'offre (dernière décision de mise en concurrence)."""
+    derniere = requisition.decisions.filter(etape=Etape.CONSULTATION, sens=Sens.VALIDEE).order_by('-id').first()
+    return derniere.auteur if derniere else None
+
+
 def actions_permises(requisition, utilisateur):
     """Ce que la personne connectée peut faire sur cette demande, pour l'affichage des boutons."""
     statut, role = requisition.statut, utilisateur.role
@@ -79,6 +108,16 @@ def actions_permises(requisition, utilisateur):
     if statut == Statut.VERIFIEE and role == 'direction' and not est_demandeur:
         deja = utilisateur in approbateurs(requisition) or utilisateur == verificateur(requisition)
         return ['renvoyer', 'rejeter'] if deja else ['approuver', 'renvoyer', 'rejeter']
+    if statut == Statut.APPROUVEE and not est_demandeur:
+        if role == 'finances':
+            return ['offre', 'retenir']
+        if role == 'direction' and requisition.offres.filter(retenue=True).exists() \
+                and utilisateur != auteur_du_choix(requisition):
+            return ['commander']
+    if statut == Statut.COMMANDEE and (est_demandeur or role == 'finances'):
+        return ['receptionner']
+    if statut == Statut.RECUE and role == 'finances':
+        return ['facturer']
     return []
 
 
@@ -171,5 +210,121 @@ def rejeter(requisition, utilisateur, commentaire=""):
     requisition.save(update_fields=['statut', 'updated_at'])
 
 
+# ─── Lot D2 : mise en concurrence, bon de commande, réception, facture ────────
+
+def _entier(valeur, libelle):
+    try:
+        return int(valeur)
+    except (TypeError, ValueError):
+        raise ValidationError(f"Indiquez {libelle} en FCFA, sans espace ni décimale.")
+
+
+def _date(valeur, libelle, defaut=None):
+    jour = parse_date(str(valeur)) if valeur else defaut
+    if jour is None:
+        raise ValidationError(f"Indiquez {libelle}.")
+    return jour
+
+
+def ajouter_offre(requisition, utilisateur, fournisseur=None, montant=None, delai=""):
+    _exiger('offre', requisition, utilisateur)
+    fournisseur = Fournisseur.objects.filter(pk=fournisseur).first()
+    if fournisseur is None:
+        raise ValidationError("Choisissez un fournisseur.")
+    if fournisseur.liste_noire:
+        raise ValidationError(f"{fournisseur.nom} est sur liste noire : son offre ne peut pas être retenue.")
+    montant = _entier(montant, "le montant de l'offre")
+    if montant <= 0:
+        raise ValidationError("Le montant de l'offre doit être positif.")
+    try:
+        with transaction.atomic():
+            Offre.objects.create(requisition=requisition, fournisseur=fournisseur, montant=montant, delai=delai or "")
+    except IntegrityError:
+        raise ValidationError(f"{fournisseur.nom} a déjà une offre sur cette demande.")
+
+
+def retirer_offre(offre, utilisateur):
+    _exiger('offre', offre.requisition, utilisateur)
+    offre.delete()
+
+
+@transaction.atomic
+def retenir(requisition, utilisateur, offre=None, commentaire=""):
+    _exiger('retenir', requisition, utilisateur)
+    offres = list(requisition.offres.select_related('fournisseur'))
+    total = montant_total(requisition.besoins.all())
+    requises = offres_requises(total)
+    if len(offres) < requises:
+        raise ValidationError(f"Au-delà de {SEUIL_GRE_A_GRE:,} FCFA, il faut au moins {requises} offres : "
+                              f"{len(offres)} enregistrée(s).".replace(",", " "))
+    choisie = next((o for o in offres if str(o.id) == str(offre)), None)
+    if choisie is None:
+        raise ValidationError("Choisissez l'offre retenue.")
+    if choisie.fournisseur.liste_noire:
+        raise ValidationError(f"{choisie.fournisseur.nom} est sur liste noire.")
+    if choisie.montant > total:
+        raise ValidationError("L'offre dépasse le montant approuvé : renvoyez la demande pour révision ou choisissez une autre offre.")
+    if choisie.montant > min(o.montant for o in offres) and not commentaire.strip():
+        raise ValidationError("Ce n'est pas l'offre la moins chère : justifiez le choix en commentaire.")
+    requisition.offres.update(retenue=False)
+    Offre.objects.filter(pk=choisie.pk).update(retenue=True)
+    _decider(requisition, utilisateur, Etape.CONSULTATION, Sens.VALIDEE,
+             commentaire or f"Offre retenue : {choisie.fournisseur.nom}, {choisie.montant} FCFA")
+
+
+@transaction.atomic
+def commander(requisition, utilisateur, commentaire=""):
+    """Bon de commande : le montant de l'offre retenue devient l'engagement, réparti au prorata des imputations."""
+    _exiger('commander', requisition, utilisateur)
+    offre = requisition.offres.select_related('fournisseur').get(retenue=True)
+    bon = BonCommande.objects.create(requisition=requisition, fournisseur=offre.fournisseur,
+                                     montant=offre.montant, signataire=utilisateur)
+    imputations = list(requisition.imputations.all())
+    for imputation, part in zip(imputations, repartir([i.montant for i in imputations], offre.montant)):
+        imputation.montant = part
+    Imputation.objects.bulk_update(imputations, ['montant'])
+    requisition.statut = Statut.COMMANDEE
+    requisition.save(update_fields=['statut', 'updated_at'])
+    _decider(requisition, utilisateur, Etape.COMMANDE, Sens.VALIDEE, commentaire or f"{bon.numero} signé")
+
+
+@transaction.atomic
+def receptionner(requisition, utilisateur, date=None, observations="", commission=""):
+    _exiger('receptionner', requisition, utilisateur)
+    if requisition.bon_commande.montant > SEUIL_COMMISSION and not (commission or "").strip():
+        raise ValidationError("Au-delà de 250 000 FCFA, indiquez les membres de la commission de réception.")
+    Reception.objects.create(requisition=requisition, date=_date(date, "la date de réception", defaut=_aujourd_hui()),
+                             observations=observations or "", commission=commission or "", auteur=utilisateur)
+    requisition.statut = Statut.RECUE
+    requisition.save(update_fields=['statut', 'updated_at'])
+    _decider(requisition, utilisateur, Etape.RECEPTION, Sens.VALIDEE, observations or "")
+
+
+@transaction.atomic
+def facturer(requisition, utilisateur, numero="", date=None, montant=None):
+    _exiger('facturer', requisition, utilisateur)
+    if not (numero or "").strip():
+        raise ValidationError("Indiquez le numéro de la facture du fournisseur.")
+    montant = _entier(montant, "le montant de la facture")
+    if not 0 < montant <= requisition.bon_commande.montant:
+        raise ValidationError("Le montant de la facture doit être positif et ne pas dépasser le bon de commande.")
+    Facture.objects.create(requisition=requisition, numero=numero.strip(), date=_date(date, "la date de la facture"),
+                           montant=montant, auteur=utilisateur)
+    requisition.statut = Statut.FACTUREE
+    requisition.save(update_fields=['statut', 'updated_at'])
+    _decider(requisition, utilisateur, Etape.FACTURE, Sens.VALIDEE, f"Facture {numero.strip()}")
+
+
+def _aujourd_hui():
+    return date.today()
+
+
 ACTIONS = {'soumettre': soumettre, 'verifier': verifier, 'approuver': approuver,
-           'renvoyer': renvoyer, 'rejeter': rejeter}
+           'renvoyer': renvoyer, 'rejeter': rejeter,
+           'retenir': retenir, 'commander': commander, 'receptionner': receptionner, 'facturer': facturer}
+
+# Champs de la requête transmis à chaque action
+PARAMETRES = {'soumettre': [], 'verifier': ['imputations', 'commentaire'], 'approuver': ['commentaire'],
+              'renvoyer': ['commentaire'], 'rejeter': ['commentaire'], 'retenir': ['offre', 'commentaire'],
+              'commander': ['commentaire'], 'receptionner': ['date', 'observations', 'commission'],
+              'facturer': ['numero', 'date', 'montant']}

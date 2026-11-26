@@ -8,5 +8,9 @@ urlpatterns = [
     path('lignes/<int:pk>/',                   views.LigneDetailView.as_view(),           name='decaissements_ligne'),
     path('requisitions/',                      views.RequisitionListCreateView.as_view(), name='decaissements_requisitions'),
     path('requisitions/<int:pk>/',             views.RequisitionDetailView.as_view(),     name='decaissements_requisition'),
+    path('requisitions/<int:pk>/offres/',      views.OffreCreateView.as_view(),           name='decaissements_offres'),
     path('requisitions/<int:pk>/<str:action>/', views.RequisitionActionView.as_view(),    name='decaissements_action'),
+    path('offres/<int:pk>/',                   views.OffreDeleteView.as_view(),           name='decaissements_offre'),
+    path('fournisseurs/',                      views.FournisseurListCreateView.as_view(), name='decaissements_fournisseurs'),
+    path('fournisseurs/<int:pk>/',             views.FournisseurDetailView.as_view(),     name='decaissements_fournisseur'),
 ]

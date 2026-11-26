@@ -9,8 +9,9 @@ import { Input, Label, Select, Textarea } from "../../components/ui/Input";
 import { Etat } from "../conductor/ui";
 import { dateFr, useDonnees } from "../conductor/outils";
 import { fcfa } from "../planification/outils";
-import { ETAPES, ETAPE_DU_STATUT, STATUTS, echeancier, messageErreur, moisCourant, moisFr, montantBesoin } from "./outils";
+import { ACTIONS_ACHAT, ETAPES, STATUTS, etapeCourante, echeancier, messageErreur, moisCourant, moisFr, montantBesoin } from "./outils";
 import { cn } from "../../lib/utils";
+import { PanneauAchat, SuiviAchat } from "./Achat";
 
 const BESOIN_VIDE = () => ({ designation: "", quantite: 1, prix_unitaire: "", premier_mois: moisCourant(), nb_mois: 1 });
 
@@ -202,7 +203,8 @@ function Vue({ req, recharger }) {
   const [commentaire, setCommentaire] = useState("");
   const [erreur, setErreur] = useState("");
   const [envoi, setEnvoi] = useState(false);
-  const etape = ETAPE_DU_STATUT[req.statut];
+  const etape = etapeCourante(req);
+  const enAchat = req.actions.some((a) => ACTIONS_ACHAT.includes(a));
 
   const agir = (action, donnees = {}) => {
     setErreur("");
@@ -267,13 +269,15 @@ function Vue({ req, recharger }) {
             </Card>
           )}
 
+          <SuiviAchat req={req} />
           <Historique decisions={req.decisions} />
         </div>
 
         <div className="grid gap-5 lg:sticky lg:top-6 lg:self-start">
           <Recapitulatif total={req.total} echeances={req.echeancier} />
 
-          {req.actions.length > 0 && (
+          {enAchat && <PanneauAchat req={req} recharger={recharger} />}
+          {req.actions.length > 0 && !enAchat && (
             <Card className="border-primary/40">
               <CardHeader>
                 <CardTitle>{req.actions.includes("verifier") ? "3. Vérification finance" : "4. Approbation"}</CardTitle>

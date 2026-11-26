@@ -27,7 +27,7 @@ class CalculsTests(SimpleTestCase):
         self.assertEqual([regles.approbations_requises(m) for m in (50_000, 50_001)], [1, 2])
 
 
-class CircuitTests(TestCase):
+class CircuitBase(TestCase):
 
     def setUp(self):
         programme = Programme.objects.create(nom="Going Beyond", type="incubation", date_debut=date(2026, 1, 1))
@@ -54,6 +54,9 @@ class CircuitTests(TestCase):
     def agir(self, qui, requisition, action, **donnees):
         return self.clients[qui].post(f"{API}requisitions/{requisition['id']}/{action}/", donnees, format="json")
 
+
+class CircuitTests(CircuitBase):
+
     def test_circuit_complet_avec_approbation_renforcee(self):
         req = self.demande()  # 30 000 × 4 mois = 120 000 FCFA
         self.assertRegex(req["reference"], r"^REQ-\d{4}-001$")
@@ -79,7 +82,8 @@ class CircuitTests(TestCase):
         self.assertEqual(approuvee["approbations"], {"requises": 2, "obtenues": 2})
         self.assertEqual([d["etape"] for d in approuvee["decisions"]],
                          ["Soumission", "Vérification finance", "Approbation", "Approbation"])
-        self.assertEqual(regles.situation(self.ligne_1)["engage"], 100_000)
+        # Approuvée sans bon de commande : le budget est réservé, l'engagement viendra avec le bon (lot D2)
+        self.assertEqual((regles.situation(self.ligne_1)["reserve"], regles.situation(self.ligne_1)["engage"]), (100_000, 0))
 
     def test_depassement_exige_une_derogation_motivee(self):
         req = self.demande()
@@ -115,3 +119,81 @@ class CircuitTests(TestCase):
         nouvelle = {"projet": self.projet.id, "code": "2.1", "libelle": "Communication", "montant_prevu": 80_000}
         self.assertEqual(self.clients["demandeur"].post(API + "lignes/", nouvelle, format="json").status_code, 403)
         self.assertEqual(self.clients["finance"].post(API + "lignes/", nouvelle, format="json").status_code, 201)
+
+
+class AchatTests(CircuitBase):
+    """Lot D2 : de la demande approuvée à la facture (manuel VIII)."""
+
+    def approuvee(self, prix_unitaire=100_000, nb_mois=3):
+        req = self.demande(prix_unitaire=prix_unitaire, nb_mois=nb_mois)
+        self.agir("demandeur", req, "soumettre")
+        self.agir("finance", req, "verifier", imputations=[{"ligne": self.ligne_2.id, "montant": prix_unitaire * nb_mois}])
+        reponse = self.agir("de", req, "approuver")
+        return reponse.data if reponse.data["statut"] == "approuvee" else self.agir("pca", req, "approuver").data
+
+    def fournisseur(self, nom, **champs):
+        return self.clients["finance"].post(API + "fournisseurs/", {"nom": nom, **champs}, format="json").data["id"]
+
+    def offre(self, req, fournisseur, montant):
+        return self.clients["finance"].post(f"{API}requisitions/{req['id']}/offres/",
+                                            {"fournisseur": fournisseur, "montant": montant}, format="json")
+
+    def test_repartition_au_prorata(self):
+        self.assertEqual(regles.repartir([100_000, 20_000], 90_000), [75_000, 15_000])
+        self.assertEqual(regles.repartir([1, 1, 1], 100), [34, 33, 33])
+
+    def test_trois_offres_au_dela_de_250_000_et_justification_si_pas_la_moins_chere(self):
+        req = self.approuvee()  # 300 000 FCFA
+        self.assertEqual(req["offres_requises"], 3)
+        a, b, c = (self.fournisseur(nom) for nom in ("Alpha", "Beta", "Gamma"))
+        offres = [self.offre(req, f, m).data for f, m in ((a, 280_000), (b, 260_000))][-1]["offres"]
+        self.assertEqual(self.agir("finance", req, "retenir", offre=offres[0]["id"]).status_code, 400)  # 2 offres sur 3
+        offres = self.offre(req, c, 310_000).data["offres"]
+        self.assertEqual(self.offre(req, c, 300_000).status_code, 400)  # une offre par fournisseur
+        par_nom = {o["fournisseur_nom"]: o["id"] for o in offres}
+        self.assertEqual(self.agir("finance", req, "retenir", offre=par_nom["Gamma"]).status_code, 400)  # dépasse l'approuvé
+        self.assertEqual(self.agir("finance", req, "retenir", offre=par_nom["Alpha"]).status_code, 400)  # pas la moins chère
+        retenue = self.agir("finance", req, "retenir", offre=par_nom["Alpha"], commentaire="Délai plus court").data
+        self.assertEqual([o["fournisseur_nom"] for o in retenue["offres"] if o["retenue"]], ["Alpha"])
+
+    def test_fournisseur_sur_liste_noire_refuse(self):
+        req = self.approuvee(prix_unitaire=50_000, nb_mois=1)
+        exclu = self.fournisseur("Exclu SARL", liste_noire=True, motif="Livraison non conforme")
+        self.assertIn("liste noire", str(self.offre(req, exclu, 40_000).data))
+
+    def test_du_bon_de_commande_a_la_facture(self):
+        req = self.approuvee()
+        ids = [self.fournisseur(nom) for nom in ("Alpha", "Beta", "Gamma")]
+        for fournisseur, montant in zip(ids, (240_000, 250_000, 270_000)):
+            offres = self.offre(req, fournisseur, montant).data["offres"]
+        self.agir("finance", req, "retenir", offre=offres[0]["id"])  # Alpha, la moins chère
+
+        # Le bon de commande : la Direction, pas l'équipe finance ; l'engagement passe à 240 000
+        self.assertEqual(self.agir("finance", req, "commander").status_code, 400)
+        commande = self.agir("de", req, "commander").data
+        self.assertEqual(commande["statut"], "commandee")
+        self.assertRegex(commande["bon_commande"]["numero"], r"^BC-\d{4}-001$")
+        situation = regles.situation(self.ligne_2)
+        self.assertEqual((situation["reserve"], situation["engage"], situation["disponible"]), (0, 240_000, 260_000))
+
+        # Réception : au-delà de 250 000 seulement, la commission est exigée ; ici 240 000 suffit sans
+        recue = self.agir("demandeur", req, "receptionner", date="2026-12-20", observations="Salle conforme")
+        self.assertEqual(recue.data["statut"], "receptionnee", recue.data)
+
+        # Facture : pas plus que le bon de commande
+        self.assertEqual(self.agir("finance", req, "facturer", numero="F-889", date="2026-12-21", montant=250_000).status_code, 400)
+        facturee = self.agir("finance", req, "facturer", numero="F-889", date="2026-12-21", montant=240_000).data
+        self.assertEqual(facturee["statut"], "facturee")
+        self.assertEqual(regles.situation(self.ligne_2)["liquide"], 240_000)
+        self.assertEqual([d["etape"] for d in facturee["decisions"]][-4:],
+                         ["Mise en concurrence", "Bon de commande", "Réception", "Facture"])
+
+    def test_commission_de_reception_au_dela_de_250_000(self):
+        req = self.approuvee()
+        for nom, montant in (("Alpha", 290_000), ("Beta", 295_000), ("Gamma", 299_000)):
+            offres = self.offre(req, self.fournisseur(nom), montant).data["offres"]
+        self.agir("finance", req, "retenir", offre=offres[0]["id"])
+        self.agir("de", req, "commander")
+        self.assertIn("commission", str(self.agir("demandeur", req, "receptionner").data))
+        recue = self.agir("demandeur", req, "receptionner", commission="K. Yao, A. Traoré, M. Bamba")
+        self.assertEqual(recue.data["reception"]["commission"], "K. Yao, A. Traoré, M. Bamba")

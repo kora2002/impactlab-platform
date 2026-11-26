@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Decision, LigneBudgetaire, Requisition
+from .models import Decision, Fournisseur, LigneBudgetaire, Requisition
 
 
 @admin.register(LigneBudgetaire)
@@ -29,3 +29,10 @@ class DecisionAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(Fournisseur)
+class FournisseurAdmin(admin.ModelAdmin):
+    list_display  = ['nom', 'rccm', 'ncc', 'telephone', 'liste_noire']
+    list_filter   = ['liste_noire']
+    search_fields = ['nom', 'rccm', 'ncc']

@@ -61,7 +61,7 @@ export default function Budgets() {
         <Card>
           <CardHeader>
             <CardTitle>Lignes budgétaires</CardTitle>
-            <CardDescription>Réservé : demandes vérifiées en attente d'approbation. Engagé : demandes approuvées.</CardDescription>
+            <CardDescription>Réservé : demandes vérifiées ou approuvées, pas encore commandées. Engagé : bons de commande signés. Liquidé : factures enregistrées, à payer.</CardDescription>
           </CardHeader>
           <CardContent>
             {erreur && <p role="alert" className="mb-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">{erreur}</p>}
@@ -87,14 +87,14 @@ export default function Budgets() {
 function Tableau({ liste, gere, supprimer }) {
   if (!liste.length) return <p className="py-8 text-center text-sm text-muted-foreground">Ce projet n'a pas encore de ligne budgétaire.</p>;
   const somme = (cle) => liste.reduce((total, l) => total + l.situation[cle], 0);
-  const colonnes = ["prevu", "reserve", "engage", "disponible"];
+  const colonnes = ["prevu", "reserve", "engage", "liquide", "disponible"];
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
             <th className="pb-2 pr-3 font-semibold">Ligne</th>
-            {["Prévu", "Réservé", "Engagé", "Disponible"].map((c) => <th key={c} className="pb-2 pr-3 text-right font-semibold">{c}</th>)}
+            {["Prévu", "Réservé", "Engagé", "Liquidé", "Disponible"].map((c) => <th key={c} className="pb-2 pr-3 text-right font-semibold">{c}</th>)}
             <th className="w-40 pb-2 pr-3 font-semibold">Consommation</th>
             {gere && <th className="w-10 pb-2" aria-label="Actions" />}
           </tr>

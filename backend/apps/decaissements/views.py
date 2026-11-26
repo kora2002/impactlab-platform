@@ -7,11 +7,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.projets.models import Projet
-from apps.users.permissions import LecturePilotageEcritureFinances
+from apps.users.permissions import EstFinancesOuDirection, LecturePilotageEcritureFinances
 
 from . import regles
-from .models import LigneBudgetaire, Requisition
-from .serializers import LigneBudgetaireSerializer, RequisitionSerializer, fiche
+from .models import Fournisseur, LigneBudgetaire, Offre, Requisition
+from .serializers import FournisseurSerializer, LigneBudgetaireSerializer, RequisitionSerializer, fiche
 
 VOIENT_TOUT = ['direction', 'finances']
 
@@ -118,9 +118,42 @@ class RequisitionActionView(APIView):
         if action not in regles.ACTIONS:
             return Response({'detail': "Action inconnue."}, status=status.HTTP_404_NOT_FOUND)
         requisition = get_object_or_404(requisitions_visibles(request.user), pk=pk)
-        arguments = {'commentaire': request.data.get('commentaire', '')} if action != 'soumettre' else {}
-        if action == 'verifier':
-            arguments['imputations'] = request.data.get('imputations') or []
+        arguments = {cle: request.data[cle] for cle in regles.PARAMETRES[action] if cle in request.data}
         regles.ACTIONS[action](requisition, request.user, **arguments)
         requisition.refresh_from_db()
+        return Response(fiche(requisition, request.user))
+
+
+# ─── Lot D2 : fournisseurs et offres ──────────────────────────────────────────
+
+class FournisseurListCreateView(generics.ListCreateAPIView):
+    """GET/POST /api/decaissements/fournisseurs/ (finances et direction)"""
+    serializer_class, permission_classes = FournisseurSerializer, [EstFinancesOuDirection]
+    queryset = Fournisseur.objects.all()
+
+
+class FournisseurDetailView(generics.RetrieveUpdateAPIView):
+    serializer_class, permission_classes = FournisseurSerializer, [EstFinancesOuDirection]
+    queryset = Fournisseur.objects.all()
+
+
+class OffreCreateView(APIView):
+    """POST /api/decaissements/requisitions/<id>/offres/ : fournisseur, montant, délai."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        requisition = get_object_or_404(requisitions_visibles(request.user), pk=pk)
+        regles.ajouter_offre(requisition, request.user, request.data.get('fournisseur'),
+                             request.data.get('montant'), request.data.get('delai', ''))
+        return Response(fiche(requisition, request.user), status=status.HTTP_201_CREATED)
+
+
+class OffreDeleteView(APIView):
+    """DELETE /api/decaissements/offres/<id>/"""
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, pk):
+        offre = get_object_or_404(Offre.objects.filter(requisition__in=requisitions_visibles(request.user)), pk=pk)
+        requisition = offre.requisition
+        regles.retirer_offre(offre, request.user)
         return Response(fiche(requisition, request.user))
