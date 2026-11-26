@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Check, CircleCheck, Plus, Save, Send, Trash2, TriangleAlert, Undo2, X } from "lucide-react";
 import api from "../../services/api";
 import { Badge } from "../../components/ui/Badge";
@@ -12,6 +12,8 @@ import { fcfa } from "../planification/outils";
 import { ACTIONS_ACHAT, ETAPES, STATUTS, etapeCourante, echeancier, messageErreur, moisCourant, moisFr, montantBesoin } from "./outils";
 import { cn } from "../../lib/utils";
 import { PanneauAchat, SuiviAchat } from "./Achat";
+import { Initiales } from "./Frise";
+import { Onglets } from "../../components/ui/Onglets";
 
 const BESOIN_VIDE = () => ({ designation: "", quantite: 1, prix_unitaire: "", premier_mois: moisCourant(), nb_mois: 1 });
 
@@ -207,6 +209,15 @@ function Vue({ req, recharger }) {
   const enConsultation = req.statut === "verifiee";  // mise en concurrence : les Finances peuvent encore renvoyer ou rejeter
   const retenue = req.offres.find((o) => o.retenue);
   const enAchat = req.actions.some((a) => ACTIONS_ACHAT.includes(a));
+  // L'onglet vit dans l'adresse : un lien partagé ouvre la même section
+  const [params, setParams] = useSearchParams();
+  const onglet = params.get("onglet") || "details";
+  const onglets = [
+    { id: "details", libelle: "Détails" },
+    { id: "achat", libelle: "Achat", compte: req.offres.length || undefined },
+    { id: "paiement", libelle: "Paiement" },
+    { id: "historique", libelle: "Historique", compte: req.decisions.length },
+  ];
 
   const agir = (action, donnees = {}) => {
     setErreur("");
@@ -229,7 +240,10 @@ function Vue({ req, recharger }) {
       )}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-4">
+          <Onglets label="Sections de la demande" onglets={onglets} actif={onglet} onChange={(id) => setParams({ onglet: id }, { replace: true })} />
+          <div role="tabpanel" aria-label={onglets.find((o) => o.id === onglet)?.libelle} className="flex flex-col gap-5">
+          {onglet === "details" && (<>
           <Card>
             <CardHeader><CardTitle>Besoins chiffrés</CardTitle></CardHeader>
             <CardContent className="overflow-x-auto">
@@ -271,8 +285,11 @@ function Vue({ req, recharger }) {
             </Card>
           )}
 
-          <SuiviAchat req={req} />
-          <Historique decisions={req.decisions} />
+          </>)}
+          {onglet === "achat" && <OngletAchat req={req} />}
+          {onglet === "paiement" && <OngletPaiement req={req} />}
+          {onglet === "historique" && <Historique decisions={req.decisions} />}
+          </div>
         </div>
 
         <div className="grid gap-5 lg:sticky lg:top-6 lg:self-start">
@@ -460,27 +477,115 @@ function LigneImputee({ imputation }) {
 }
 
 function Historique({ decisions }) {
-  if (!decisions.length) return null;
   const icones = { validee: CircleCheck, renvoyee: Undo2, rejetee: X };
   const couleurs = { validee: "text-success", renvoyee: "text-warning", rejetee: "text-destructive" };
   return (
     <Card>
       <CardHeader><CardTitle>Historique</CardTitle><CardDescription>Qui a fait quoi, et quand. Cet historique ne se modifie pas.</CardDescription></CardHeader>
       <CardContent>
-        <ol className="grid gap-3">
-          {decisions.map((d, i) => {
-            const Icone = icones[d.sens];
+        {decisions.length === 0 ? <p className="text-sm text-muted-foreground">La demande n'a pas encore été envoyée.</p> : (
+          <ol className="relative grid list-none gap-4 before:absolute before:bottom-4 before:left-4 before:top-4 before:w-px before:bg-border">
+            {decisions.map((d, i) => {
+              const Icone = icones[d.sens];
+              return (
+                <li key={i} className="relative flex gap-3 text-sm">
+                  <span className="relative">
+                    <Initiales nom={d.auteur} className="ring-4 ring-card" />
+                    <Icone className={cn("absolute -bottom-1 -right-1 size-4 rounded-full bg-card", couleurs[d.sens])} aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 pt-1">
+                    <p><strong>{d.etape}</strong> · {d.sens_libelle.toLowerCase()} par {d.auteur} <span className="text-muted-foreground">le {dateFr(d.date)}</span></p>
+                    {d.commentaire && <p className="text-muted-foreground">« {d.commentaire} »{d.derogation && <Badge variant="warning" className="ml-2">Dérogation</Badge>}</p>}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function OngletAchat({ req }) {
+  if (!req.offres.length && !req.bon_commande) {
+    return <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">La mise en concurrence n'a pas encore commencé : elle suit la vérification finance.</CardContent></Card>;
+  }
+  const moinsChere = Math.min(...req.offres.map((o) => o.montant));
+  return (
+    <>
+      <SuiviAchat req={req} />
+      {req.offres.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Offres comparées</CardTitle>
+            <CardDescription>{req.offres_requises === 1 ? "Une offre suffit jusqu'à 250 000 FCFA." : "Au moins trois offres au-delà de 250 000 FCFA."}</CardDescription>
+          </CardHeader>
+          <CardContent className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+                  <th className="pb-2 pr-3 font-semibold">Fournisseur</th>
+                  <th className="pb-2 pr-3 font-semibold">Délai</th>
+                  <th className="pb-2 text-right font-semibold">Montant (FCFA)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {req.offres.map((o) => (
+                  <tr key={o.id} className={cn("border-b border-border/70 last:border-0", o.retenue && "bg-success-soft/60")}>
+                    <td className="py-2.5 pr-3">
+                      <span className="font-semibold">{o.fournisseur_nom}</span>
+                      {o.retenue && <Badge variant="success" className="ml-2">Retenue</Badge>}
+                      {o.montant === moinsChere && req.offres.length > 1 && <Badge className="ml-2">La moins chère</Badge>}
+                    </td>
+                    <td className="py-2.5 pr-3 text-muted-foreground">{o.delai || "—"}</td>
+                    <td className="py-2.5 text-right font-semibold tabular-nums">{fcfa(o.montant)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
+      )}
+    </>
+  );
+}
+
+function OngletPaiement({ req }) {
+  const p = req.paiement;
+  if (!p) {
+    return (
+      <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">
+        {req.facture ? "La facture est enregistrée : l'équipe finance doit préparer l'ordre de paiement." : "Le paiement vient après la facture du fournisseur."}
+      </CardContent></Card>
+    );
+  }
+  const qualites = { direction: "Direction", finances: "Finances" };
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Ordre de paiement</CardTitle>
+        <CardDescription>
+          {p.mode_libelle}{p.reference ? ` n° ${p.reference}` : ""} · {fcfa(p.montant)} FCFA · préparé par {p.prepare_par}
+          {p.date_execution ? ` · payé le ${dateFr(p.date_execution)}` : ""}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ul className="grid list-none gap-2">
+          {p.requises.map((qualite) => {
+            const signature = p.signatures.find((s) => s.qualite === qualite);
             return (
-              <li key={i} className="flex gap-3 text-sm">
-                <Icone className={cn("mt-0.5 size-4 shrink-0", couleurs[d.sens])} aria-hidden="true" />
-                <div>
-                  <p><strong>{d.etape}</strong> · {d.sens_libelle.toLowerCase()} par {d.auteur} <span className="text-muted-foreground">le {dateFr(d.date)}</span></p>
-                  {d.commentaire && <p className="text-muted-foreground">« {d.commentaire} »{d.derogation && <Badge variant="warning" className="ml-2">Dérogation</Badge>}</p>}
-                </div>
+              <li key={qualite} className="flex items-center gap-3 rounded-md border border-border px-3 py-2 text-sm">
+                {signature ? <Initiales nom={signature.nom} /> : <span className="flex size-8 items-center justify-center rounded-full border border-dashed border-border text-muted-foreground" aria-hidden="true">?</span>}
+                <span className="flex-1">
+                  <span className="block font-semibold">{p.mode === "especes" ? "Visa" : "Signature"} {qualites[qualite]}</span>
+                  <span className="block text-xs text-muted-foreground">{signature ? `${signature.nom}, le ${dateFr(signature.date)}` : "En attente"}</span>
+                </span>
+                {signature ? <Badge variant="success">Signé</Badge> : <Badge variant="warning">À signer</Badge>}
               </li>
             );
           })}
-        </ol>
+        </ul>
       </CardContent>
     </Card>
   );
