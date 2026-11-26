@@ -2,9 +2,13 @@
 
 Date : 26/11/2026. Suite du lot D1 (`2026-11-26-decaissements-d1-design.md`). Sources : cahier des charges IMPACT'LAB 360 V1.1, M18-03 à M18-06, M18-09, M17-02, §10 et manuel VIII (achats).
 
+## Ordre révisé (26/11/2026, demande de l'utilisateur)
+
+La mise en concurrence a lieu **avant l'approbation** : demande, vérification finance, mise en concurrence, puis approbation par la Direction sur la base de l'offre retenue (statut « À approuver ») ; le nombre d'approbations dépend du montant de l'offre retenue. Le bon de commande suit l'approbation. Un renvoi pour correction efface aussi les offres. Le reste de ce document est inchangé, sauf la numérotation des étapes à l'écran.
+
 ## But
 
-Après l'approbation, conduire la demande jusqu'à la dépense liquidée :
+Après la vérification finance, conduire la demande jusqu'à la dépense liquidée :
 
 5. **Mise en concurrence** (équipe finance) : offres des fournisseurs ; une seule offre jusqu'à 250 000 FCFA (gré à gré), au moins trois au-delà ; au-delà de 5 000 000 FCFA, l'écran rappelle que la consultation restreinte ou l'appel d'offres du manuel s'impose (le dossier d'appel d'offres, M18-07, reste hors outil). Choix de l'offre retenue ; justification obligatoire si ce n'est pas la moins chère.
 6. **Bon de commande** (Direction) : numéroté BC-AAAA-NNN, signé par une personne de la Direction autre que le demandeur. Le montant de l'offre retenue devient le montant **engagé** ; il ne peut pas dépasser le montant approuvé.

@@ -36,7 +36,8 @@ class Requisition(models.Model):
     class Statut(models.TextChoices):
         BROUILLON = 'brouillon', 'Brouillon'
         SOUMISE   = 'soumise',   'À vérifier'
-        VERIFIEE  = 'verifiee',  'À approuver'
+        VERIFIEE  = 'verifiee',  'Mise en concurrence'
+        OFFRE_RETENUE = 'offre_retenue', 'À approuver'  # la Direction approuve sur la base de l'offre retenue
         APPROUVEE = 'approuvee', 'Approuvée'
         COMMANDEE = 'commandee', 'Commandée'
         RECUE     = 'receptionnee', 'Réceptionnée'

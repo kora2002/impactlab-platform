@@ -34,8 +34,15 @@ const SOURCES = [
       : []),
   },
   {
-    roles: ["direction"],
+    roles: ["finances"],
     url: "decaissements/requisitions/?statut=verifiee",
+    lignes: (d) => (d.length
+      ? [{ icone: Receipt, texte: `${compte(d.length, "réquisition", "réquisitions")} à mettre en concurrence`, vers: "/finances/requisitions" }]
+      : []),
+  },
+  {
+    roles: ["direction"],
+    url: "decaissements/requisitions/?statut=offre_retenue",
     lignes: (d) => (d.length
       ? [{ icone: Receipt, texte: `${compte(d.length, "réquisition", "réquisitions")} à approuver`, vers: "/finances/requisitions" }]
       : []),

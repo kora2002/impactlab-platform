@@ -61,7 +61,7 @@ function Consultation({ req, envoi, agir, appeler }) {
   return (
     <>
       <CardHeader>
-        <CardTitle>5. Mise en concurrence</CardTitle>
+        <CardTitle>4. Mise en concurrence</CardTitle>
         <CardDescription>
           {req.offres_requises === 1 ? "Jusqu'à 250 000 FCFA, une offre suffit (gré à gré)." : "Au-delà de 250 000 FCFA, au moins trois offres."}
           {" "}{req.offres.length >= req.offres_requises

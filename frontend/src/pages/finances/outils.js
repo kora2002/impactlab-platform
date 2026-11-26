@@ -3,7 +3,8 @@
 export const STATUTS = {
   brouillon: { libelle: "Brouillon", variant: "default" },
   soumise:   { libelle: "À vérifier", variant: "warning" },
-  verifiee:  { libelle: "À approuver", variant: "primary" },
+  verifiee:  { libelle: "Mise en concurrence", variant: "primary" },
+  offre_retenue: { libelle: "À approuver", variant: "primary" },
   approuvee: { libelle: "Approuvée", variant: "success" },
   commandee: { libelle: "Commandée", variant: "primary" },
   receptionnee: { libelle: "Réceptionnée", variant: "primary" },
@@ -13,13 +14,14 @@ export const STATUTS = {
 };
 
 // Les étapes du circuit telles que l'écran les montre (lots D1 à D3)
-export const ETAPES = ["Demande", "Vérification finance", "Approbation", "Mise en concurrence",
+export const ETAPES = ["Demande", "Vérification finance", "Mise en concurrence", "Approbation",
   "Bon de commande", "Réception", "Facture", "Paiement", "Payée"];
-const ETAPE_DU_STATUT = { brouillon: 0, soumise: 1, verifiee: 2, approuvee: 3, commandee: 5, receptionnee: 6, facturee: 7, payee: 8, rejetee: -1 };
+const ETAPE_DU_STATUT = {
+  brouillon: 0, soumise: 1, verifiee: 2, offre_retenue: 3, approuvee: 4, commandee: 5, receptionnee: 6, facturee: 7, payee: 8, rejetee: -1,
+};
 
-/** Étape en cours : une demande approuvée dont l'offre est retenue attend son bon de commande. */
-export const etapeCourante = (req) =>
-  (req.statut === "approuvee" && req.offres.some((o) => o.retenue) ? 4 : ETAPE_DU_STATUT[req.statut]);
+/** Étape en cours, d'après le statut de la demande. */
+export const etapeCourante = (req) => ETAPE_DU_STATUT[req.statut];
 
 // Actions des étapes 5 à 8 (lot D2), servies par le panneau d'achat
 export const ACTIONS_ACHAT = ["offre", "retenir", "commander", "receptionner", "facturer", "preparer_paiement", "signer"];

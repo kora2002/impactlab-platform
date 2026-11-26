@@ -10,7 +10,8 @@ import { fcfa } from "../planification/outils";
 import { STATUTS } from "./outils";
 import { cn } from "../../lib/utils";
 
-const FILTRES = [["", "Toutes"], ["soumise", "À vérifier"], ["verifiee", "À approuver"], ["approuvee", "Approuvées"],
+const FILTRES = [["", "Toutes"], ["soumise", "À vérifier"], ["verifiee", "Mise en concurrence"], ["offre_retenue", "À approuver"],
+  ["approuvee", "Approuvées"], ["facturee", "À payer"], ["payee", "Payées"],
   ["brouillon", "Brouillons"], ["rejetee", "Rejetées"]];
 
 // Liste des réquisitions : chacun voit les siennes, la direction et les finances voient tout (règle côté serveur)

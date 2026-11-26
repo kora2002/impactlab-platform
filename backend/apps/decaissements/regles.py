@@ -22,7 +22,7 @@ FONDS_DE_CAISSE = 100_000              # en dessous, la caisse est à réapprovi
 PLAFOND_CAISSE = 500_000               # au-dessus, l'excédent va en banque
 
 Statut, Etape, Sens = Requisition.Statut, Decision.Etape, Decision.Sens
-RESERVE = [Statut.VERIFIEE, Statut.APPROUVEE]                 # budget réservé, pas encore commandé
+RESERVE = [Statut.VERIFIEE, Statut.OFFRE_RETENUE, Statut.APPROUVEE]   # budget réservé, pas encore commandé
 ENGAGE = [Statut.COMMANDEE, Statut.RECUE, Statut.FACTUREE, Statut.PAYEE]    # bon de commande signé
 
 
@@ -112,15 +112,15 @@ def actions_permises(requisition, utilisateur):
         return ['modifier', 'soumettre', 'supprimer'] if est_demandeur else []
     if statut == Statut.SOUMISE and role == 'finances' and not est_demandeur:
         return ['verifier', 'renvoyer', 'rejeter']
-    if statut == Statut.VERIFIEE and role == 'direction' and not est_demandeur:
+    # Ordre du circuit : vérification finance, mise en concurrence, puis approbation sur l'offre retenue
+    if statut == Statut.VERIFIEE and role == 'finances' and not est_demandeur:
+        return ['offre', 'retenir', 'renvoyer', 'rejeter']
+    if statut == Statut.OFFRE_RETENUE and role == 'direction' and not est_demandeur:
         deja = utilisateur in approbateurs(requisition) or utilisateur == verificateur(requisition)
         return ['renvoyer', 'rejeter'] if deja else ['approuver', 'renvoyer', 'rejeter']
-    if statut == Statut.APPROUVEE and not est_demandeur:
-        if role == 'finances':
-            return ['offre', 'retenir']
-        if role == 'direction' and requisition.offres.filter(retenue=True).exists() \
-                and utilisateur != auteur_du_choix(requisition):
-            return ['commander']
+    if statut == Statut.APPROUVEE and role == 'direction' and not est_demandeur \
+            and utilisateur != auteur_du_choix(requisition):
+        return ['commander']
     if statut == Statut.COMMANDEE and (est_demandeur or role == 'finances'):
         return ['receptionner']
     if statut == Statut.RECUE and role == 'finances':
@@ -192,13 +192,19 @@ def verifier(requisition, utilisateur, imputations, commentaire=""):
 def approuver(requisition, utilisateur, commentaire=""):
     _exiger('approuver', requisition, utilisateur)
     _decider(requisition, utilisateur, Etape.APPROBATION, Sens.VALIDEE, commentaire)
-    if len(approbateurs(requisition)) >= approbations_requises(montant_total(requisition.besoins.all())):
+    if len(approbateurs(requisition)) >= approbations_requises(montant_a_approuver(requisition)):
         requisition.statut = Statut.APPROUVEE
         requisition.save(update_fields=['statut', 'updated_at'])
 
 
+def montant_a_approuver(requisition):
+    """Le montant de l'offre retenue ; à défaut, l'estimation de la demande."""
+    retenue = requisition.offres.filter(retenue=True).first()
+    return retenue.montant if retenue else montant_total(requisition.besoins.all())
+
+
 def _etape_en_cours(requisition):
-    return Etape.VERIFICATION if requisition.statut == Statut.SOUMISE else Etape.APPROBATION
+    return {Statut.SOUMISE: Etape.VERIFICATION, Statut.VERIFIEE: Etape.CONSULTATION}.get(requisition.statut, Etape.APPROBATION)
 
 
 @transaction.atomic
@@ -208,6 +214,7 @@ def renvoyer(requisition, utilisateur, commentaire=""):
         raise ValidationError("Indiquez ce qu'il faut corriger.")
     _decider(requisition, utilisateur, _etape_en_cours(requisition), Sens.RENVOYEE, commentaire)
     requisition.imputations.all().delete()
+    requisition.offres.all().delete()  # la demande corrigée sera de nouveau vérifiée puis mise en concurrence
     requisition.statut = Statut.BROUILLON
     requisition.save(update_fields=['statut', 'updated_at'])
 
@@ -276,11 +283,13 @@ def retenir(requisition, utilisateur, offre=None, commentaire=""):
     if choisie.fournisseur.liste_noire:
         raise ValidationError(f"{choisie.fournisseur.nom} est sur liste noire.")
     if choisie.montant > total:
-        raise ValidationError("L'offre dépasse le montant approuvé : renvoyez la demande pour révision ou choisissez une autre offre.")
+        raise ValidationError("L'offre dépasse le montant vérifié : renvoyez la demande pour révision ou choisissez une autre offre.")
     if choisie.montant > min(o.montant for o in offres) and not commentaire.strip():
         raise ValidationError("Ce n'est pas l'offre la moins chère : justifiez le choix en commentaire.")
     requisition.offres.update(retenue=False)
     Offre.objects.filter(pk=choisie.pk).update(retenue=True)
+    requisition.statut = Statut.OFFRE_RETENUE
+    requisition.save(update_fields=['statut', 'updated_at'])
     _decider(requisition, utilisateur, Etape.CONSULTATION, Sens.VALIDEE,
              commentaire or f"Offre retenue : {choisie.fournisseur.nom}, {choisie.montant} FCFA")
 

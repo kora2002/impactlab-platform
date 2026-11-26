@@ -204,6 +204,8 @@ function Vue({ req, recharger }) {
   const [erreur, setErreur] = useState("");
   const [envoi, setEnvoi] = useState(false);
   const etape = etapeCourante(req);
+  const enConsultation = req.statut === "verifiee";  // mise en concurrence : les Finances peuvent encore renvoyer ou rejeter
+  const retenue = req.offres.find((o) => o.retenue);
   const enAchat = req.actions.some((a) => ACTIONS_ACHAT.includes(a));
 
   const agir = (action, donnees = {}) => {
@@ -277,14 +279,16 @@ function Vue({ req, recharger }) {
           <Recapitulatif total={req.total} echeances={req.echeancier} />
 
           {enAchat && <PanneauAchat req={req} recharger={recharger} />}
-          {req.actions.length > 0 && !enAchat && (
+          {req.actions.some((a) => ["verifier", "approuver", "renvoyer", "rejeter"].includes(a)) && (
             <Card className="border-primary/40">
               <CardHeader>
-                <CardTitle>{req.actions.includes("verifier") ? "3. Vérification finance" : "4. Approbation"}</CardTitle>
+                <CardTitle>{req.actions.includes("verifier") ? "3. Vérification finance" : enConsultation ? "Renvoyer ou rejeter la demande" : "5. Approbation"}</CardTitle>
                 <CardDescription>
                   {req.actions.includes("verifier")
                     ? "Imputez la demande sur une ou plusieurs lignes du budget du projet."
-                    : `Approbations : ${req.approbations.obtenues} sur ${req.approbations.requises}${req.approbations.requises > 1 ? " (au-delà de 50 000 FCFA, deux personnes de la Direction)" : ""}.`}
+                    : enConsultation
+                      ? "Si aucune offre ne convient ou si la demande doit être revue."
+                      : `Offre retenue : ${retenue?.fournisseur_nom}, ${fcfa(retenue?.montant)} FCFA. Approbations : ${req.approbations.obtenues} sur ${req.approbations.requises}${req.approbations.requises > 1 ? " (au-delà de 50 000 FCFA, deux personnes de la Direction)" : ""}.`}
                 </CardDescription>
               </CardHeader>
               <CardContent className="grid gap-3">
@@ -300,7 +304,7 @@ function Vue({ req, recharger }) {
                 {req.actions.includes("approuver") && (
                   <Button variant="success" disabled={envoi} onClick={() => agir("approuver")}><Check aria-hidden="true" /> Approuver</Button>
                 )}
-                {!req.actions.includes("approuver") && req.actions.includes("renvoyer") && !req.actions.includes("verifier") && (
+                {!req.actions.includes("approuver") && req.actions.includes("renvoyer") && !req.actions.includes("verifier") && !enConsultation && (
                   <p className="text-sm text-muted-foreground">Vous avez déjà donné votre avis : une autre personne de la Direction doit approuver.</p>
                 )}
                 <div className="grid grid-cols-2 gap-2">

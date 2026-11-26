@@ -54,6 +54,23 @@ class CircuitBase(TestCase):
     def agir(self, qui, requisition, action, **donnees):
         return self.clients[qui].post(f"{API}requisitions/{requisition['id']}/{action}/", donnees, format="json")
 
+    def fournisseur(self, nom, **champs):
+        return self.clients["finance"].post(API + "fournisseurs/", {"nom": nom, **champs}, format="json").data["id"]
+
+    def offre(self, req, fournisseur, montant):
+        return self.clients["finance"].post(f"{API}requisitions/{req['id']}/offres/",
+                                            {"fournisseur": fournisseur, "montant": montant}, format="json")
+
+    def consulter(self, req, montant):
+        """Mise en concurrence en gré à gré : une offre, aussitôt retenue."""
+        offres = self.offre(req, self.fournisseur(f"Fournisseur {req['id']}"), montant).data["offres"]
+        return self.agir("finance", req, "retenir", offre=offres[0]["id"]).data
+
+    def approuver(self, req):
+        """La Direction approuve ; une deuxième personne seulement si l'approbation renforcée l'exige."""
+        reponse = self.agir("de", req, "approuver")
+        return reponse.data if reponse.data["statut"] == "approuvee" else self.agir("pca", req, "approuver").data
+
 
 class CircuitTests(CircuitBase):
 
@@ -74,14 +91,18 @@ class CircuitTests(CircuitBase):
         self.assertEqual(verifiee.data["statut"], "verifiee", verifiee.data)
         self.assertEqual(verifiee.data["imputations"][0]["situation"]["disponible"], 0)
 
+        # La Direction n'approuve qu'une fois la mise en concurrence faite, sur le montant de l'offre retenue
+        self.assertEqual(self.agir("de", req, "approuver").status_code, 400)
+        self.assertEqual(self.consulter(req, 120_000)["statut"], "offre_retenue")
+
         # Plus de 50 000 FCFA : deux personnes de la Direction, chacune une seule fois
-        self.assertEqual(self.agir("de", req, "approuver").data["statut"], "verifiee")
+        self.assertEqual(self.agir("de", req, "approuver").data["statut"], "offre_retenue")
         self.assertEqual(self.agir("de", req, "approuver").status_code, 400)
         approuvee = self.agir("pca", req, "approuver").data
         self.assertEqual(approuvee["statut"], "approuvee")
         self.assertEqual(approuvee["approbations"], {"requises": 2, "obtenues": 2})
         self.assertEqual([d["etape"] for d in approuvee["decisions"]],
-                         ["Soumission", "Vérification finance", "Approbation", "Approbation"])
+                         ["Soumission", "Vérification finance", "Mise en concurrence", "Approbation", "Approbation"])
         # Approuvée sans bon de commande : le budget est réservé, l'engagement viendra avec le bon (lot D2)
         self.assertEqual((regles.situation(self.ligne_1)["reserve"], regles.situation(self.ligne_1)["engage"]), (100_000, 0))
 
@@ -103,6 +124,7 @@ class CircuitTests(CircuitBase):
         self.assertEqual(modifie.data["objet"], "Atelier à Yopougon")
         self.agir("demandeur", req, "soumettre")
         self.agir("finance", req, "verifier", imputations=[{"ligne": self.ligne_2.id, "montant": 10_000}])
+        self.consulter(req, 10_000)
         self.assertEqual(self.agir("de", req, "rejeter", commentaire="Hors priorités").data["statut"], "rejetee")
         self.assertEqual(regles.situation(self.ligne_2)["reserve"], 0)
 
@@ -122,21 +144,14 @@ class CircuitTests(CircuitBase):
 
 
 class AchatBase(CircuitBase):
-    """Outils communs aux lots D2 et D3 : une demande approuvée, des fournisseurs, des offres."""
+    """Outils communs aux lots D2 et D3 : une demande vérifiée, prête pour la mise en concurrence."""
 
-    def approuvee(self, prix_unitaire=100_000, nb_mois=3):
+    def verifiee(self, prix_unitaire=100_000, nb_mois=3):
         req = self.demande(prix_unitaire=prix_unitaire, nb_mois=nb_mois)
         self.agir("demandeur", req, "soumettre")
-        self.agir("finance", req, "verifier", imputations=[{"ligne": self.ligne_2.id, "montant": prix_unitaire * nb_mois}])
-        reponse = self.agir("de", req, "approuver")
-        return reponse.data if reponse.data["statut"] == "approuvee" else self.agir("pca", req, "approuver").data
+        return self.agir("finance", req, "verifier",
+                         imputations=[{"ligne": self.ligne_2.id, "montant": prix_unitaire * nb_mois}]).data
 
-    def fournisseur(self, nom, **champs):
-        return self.clients["finance"].post(API + "fournisseurs/", {"nom": nom, **champs}, format="json").data["id"]
-
-    def offre(self, req, fournisseur, montant):
-        return self.clients["finance"].post(f"{API}requisitions/{req['id']}/offres/",
-                                            {"fournisseur": fournisseur, "montant": montant}, format="json")
 
 class AchatTests(AchatBase):
     """Lot D2 : de la demande approuvée à la facture (manuel VIII)."""
@@ -146,7 +161,7 @@ class AchatTests(AchatBase):
         self.assertEqual(regles.repartir([1, 1, 1], 100), [34, 33, 33])
 
     def test_trois_offres_au_dela_de_250_000_et_justification_si_pas_la_moins_chere(self):
-        req = self.approuvee()  # 300 000 FCFA
+        req = self.verifiee()  # 300 000 FCFA
         self.assertEqual(req["offres_requises"], 3)
         a, b, c = (self.fournisseur(nom) for nom in ("Alpha", "Beta", "Gamma"))
         offres = [self.offre(req, f, m).data for f, m in ((a, 280_000), (b, 260_000))][-1]["offres"]
@@ -158,18 +173,26 @@ class AchatTests(AchatBase):
         self.assertEqual(self.agir("finance", req, "retenir", offre=par_nom["Alpha"]).status_code, 400)  # pas la moins chère
         retenue = self.agir("finance", req, "retenir", offre=par_nom["Alpha"], commentaire="Délai plus court").data
         self.assertEqual([o["fournisseur_nom"] for o in retenue["offres"] if o["retenue"]], ["Alpha"])
+        self.assertEqual(retenue["statut"], "offre_retenue")  # la Direction approuve maintenant, sur 280 000
+
+    def test_approbation_sur_le_montant_de_l_offre_retenue(self):
+        req = self.verifiee(prix_unitaire=60_000, nb_mois=1)  # estimé à 60 000 : approbation renforcée attendue
+        retenue = self.consulter(req, 45_000)                 # mais l'offre retenue ne coûte que 45 000
+        self.assertEqual(retenue["approbations"]["requises"], 1)
+        self.assertEqual(self.agir("de", req, "approuver").data["statut"], "approuvee")
 
     def test_fournisseur_sur_liste_noire_refuse(self):
-        req = self.approuvee(prix_unitaire=50_000, nb_mois=1)
+        req = self.verifiee(prix_unitaire=50_000, nb_mois=1)
         exclu = self.fournisseur("Exclu SARL", liste_noire=True, motif="Livraison non conforme")
         self.assertIn("liste noire", str(self.offre(req, exclu, 40_000).data))
 
     def test_du_bon_de_commande_a_la_facture(self):
-        req = self.approuvee()
+        req = self.verifiee()
         ids = [self.fournisseur(nom) for nom in ("Alpha", "Beta", "Gamma")]
         for fournisseur, montant in zip(ids, (240_000, 250_000, 270_000)):
             offres = self.offre(req, fournisseur, montant).data["offres"]
         self.agir("finance", req, "retenir", offre=offres[0]["id"])  # Alpha, la moins chère
+        self.assertEqual(self.approuver(req)["statut"], "approuvee")
 
         # Le bon de commande : la Direction, pas l'équipe finance ; l'engagement passe à 240 000
         self.assertEqual(self.agir("finance", req, "commander").status_code, 400)
@@ -188,14 +211,15 @@ class AchatTests(AchatBase):
         facturee = self.agir("finance", req, "facturer", numero="F-889", date="2026-12-21", montant=240_000).data
         self.assertEqual(facturee["statut"], "facturee")
         self.assertEqual(regles.situation(self.ligne_2)["liquide"], 240_000)
-        self.assertEqual([d["etape"] for d in facturee["decisions"]][-4:],
-                         ["Mise en concurrence", "Bon de commande", "Réception", "Facture"])
+        self.assertEqual([d["etape"] for d in facturee["decisions"]][-6:],
+                         ["Mise en concurrence", "Approbation", "Approbation", "Bon de commande", "Réception", "Facture"])
 
     def test_commission_de_reception_au_dela_de_250_000(self):
-        req = self.approuvee()
+        req = self.verifiee()
         for nom, montant in (("Alpha", 290_000), ("Beta", 295_000), ("Gamma", 299_000)):
             offres = self.offre(req, self.fournisseur(nom), montant).data["offres"]
         self.agir("finance", req, "retenir", offre=offres[0]["id"])
+        self.approuver(req)
         self.agir("de", req, "commander")
         self.assertIn("commission", str(self.agir("demandeur", req, "receptionner").data))
         recue = self.agir("demandeur", req, "receptionner", commission="K. Yao, A. Traoré, M. Bamba")
@@ -207,11 +231,12 @@ class PaiementTests(AchatBase):
     """Lot D3 : paiement, signatures et caisse (manuel VI.4, statuts art. 26)."""
 
     def facturee(self, prix_unitaire=100_000, nb_mois=3):
-        req = self.approuvee(prix_unitaire=prix_unitaire, nb_mois=nb_mois)
+        req = self.verifiee(prix_unitaire=prix_unitaire, nb_mois=nb_mois)
         noms = ("Alpha", "Beta", "Gamma") if prix_unitaire * nb_mois > 250_000 else ("Alpha",)
         for i, nom in enumerate(noms):
             offres = self.offre(req, self.fournisseur(nom), prix_unitaire * nb_mois - 1_000 * (len(noms) - i)).data["offres"]
         self.agir("finance", req, "retenir", offre=offres[0]["id"])
+        self.approuver(req)
         self.agir("de", req, "commander")
         self.agir("demandeur", req, "receptionner", commission="Commission")
         facture = self.agir("finance", req, "facturer", numero="F-1", date="2026-12-01",

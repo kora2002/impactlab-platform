@@ -97,7 +97,7 @@ def fiche(requisition, utilisateur):
             'auteur': decision.auteur.get_full_name() or decision.auteur.username,
             'commentaire': decision.commentaire, 'derogation': decision.derogation, 'date': decision.date,
         } for decision in requisition.decisions.select_related('auteur')],
-        'approbations': {'requises': regles.approbations_requises(total),
+        'approbations': {'requises': regles.approbations_requises(regles.montant_a_approuver(requisition)),
                          'obtenues': len(regles.approbateurs(requisition))},
         'actions': regles.actions_permises(requisition, utilisateur),
         # Lot D2
