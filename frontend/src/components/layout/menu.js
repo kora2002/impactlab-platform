@@ -1,6 +1,6 @@
 import {
   Building2, ClipboardList, Compass, FilePenLine, Folder, FolderKanban, GraduationCap,
-  LayoutDashboard, Map as IconePlan, Plug, TrendingUp, Users, Wallet,
+  LayoutDashboard, Map as IconePlan, PiggyBank, Plug, Receipt, TrendingUp, Users, Wallet,
 } from "lucide-react";
 
 // Le rôle tel qu'on le dirait à un collègue, pas son code technique
@@ -19,6 +19,11 @@ const RUBRIQUES = [
     { path: "/projets", label: "Projets", icon: FolderKanban, roles: PILOTAGE },
     { path: "/programmes", label: "Programmes", icon: ClipboardList, roles: EQUIPES },
   ] },
+  { label: "Finances", icon: Wallet, liens: [
+    { path: "/finances/requisitions", label: "Réquisitions", icon: Receipt, roles: [...EQUIPES, "finances"] },
+    { path: "/finances/budgets", label: "Budgets des projets", icon: PiggyBank, roles: PILOTAGE },
+    { path: "/financements", label: "Financements", icon: Wallet, roles: ["direction", "finances"] },
+  ] },
   { label: "Accompagnement", icon: Users, liens: [
     { path: "/beneficiaires", label: "Bénéficiaires", icon: Users, roles: EQUIPES },
     { path: "/inscriptions", label: "Inscriptions", icon: FilePenLine, roles: EQUIPES },
@@ -30,8 +35,7 @@ const RUBRIQUES = [
     { path: "/suivi", label: "Suivi d'insertion", icon: TrendingUp, roles: ["direction", "merl"] },
     { path: "/conductor", label: "Suivi Conductor", icon: Compass, roles: ["direction", "merl", "responsable"] },
   ] },
-  { label: "Ressources", icon: Wallet, liens: [
-    { path: "/financements", label: "Financements", icon: Wallet, roles: ["direction", "finances"] },
+  { label: "Ressources", icon: Folder, liens: [
     { path: "/documents", label: "Documents", icon: Folder, roles: [...EQUIPES, "finances"] },
   ] },
   { label: "Administration", icon: Plug, liens: [
@@ -45,7 +49,7 @@ export const rubriquesPour = (role) => RUBRIQUES
   .filter((rubrique) => rubrique.liens.length);
 
 // Les écrans du quotidien, par ordre d'usage : barre du téléphone et accès rapides de l'accueil
-const QUOTIDIEN = ["/beneficiaires", "/inscriptions", "/projets", "/financements", "/conductor", "/planification", "/documents"];
+const QUOTIDIEN = ["/beneficiaires", "/finances/requisitions", "/inscriptions", "/projets", "/financements", "/conductor", "/planification", "/documents"];
 
 export const raccourcisPour = (role, nombre) => {
   const liens = rubriquesPour(role).flatMap((rubrique) => rubrique.liens);

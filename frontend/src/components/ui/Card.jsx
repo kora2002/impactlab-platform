@@ -1,31 +1,26 @@
-export default function Card({ children, style = {}, title, action }) {
-    return (
-      <div
-        style={{
-          background: "#fff",
-          borderRadius: "12px",
-          border: "1px solid #f0f0f0",
-          padding: "1.25rem",
-          boxShadow: "0 1px 4px rgba(0,0,0,0.04)",
-          ...style,
-        }}
-      >
-        {title && (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: "1rem",
-            }}
-          >
-            <span style={{ fontWeight: "600", fontSize: "14px", color: "#1a1a1a" }}>
-              {title}
-            </span>
-            {action && <div>{action}</div>}
-          </div>
-        )}
-        {children}
-      </div>
-    );
-  }
+import { cn } from "../../lib/utils";
+
+// Carte façon shadcn/ui
+export function Card({ className, ...props }) {
+  return <div className={cn("rounded-lg border border-border bg-card text-card-foreground shadow-[var(--ombre)]", className)} {...props} />;
+}
+
+export function CardHeader({ className, ...props }) {
+  return <div className={cn("flex flex-col gap-1 p-5 pb-3", className)} {...props} />;
+}
+
+export function CardTitle({ className, ...props }) {
+  return <h2 className={cn("text-[15px] font-semibold leading-snug", className)} {...props} />;
+}
+
+export function CardDescription({ className, ...props }) {
+  return <p className={cn("text-sm text-muted-foreground", className)} {...props} />;
+}
+
+export function CardContent({ className, ...props }) {
+  return <div className={cn("p-5 pt-0", className)} {...props} />;
+}
+
+export function CardFooter({ className, ...props }) {
+  return <div className={cn("flex flex-wrap items-center gap-2 p-5 pt-0", className)} {...props} />;
+}

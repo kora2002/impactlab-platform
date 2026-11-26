@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import api from "../../services/api";
 
 // Couleurs de l'annexe D du cahier des charges : trois teintes, toujours avec le même sens.
@@ -45,13 +45,29 @@ export function useDonnees(url, params) {
     return () => { actif = false; };
   }, [requete, version]);
 
+  // Identité stable : un effet peut dépendre de recharger sans se relancer à chaque rendu
+  const recharger = useCallback(() => setVersion((v) => v + 1), []);
+
   const chargement = etat.requete !== requete;
   return {
     data: chargement ? null : etat.data,
     erreur: chargement ? "" : etat.erreur,
     chargement,
-    recharger: () => setVersion((v) => v + 1),
+    recharger,
   };
+}
+
+export const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+
+/** Enregistre des lignes (la première porte les en-têtes) dans un fichier CSV que le tableur ouvre directement. */
+export function exporterCsv(nomFichier, lignes) {
+  const csv = lignes.map((ligne) => ligne.map((v) => `"${String(v ?? "").replaceAll('"', '""')}"`).join(";")).join("\n");
+  const lien = document.createElement("a");
+  // Marque BOM en tête de fichier : sans elle, Excel affiche mal les accents
+  lien.href = URL.createObjectURL(new Blob([String.fromCharCode(0xFEFF), csv], { type: "text/csv;charset=utf-8;" }));
+  lien.download = nomFichier;
+  lien.click();
+  URL.revokeObjectURL(lien.href);
 }
 
 export function telecharger(url, nomFichier) {
@@ -84,4 +100,7 @@ export const s = {
   grille:        (colonnes) => ({ display: "grid", gridTemplateColumns: `repeat(${colonnes}, minmax(0, 1fr))`, gap: "1rem", marginBottom: "1rem" }),
   bandeau:       { background: BLEU_BANDEAU, color: "#fff", borderRadius: "12px", padding: "1rem 1.25rem", display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", gap: "1rem", flexWrap: "wrap" },
   note:          { fontSize: "12.5px", color: "var(--texte-doux)" },
+  label:         { display: "block", fontSize: "13.5px", fontWeight: "600", color: "var(--texte)", marginBottom: "6px" },
+  // Petit bouton d'une ligne de liste (ajouter, supprimer)
+  btnAction:     { padding: "4px 9px", background: "var(--surface)", color: "var(--bleu)", borderRadius: "6px", fontWeight: "600", fontSize: "12px", border: "1px solid #CFD6DD", cursor: "pointer" },
 };

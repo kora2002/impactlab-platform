@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "apps.conductor",
     "apps.planification",
     "apps.projets",
+    "apps.decaissements",
 ]
 
 # ==========================================================

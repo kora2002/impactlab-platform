@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronRight, CircleCheck, ClipboardCheck, TriangleAlert } from "lucide-react";
+import { ChevronRight, CircleCheck, ClipboardCheck, Receipt, TriangleAlert } from "lucide-react";
 import api from "../../services/api";
 import { useAuth } from "../../contexts/AuthContext";
 import { raccourcisPour } from "../../components/layout/menu";
@@ -15,6 +15,20 @@ const SOURCES = [
     url: "conductor/alertes/",
     lignes: (d) => (d.total
       ? [{ icone: TriangleAlert, texte: `${compte(d.total, "alerte", "alertes")} sur le suivi Conductor`, vers: "/conductor?onglet=alertes" }]
+      : []),
+  },
+  {
+    roles: ["finances"],
+    url: "decaissements/requisitions/?statut=soumise",
+    lignes: (d) => (d.length
+      ? [{ icone: Receipt, texte: `${compte(d.length, "réquisition", "réquisitions")} à vérifier`, vers: "/finances/requisitions" }]
+      : []),
+  },
+  {
+    roles: ["direction"],
+    url: "decaissements/requisitions/?statut=verifiee",
+    lignes: (d) => (d.length
+      ? [{ icone: Receipt, texte: `${compte(d.length, "réquisition", "réquisitions")} à approuver`, vers: "/finances/requisitions" }]
       : []),
   },
   {

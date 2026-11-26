@@ -1,0 +1,12 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path('projets/',                           views.ProjetsView.as_view(),               name='decaissements_projets'),
+    path('lignes/',                            views.LigneListCreateView.as_view(),       name='decaissements_lignes'),
+    path('lignes/<int:pk>/',                   views.LigneDetailView.as_view(),           name='decaissements_ligne'),
+    path('requisitions/',                      views.RequisitionListCreateView.as_view(), name='decaissements_requisitions'),
+    path('requisitions/<int:pk>/',             views.RequisitionDetailView.as_view(),     name='decaissements_requisition'),
+    path('requisitions/<int:pk>/<str:action>/', views.RequisitionActionView.as_view(),    name='decaissements_action'),
+]

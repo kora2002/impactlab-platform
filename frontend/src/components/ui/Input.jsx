@@ -1,36 +1,20 @@
-export default function Input({
-    label,
-    name,
-    type = "text",
-    value,
-    onChange,
-    placeholder = "",
-    required = false,
-    style = {},
-  }) {
-    return (
-      <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-        {label && (
-          <label style={{ fontSize: "13px", fontWeight: "500", color: "#444" }}>
-            {label}
-          </label>
-        )}
-        <input
-          type={type}
-          name={name}
-          value={value}
-          onChange={onChange}
-          placeholder={placeholder}
-          required={required}
-          style={{
-            padding: "10px 14px",
-            borderRadius: "8px",
-            border: "1.5px solid #e0e0e0",
-            fontSize: "14px",
-            background: "#fafafa",
-            ...style,
-          }}
-        />
-      </div>
-    );
-  }
+import { cn } from "../../lib/utils";
+
+// Champs de formulaire façon shadcn/ui ; le focus visible vient des règles de base (styles/global.css)
+const champ = "w-full rounded-md border border-input bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
+
+export function Input({ className, ...props }) {
+  return <input className={cn(champ, "h-10", className)} {...props} />;
+}
+
+export function Textarea({ className, ...props }) {
+  return <textarea className={cn(champ, "min-h-20 py-2", className)} {...props} />;
+}
+
+export function Select({ className, ...props }) {
+  return <select className={cn(champ, "h-10 pr-8", className)} {...props} />;
+}
+
+export function Label({ className, ...props }) {
+  return <label className={cn("mb-1.5 block text-[13.5px] font-semibold text-foreground", className)} {...props} />;
+}

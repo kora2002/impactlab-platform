@@ -22,6 +22,9 @@ import Plans from "./pages/planification/Plans";
 import Plan from "./pages/planification/Plan";
 import Projets from "./pages/projets/Projets";
 import Projet from "./pages/projets/Projet";
+import Requisitions from "./pages/finances/Requisitions";
+import Requisition from "./pages/finances/Requisition";
+import Budgets from "./pages/finances/Budgets";
 
 function PrivateRoute({ children }) {
   const token = localStorage.getItem("access");
@@ -62,6 +65,10 @@ export default function App() {
         <Route path="planification/:id" element={<Plan />} />
         <Route path="projets" element={<Projets />} />
         <Route path="projets/:id" element={<Projet />} />
+        <Route path="finances/requisitions" element={<Requisitions />} />
+        <Route path="finances/requisitions/nouvelle" element={<Requisition />} />
+        <Route path="finances/requisitions/:id" element={<Requisition />} />
+        <Route path="finances/budgets" element={<Budgets />} />
       </Route>
     </Routes>
   );

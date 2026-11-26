@@ -1,43 +1,31 @@
-export default function Button({
-    children,
-    onClick,
-    type = "button",
-    variant = "primary",
-    size = "md",
-    disabled = false,
-    style = {},
-  }) {
-    const base = {
-      borderRadius: "8px",
-      fontWeight: "600",
-      cursor: disabled ? "not-allowed" : "pointer",
-      opacity: disabled ? 0.6 : 1,
-      transition: "opacity 0.2s",
-      border: "none",
-      fontFamily: "inherit",
-    };
-  
-    const variants = {
-      primary: { background: "#1F75BE", color: "#fff" },
-      secondary: { background: "#f0f0f0", color: "#333" },
-      danger: { background: "#FEF2F2", color: "#B91C1C" },
-      success: { background: "#ECFDF5", color: "#065F46" },
-    };
-  
-    const sizes = {
-      sm: { padding: "6px 12px", fontSize: "12px" },
-      md: { padding: "10px 18px", fontSize: "14px" },
-      lg: { padding: "12px 24px", fontSize: "15px" },
-    };
-  
-    return (
-      <button
-        type={type}
-        onClick={onClick}
-        disabled={disabled}
-        style={{ ...base, ...variants[variant], ...sizes[size], ...style }}
-      >
-        {children}
-      </button>
-    );
-  }
+import { cva } from "class-variance-authority";
+import { cn } from "../../lib/utils";
+
+// Bouton façon shadcn/ui, aux couleurs de la charte (jetons dans styles/global.css)
+const variantes = cva(
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md py-0 text-sm font-semibold transition-colors cursor-pointer disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
+        outline: "border border-input bg-card text-foreground hover:bg-accent hover:text-accent-foreground",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        ghost: "bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground",
+        success: "bg-success text-white shadow-sm hover:bg-success/90",
+        destructive: "bg-destructive text-white shadow-sm hover:bg-destructive/90",
+        "destructive-outline": "border border-destructive/30 bg-card text-destructive hover:bg-destructive-soft",
+      },
+      size: {
+        default: "h-10 px-4",
+        sm: "h-8 px-3 text-[13px]",
+        lg: "h-11 px-6 text-[15px]",
+        icon: "size-9 px-0",
+      },
+    },
+    defaultVariants: { variant: "default", size: "default" },
+  },
+);
+
+export function Button({ className, variant, size, type = "button", ...props }) {
+  return <button type={type} className={cn(variantes({ variant, size }), className)} {...props} />;
+}

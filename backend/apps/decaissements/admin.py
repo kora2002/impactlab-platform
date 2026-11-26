@@ -1,0 +1,31 @@
+from django.contrib import admin
+
+from .models import Decision, LigneBudgetaire, Requisition
+
+
+@admin.register(LigneBudgetaire)
+class LigneBudgetaireAdmin(admin.ModelAdmin):
+    list_display = ['projet', 'code', 'libelle', 'montant_prevu', 'convention']
+    list_filter  = ['projet']
+
+
+@admin.register(Requisition)
+class RequisitionAdmin(admin.ModelAdmin):
+    list_display  = ['reference', 'objet', 'projet', 'demandeur', 'statut', 'created_at']
+    list_filter   = ['statut', 'projet']
+    search_fields = ['reference', 'objet']
+
+
+@admin.register(Decision)
+class DecisionAdmin(admin.ModelAdmin):
+    """Piste d'audit : lecture seule."""
+    list_display = ['requisition', 'etape', 'sens', 'auteur', 'derogation', 'date']
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
