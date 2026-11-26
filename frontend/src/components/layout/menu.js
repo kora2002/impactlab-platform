@@ -1,5 +1,5 @@
 import {
-  Banknote, Building2, ClipboardList, Compass, FilePenLine, Folder, FolderKanban, GraduationCap, Landmark,
+  Banknote, Building2, ClipboardList, Gauge, Compass, FilePenLine, Folder, FolderKanban, GraduationCap, Landmark,
   LayoutDashboard, Map as IconePlan, PiggyBank, Plug, Receipt, Store, TrendingUp, Users, Wallet,
 } from "lucide-react";
 
@@ -23,6 +23,7 @@ const RUBRIQUES = [
     { path: "/programmes", label: "Programmes", icon: ClipboardList, roles: EQUIPES },
   ] },
   { label: "Finances", icon: Wallet, liens: [
+    { path: "/finances/cockpit", label: "Cockpit", icon: Gauge, roles: ["direction", "finances"] },
     { path: "/finances/requisitions", label: "Réquisitions", icon: Receipt, roles: [...EQUIPES, "finances"] },
     { path: "/finances/budgets", label: "Budgets des projets", icon: PiggyBank, roles: PILOTAGE },
     { path: "/finances/fournisseurs", label: "Fournisseurs", icon: Store, roles: ["direction", "finances"] },
@@ -54,9 +55,27 @@ export const rubriquesPour = (role) => RUBRIQUES
   .filter((rubrique) => rubrique.liens.length);
 
 // Les écrans du quotidien, par ordre d'usage : barre du téléphone et accès rapides de l'accueil
-const QUOTIDIEN = ["/beneficiaires", "/finances/requisitions", "/inscriptions", "/projets", "/financements", "/conductor", "/planification", "/documents"];
+const QUOTIDIEN = ["/finances/cockpit", "/beneficiaires", "/finances/requisitions", "/inscriptions", "/projets", "/financements", "/conductor", "/planification", "/documents"];
 
 export const raccourcisPour = (role, nombre) => {
   const liens = rubriquesPour(role).flatMap((rubrique) => rubrique.liens);
   return QUOTIDIEN.map((path) => liens.find((lien) => lien.path === path)).filter(Boolean).slice(0, nombre);
 };
+
+/** Fil d'Ariane d'une adresse : rubrique, écran (avec son lien), puis la fiche ouverte s'il y en a une. */
+export function filAriane(pathname) {
+  if (pathname === "/") return [{ label: "Accueil" }];
+  let trouve = null;
+  for (const rubrique of RUBRIQUES) {
+    for (const lien of rubrique.liens) {
+      const correspond = pathname === lien.path || pathname.startsWith(`${lien.path}/`);
+      if (correspond && (!trouve || lien.path.length > trouve.lien.path.length)) trouve = { rubrique, lien };
+    }
+  }
+  if (!trouve) return [{ label: "Accueil", path: "/" }];
+  const { rubrique, lien } = trouve;
+  const fil = rubrique.label === lien.label ? [] : [{ label: rubrique.label }];
+  fil.push({ label: lien.label, path: lien.path });
+  if (pathname !== lien.path) fil.push({ label: pathname.endsWith("/nouvelle") ? "Nouvelle" : "Fiche" });
+  return fil;
+}

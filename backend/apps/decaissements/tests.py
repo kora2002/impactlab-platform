@@ -277,3 +277,31 @@ class PaiementTests(AchatBase):
         self.assertEqual(self.clients["de"].post(API + "caisse/", {"montant": 1000, "libelle": "x"}, format="json").status_code, 403)
         self.assertEqual(self.clients["demandeur"].get(API + "caisse/").status_code, 403)
         self.assertIn("origine", str(self.approvisionner(1000, libelle="").data))
+
+
+
+class CockpitTests(AchatBase):
+    """Vague 1 du design : la file « à traiter » de chacun et le cockpit Finances."""
+
+    def test_chacun_voit_ce_qui_l_attend(self):
+        req = self.verifiee(prix_unitaire=60_000, nb_mois=1)
+        a_traiter = lambda qui: [(r["reference"], r["action"]) for r in self.clients[qui].get(API + "a-traiter/").data]
+        self.assertEqual(a_traiter("finance"), [(req["reference"], "À mettre en concurrence")])
+        self.assertEqual(a_traiter("de"), [])
+        self.consulter(req, 55_000)
+        self.assertEqual(a_traiter("de"), [(req["reference"], "À approuver")])
+        self.agir("de", req, "approuver")  # 55 000 : il faut une deuxième personne
+        self.assertEqual(a_traiter("de"), [])  # elle a déjà approuvé
+        self.assertEqual(a_traiter("pca"), [(req["reference"], "À approuver")])
+
+    def test_cockpit_par_projet(self):
+        req = self.verifiee(prix_unitaire=50_000, nb_mois=1)
+        self.consulter(req, 45_000)
+        self.approuver(req)
+        self.agir("de", req, "commander")
+        cockpit = self.clients["finance"].get(API + "cockpit/", {"projet": self.projet.id}).data
+        self.assertEqual((cockpit["totaux"]["prevu"], cockpit["totaux"]["engage"], cockpit["nb_bons"]), (600_000, 45_000, 1))
+        self.assertEqual([l["code"] for l in cockpit["par_ligne"]], ["1.1", "1.2"])
+        self.assertEqual(len(cockpit["paye_par_mois"]), 6)
+        self.assertIsNone(cockpit["delai_moyen"])  # rien de payé encore
+        self.assertEqual(self.clients["demandeur"].get(API + "cockpit/").status_code, 403)

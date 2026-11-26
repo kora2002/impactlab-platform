@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
@@ -10,7 +12,7 @@ from apps.projets.models import Projet
 from apps.users.permissions import EstFinancesOuDirection, LecturePilotageEcritureFinances
 
 from . import regles
-from .models import Fournisseur, LigneBudgetaire, MouvementCaisse, Offre, Requisition
+from .models import BonCommande, Fournisseur, LigneBudgetaire, MouvementCaisse, Offre, Paiement, Requisition
 from .serializers import FournisseurSerializer, LigneBudgetaireSerializer, RequisitionSerializer, fiche
 
 VOIENT_TOUT = ['direction', 'finances']
@@ -67,6 +69,8 @@ class RequisitionListCreateView(generics.ListCreateAPIView):
         requisitions = requisitions_visibles(request.user).prefetch_related('besoins')
         if request.query_params.get('statut'):
             requisitions = requisitions.filter(statut=request.query_params['statut'])
+        if request.query_params.get('projet'):
+            requisitions = requisitions.filter(projet_id=request.query_params['projet'])
         return Response([{
             'id': r.id, 'reference': r.reference, 'objet': r.objet, 'statut': r.statut,
             'statut_libelle': r.get_statut_display(), 'projet_libelle': f"{r.projet.code} {r.projet.intitule}",
@@ -181,3 +185,51 @@ class CaisseView(APIView):
             return Response({'detail': "Seule l'équipe finance approvisionne la caisse."}, status=status.HTTP_403_FORBIDDEN)
         regles.approvisionner(request.user, request.data.get('montant'), request.data.get('libelle', ''))
         return self.get(request)
+
+
+# ─── Cockpit ──────────────────────────────────────────────────────────────────
+
+class ATraiterView(APIView):
+    """GET /api/decaissements/a-traiter/ : les demandes qui attendent une action de la personne connectée."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(regles.a_traiter(requisitions_visibles(request.user).select_related('demandeur'), request.user))
+
+
+class CockpitView(APIView):
+    """GET /api/decaissements/cockpit/?projet= : exécution budgétaire, délais, caisse et file à traiter."""
+    permission_classes = [EstFinancesOuDirection]
+
+    def get(self, request):
+        projet = request.query_params.get('projet')
+        lignes = LigneBudgetaire.objects.all()
+        payees = Paiement.objects.filter(date_execution__isnull=False).select_related('requisition')
+        if projet:
+            lignes, payees = lignes.filter(projet_id=projet), payees.filter(requisition__projet_id=projet)
+
+        par_ligne = [{'id': l.id, 'code': l.code, 'libelle': l.libelle, **regles.situation(l)} for l in lignes]
+        cles = ['prevu', 'reserve', 'engage', 'liquide', 'paye', 'disponible']
+        totaux = {cle: sum(l[cle] for l in par_ligne) for cle in cles}
+
+        # Payé par mois sur les six derniers mois, du plus ancien au plus récent
+        aujourd_hui = date.today()
+        mois = [(aujourd_hui.year + (aujourd_hui.month - 1 - i) // 12, (aujourd_hui.month - 1 - i) % 12 + 1) for i in range(5, -1, -1)]
+        paye_par_mois = [{'mois': f"{a}-{m:02d}",
+                          'montant': sum(p.montant for p in payees if (p.date_execution.year, p.date_execution.month) == (a, m))}
+                         for a, m in mois]
+        delais = [(p.date_execution - p.requisition.created_at.date()).days for p in payees]
+
+        requisitions = requisitions_visibles(request.user)
+        if projet:
+            requisitions = requisitions.filter(projet_id=projet)
+        solde = regles.solde_caisse()
+        return Response({
+            'totaux': totaux, 'par_ligne': par_ligne, 'paye_par_mois': paye_par_mois,
+            'delai_moyen': round(sum(delais) / len(delais), 1) if delais else None,
+            'nb_payees': len(delais),
+            'nb_bons': BonCommande.objects.filter(requisition__in=requisitions).count(),
+            'a_traiter': regles.a_traiter(requisitions.select_related('demandeur'), request.user),
+            'caisse': {'solde': solde, 'alertes': regles.alertes_caisse(solde),
+                       'fonds': regles.FONDS_DE_CAISSE, 'plafond': regles.PLAFOND_CAISSE},
+        })

@@ -432,3 +432,27 @@ PARAMETRES = {'soumettre': [], 'verifier': ['imputations', 'commentaire'], 'appr
               'commander': ['commentaire'], 'receptionner': ['date', 'observations', 'commission'],
               'facturer': ['numero', 'date', 'montant'], 'preparer_paiement': ['mode', 'reference'],
               'signer': ['commentaire']}
+
+
+# ─── Cockpit : ce qui attend chacun ───────────────────────────────────────────
+
+# L'action qui fait avancer la demande, telle qu'on l'annonce à la personne qui doit la faire
+ACTION_PRINCIPALE = [
+    ('verifier', "À vérifier"), ('retenir', "À mettre en concurrence"), ('approuver', "À approuver"),
+    ('commander', "Bon de commande à signer"), ('receptionner', "Réception à confirmer"), ('facturer', "Facture à saisir"),
+    ('signer', "Paiement à signer"), ('preparer_paiement', "Paiement à préparer"),
+]
+TERMINES = [Statut.BROUILLON, Statut.REJETEE, Statut.PAYEE]
+
+
+def a_traiter(requisitions, utilisateur):
+    """Les demandes sur lesquelles la personne peut faire avancer le circuit, de la plus ancienne à la plus récente."""
+    file = []
+    for requisition in requisitions.exclude(statut__in=TERMINES).order_by('updated_at'):
+        actions = actions_permises(requisition, utilisateur)
+        libelle = next((texte for action, texte in ACTION_PRINCIPALE if action in actions), None)
+        if libelle:
+            file.append({'id': requisition.id, 'reference': requisition.reference, 'objet': requisition.objet,
+                         'action': libelle, 'depuis': requisition.updated_at,
+                         'demandeur': requisition.demandeur.get_full_name() or requisition.demandeur.username})
+    return file

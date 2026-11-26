@@ -9,6 +9,7 @@ import { dateFr, pluriel, useDonnees } from "../conductor/outils";
 import { fcfa } from "../planification/outils";
 import { STATUTS } from "./outils";
 import { cn } from "../../lib/utils";
+import { useProjetActif } from "../../components/layout/projet";
 
 const FILTRES = [["", "Toutes"], ["soumise", "À vérifier"], ["verifiee", "Mise en concurrence"], ["offre_retenue", "À approuver"],
   ["approuvee", "Approuvées"], ["facturee", "À payer"], ["payee", "Payées"],
@@ -18,7 +19,8 @@ const FILTRES = [["", "Toutes"], ["soumise", "À vérifier"], ["verifiee", "Mise
 export default function Requisitions() {
   const navigate = useNavigate();
   const [statut, setStatut] = useState("");
-  const ressource = useDonnees("decaissements/requisitions/", statut ? { statut } : undefined);
+  const [projet] = useProjetActif();
+  const ressource = useDonnees("decaissements/requisitions/", { ...(statut && { statut }), ...(projet && { projet }) });
 
   return (
     <div className="mx-auto max-w-6xl">

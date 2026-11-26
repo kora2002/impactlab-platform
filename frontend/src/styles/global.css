@@ -145,13 +145,63 @@ tbody tr:hover {
 
 }  /* fin de @layer base */
 
-/* ─── Contenu de page ─── */
-.contenu {
+/* ─── Zone de travail : barre supérieure puis contenu de page ─── */
+.zone {
   flex: 1;
   min-width: 0; /* sans cela un tableau large élargit toute la page, que « overflow-x: hidden » du body rogne */
   min-height: 100vh;
   margin-left: var(--menu);
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 1.75rem;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--bordure);
+}
+
+.contenu {
+  min-width: 0;
   padding: 1.5rem 1.75rem 2rem;
+}
+
+/* Nombre d'actions qui attendent la personne, à droite d'une entrée du menu */
+.menu-compteur {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #FDF0DC;
+  color: #8A5300;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+.menu-entree.active .menu-compteur {
+  background: #fff;
+  color: var(--bleu-fonce);
+}
+
+/* Voyant d'état (caisse) : vert dans les règles, orange sinon */
+.voyant {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vert);
+  box-shadow: 0 0 0 2px rgba(60, 163, 48, 0.2);
+}
+
+.voyant-alerte {
+  background: #D97706;
+  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25);
 }
 
 /* ─── Menu latéral : rubriques repliables, écran actif en bleu ─── */
@@ -249,6 +299,10 @@ tbody tr:hover {
   .contenu {
     padding: 1rem 1rem 80px;
     overflow-x: auto; /* un tableau trop large défile ici, au lieu d'élargir l'écran et d'emporter la barre du bas */
+  }
+
+  .topbar {
+    padding: 0 1rem;
   }
 
   .menu {

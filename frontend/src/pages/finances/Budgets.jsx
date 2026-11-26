@@ -10,6 +10,7 @@ import { exporterCsv, useDonnees } from "../conductor/outils";
 import { fcfa } from "../planification/outils";
 import { GERENT_LES_BUDGETS, messageErreur } from "./outils";
 import { cn } from "../../lib/utils";
+import { useProjetActif } from "../../components/layout/projet";
 
 const LIGNE_VIDE = { code: "", libelle: "", montant_prevu: "" };
 
@@ -18,7 +19,7 @@ export default function Budgets() {
   const { utilisateur } = useAuth();
   const gere = GERENT_LES_BUDGETS.includes(utilisateur?.role);
   const projets = useDonnees("decaissements/projets/");
-  const [projet, setProjet] = useState("");
+  const [projet, setProjet] = useProjetActif();
   const lignes = useDonnees("decaissements/lignes/", { projet: projet || 0 });
   const [nouvelle, setNouvelle] = useState(LIGNE_VIDE);
   const [erreur, setErreur] = useState("");
