@@ -305,3 +305,26 @@ class CockpitTests(AchatBase):
         self.assertEqual(len(cockpit["paye_par_mois"]), 6)
         self.assertIsNone(cockpit["delai_moyen"])  # rien de payé encore
         self.assertEqual(self.clients["demandeur"].get(API + "cockpit/").status_code, 403)
+
+
+class RechercheTests(CircuitBase):
+    """Vague 3 : la recherche globale ne montre que ce que le profil peut ouvrir."""
+
+    def chercher(self, qui, q):
+        return [(r['type'], r['titre']) for r in self.clients[qui].get('/api/dashboard/recherche/', {'q': q}).data]
+
+    def test_chacun_ne_trouve_que_ce_qu_il_peut_ouvrir(self):
+        req = self.demande()
+        self.fournisseur("Salles Ateliers")
+        self.assertIn(('Réquisition', req['reference']), self.chercher("demandeur", "atelier"))
+        self.assertNotIn('Réquisition', [t for t, _ in self.chercher("autre", "atelier")])
+        self.assertNotIn('Fournisseur', [t for t, _ in self.chercher("autre", "atelier")])
+        self.assertNotIn('Projet', [t for t, _ in self.chercher("autre", "going")])
+        trouve = self.chercher("finance", "atelier") + self.chercher("finance", "going")
+        self.assertIn(('Fournisseur', "Salles Ateliers"), trouve)
+        self.assertIn(('Réquisition', req['reference']), trouve)
+        self.assertIn(('Projet', "Going Beyond"), trouve)
+
+    def test_terme_trop_court(self):
+        self.demande()
+        self.assertEqual(self.chercher("finance", "a"), [])

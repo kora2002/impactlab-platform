@@ -3,8 +3,10 @@ import { ChevronRight, LogOut, Plus } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import MenuDeroulant from "../ui/MenuDeroulant";
 import { ROLES, filAriane } from "./menu";
+import Notifications from "./Notifications";
+import Recherche from "./Recherche";
 
-// Barre supérieure : où l'on est (fil d'Ariane), l'action la plus courante, et le compte
+// Barre supérieure : où l'on est (fil d'Ariane), la recherche, l'action la plus courante, les notifications et le compte
 export default function Topbar() {
   const { deconnexion, utilisateur } = useAuth();
   const { pathname } = useLocation();
@@ -27,10 +29,14 @@ export default function Topbar() {
         </ol>
       </nav>
 
+      <Recherche />
+
       <Link to="/finances/requisitions/nouvelle"
         className="hidden h-9 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 sm:inline-flex">
         <Plus className="size-4" aria-hidden="true" /> Réquisition
       </Link>
+
+      <Notifications />
 
       <MenuDeroulant
         style={{ display: "flex", padding: "4px 6px", background: "none", borderRadius: "999px", color: "var(--texte)" }}

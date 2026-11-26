@@ -6,7 +6,11 @@ export default function Fenetre({ titre, onFermer, largeur = "520px", children }
   const ref = useRef(null);
 
   // « open » vérifié : en mode strict React rejoue l'effet, et un second showModal() lève une erreur
-  useEffect(() => { if (!ref.current.open) ref.current.showModal(); }, []);
+  // showModal() place le focus sur le premier bouton : on le rend au champ marqué data-autofocus s'il y en a un
+  useEffect(() => {
+    if (!ref.current.open) ref.current.showModal();
+    ref.current.querySelector("[data-autofocus]")?.focus();
+  }, []);
 
   return (
     <dialog ref={ref} className="fenetre" style={{ maxWidth: largeur }} onClose={onFermer} aria-labelledby="fenetre-titre">

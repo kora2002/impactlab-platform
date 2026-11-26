@@ -151,3 +151,33 @@ class ExportPDFView(APIView):
     def get(self, request):
         from .exports import export_pdf
         return export_pdf(request)
+
+class RechercheView(APIView):
+    """GET /api/dashboard/recherche/?q= : recherche globale (Ctrl K), limitée à ce que chaque profil peut ouvrir."""
+    permission_classes = [IsAuthenticated]
+    LIMITE = 5
+
+    def get(self, request):
+        from apps.decaissements.models import Fournisseur
+        from apps.decaissements.views import requisitions_visibles
+        from apps.projets.models import Projet
+
+        q, role, resultats = request.query_params.get('q', '').strip(), request.user.role, []
+        if len(q) < 2:
+            return Response(resultats)
+
+        def ajouter(type_, elements, titre, detail, lien):
+            resultats.extend({'type': type_, 'titre': titre(e), 'detail': detail(e), 'lien': lien(e)} for e in elements[:self.LIMITE])
+
+        ajouter('Réquisition', requisitions_visibles(request.user).filter(Q(reference__icontains=q) | Q(objet__icontains=q)),
+                lambda r: r.reference, lambda r: r.objet, lambda r: f"/finances/requisitions/{r.id}")
+        ajouter('Bénéficiaire', Beneficiaire.objects.filter(Q(nom__icontains=q) | Q(prenom__icontains=q) | Q(telephone__icontains=q)).order_by('nom'),
+                lambda b: f"{b.prenom} {b.nom}", lambda b: b.localite, lambda b: f"/beneficiaires/{b.id}")
+        # Mêmes profils que les pages Projets (lecture pilotage) et Fournisseurs (finances, direction)
+        if role in ['direction', 'merl', 'responsable', 'finances']:
+            ajouter('Projet', Projet.objects.filter(Q(code__icontains=q) | Q(intitule__icontains=q)),
+                    lambda p: p.intitule, lambda p: p.code, lambda p: f"/projets/{p.id}")
+        if role in ['direction', 'finances']:
+            ajouter('Fournisseur', Fournisseur.objects.filter(Q(nom__icontains=q) | Q(rccm__icontains=q) | Q(ncc__icontains=q)).order_by('nom'),
+                    lambda f: f.nom, lambda f: "Liste noire" if f.liste_noire else f.telephone, lambda f: "/finances/fournisseurs")
+        return Response(resultats)
