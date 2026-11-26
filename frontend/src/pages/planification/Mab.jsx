@@ -231,9 +231,13 @@ function Indicateur({ indicateur, annees, peutEcrire, envoyer, renommer, supprim
           <Saisie key={String(indicateur.cibles[annee])} valeur={indicateur.cibles[annee]} peutEcrire={peutEcrire} largeur={80}
             libelle={`Cible ${annee} — ${indicateur.libelle}`}
             onSauve={(valeur) => envoyer(api.post("planification/cibles/", { indicateur: indicateur.id, annee, valeur }))} />
+          <Realise valeur={indicateur.realise[annee]} taux={indicateur.taux[annee]} niveau={indicateur.niveaux[annee]} />
         </td>
       ))}
-      <td style={{ ...styles.tdNombre, fontWeight: "700" }}>{indicateur.cible_periode ?? "—"}</td>
+      <td style={{ ...styles.tdNombre, fontWeight: "700" }}>
+        {indicateur.cible_periode ?? "—"}
+        <Realise valeur={indicateur.realise_periode} taux={indicateur.taux_periode} niveau={indicateur.niveau_periode} />
+      </td>
       <td style={s.td} colSpan={2} />
     </tr>
   );
@@ -263,8 +267,19 @@ function ResteTotaux({ noeud, vue }) {
   );
 }
 
+/** Réalisé remonté des activités clôturées (M10-04) et taux de réalisation coloré (M06-07). Rien tant qu'aucune réalisation. */
+function Realise({ valeur, taux, niveau }) {
+  if (valeur === undefined || valeur === null) return null;
+  return (
+    <div style={{ ...s.note, fontWeight: "400", marginTop: "3px" }}>
+      Réalisé : {valeur}{" "}
+      {taux !== undefined && taux !== null && <Pastille niveau={niveau}>{pct(taux, 0)}</Pastille>}
+    </div>
+  );
+}
+
 /** Champ enregistré quand on le quitte, seulement si sa valeur a changé. En lecture seule : le texte. */
-function Saisie({ valeur, onSauve, libelle, peutEcrire, type = "number", largeur = 110, afficher = (v) => v }) {
+export function Saisie({ valeur, onSauve, libelle, peutEcrire, type = "number", largeur = 110, afficher = (v) => v }) {
   const initiale = valeur === null || valeur === undefined ? "" : String(valeur);
   if (!peutEcrire) return <span>{initiale === "" ? "—" : afficher(valeur)} </span>;
   return (

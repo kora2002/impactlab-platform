@@ -42,4 +42,7 @@ urlpatterns = [
 
     # API Planification IMPACT'LAB 360 (plan stratégique, MAB, PTBA)
     path('api/planification/', include('apps.planification.urls')),
+
+    # API Projets IMPACT'LAB 360 (projets, activités, tâches, tranches)
+    path('api/projets/', include('apps.projets.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

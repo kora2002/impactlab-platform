@@ -3,6 +3,8 @@ from .models import PTBA, Action, LignePTBA
 
 MESURES = ("budget", "financement_exterieur", "fonds_propres")
 NATURES = ("personnel", "fonctionnement", "activites", "investissements", "imprevus")
+# shortcut: seuils fixes (vert ≥ 80 %, orange ≥ 50 %, rouge en dessous) ; le CDC les veut paramétrables (M06-07)
+SEUILS_TAUX = ((0.8, "vert"), (0.5, "orange"))
 
 
 # ─── MAB ──────────────────────────────────────────────────────────────────────
@@ -29,14 +31,40 @@ def _somme(enfants, annees):
                             for mesure in MESURES} for annee in annees})
 
 
+def realise_par_annee(agregation, realisations):
+    """Réalisé par année de clôture de l'activité : somme (cumul) ou dernière valeur saisie de l'année (M10-04)."""
+    par_annee = {}
+    for realisation in sorted(realisations, key=lambda r: r.activite.date_cloture):
+        annee = realisation.activite.date_cloture.year
+        par_annee[annee] = (realisation.valeur if agregation == "derniere"
+                            else par_annee.get(annee, 0) + realisation.valeur)
+    return par_annee
+
+
+def niveau_taux(taux):
+    """Couleur d'un taux de réalisation (M06-07)."""
+    return next((niveau for seuil, niveau in SEUILS_TAUX if taux >= seuil), "rouge")
+
+
 def _indicateurs(action, annees):
     resultat = []
     for indicateur in action.indicateurs.all():
         cibles = {cible.annee: cible.valeur for cible in indicateur.cibles.all() if cible.annee in annees}
+        # « realisations » : relation inverse posée par apps.projets (réalisations saisies à la clôture des activités)
+        realise = {annee: valeur
+                   for annee, valeur in realise_par_annee(indicateur.agregation, indicateur.realisations.all()).items()
+                   if annee in annees}
+        taux = {annee: realise[annee] / cibles[annee] for annee in realise if cibles.get(annee)}
+        cible, atteint = cible_periode(indicateur.agregation, cibles), cible_periode(indicateur.agregation, realise)
+        taux_periode = atteint / cible if cible and atteint is not None else None
         resultat.append({
             "id": indicateur.id, "libelle": indicateur.libelle, "unite": indicateur.unite,
             "agregation": indicateur.agregation, "reference": indicateur.reference,
-            "cibles": cibles, "cible_periode": cible_periode(indicateur.agregation, cibles),
+            "cibles": cibles, "cible_periode": cible,
+            "realise": realise, "realise_periode": atteint,
+            "taux": taux, "niveaux": {annee: niveau_taux(valeur) for annee, valeur in taux.items()},
+            "taux_periode": taux_periode,
+            "niveau_periode": "" if taux_periode is None else niveau_taux(taux_periode),
         })
     return resultat
 

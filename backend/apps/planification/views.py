@@ -22,7 +22,8 @@ EXCEL = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
 def plan_complet(pk):
     return get_object_or_404(PlanStrategique.objects.prefetch_related(
-        'objectifs__axes__actions__budgets', 'objectifs__axes__actions__indicateurs__cibles'), pk=pk)
+        'objectifs__axes__actions__budgets', 'objectifs__axes__actions__indicateurs__cibles',
+        'objectifs__axes__actions__indicateurs__realisations__activite'), pk=pk)
 
 
 def ptba_complet(pk):

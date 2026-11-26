@@ -1,5 +1,5 @@
 import {
-  Building2, ClipboardList, Compass, FilePenLine, Folder, GraduationCap,
+  Building2, ClipboardList, Compass, FilePenLine, Folder, FolderKanban, GraduationCap,
   LayoutDashboard, Map as IconePlan, Plug, TrendingUp, Users, Wallet,
 } from "lucide-react";
 
@@ -16,6 +16,7 @@ const PILOTAGE = ["direction", "merl", "responsable", "finances"];
 const RUBRIQUES = [
   { label: "Planification", icon: IconePlan, liens: [
     { path: "/planification", label: "Plan stratégique", icon: IconePlan, roles: PILOTAGE },
+    { path: "/projets", label: "Projets", icon: FolderKanban, roles: PILOTAGE },
     { path: "/programmes", label: "Programmes", icon: ClipboardList, roles: EQUIPES },
   ] },
   { label: "Accompagnement", icon: Users, liens: [
@@ -44,7 +45,7 @@ export const rubriquesPour = (role) => RUBRIQUES
   .filter((rubrique) => rubrique.liens.length);
 
 // Les écrans du quotidien, par ordre d'usage : barre du téléphone et accès rapides de l'accueil
-const QUOTIDIEN = ["/beneficiaires", "/inscriptions", "/financements", "/conductor", "/planification", "/documents"];
+const QUOTIDIEN = ["/beneficiaires", "/inscriptions", "/projets", "/financements", "/conductor", "/planification", "/documents"];
 
 export const raccourcisPour = (role, nombre) => {
   const liens = rubriquesPour(role).flatMap((rubrique) => rubrique.liens);

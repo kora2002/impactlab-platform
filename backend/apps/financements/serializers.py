@@ -23,6 +23,18 @@ class FinancementSerializer(serializers.ModelSerializer):
             'bailleur', 'bailleur_nom',
             'montant_prevu', 'montant_realise', 'taux_execution',
             'date_debut', 'echeance', 'convention_ref',
-            'statut', 'statut_display', 'notes'
+            'statut', 'statut_display', 'notes',
+            'projet', 'devise', 'taux_change'
         ]
         read_only_fields = ['id']
+        extra_kwargs = {'programme': {'required': False}}
+
+    def validate(self, data):
+        projet = data.get('projet', getattr(self.instance, 'projet', None))
+        if projet:
+            data['programme'] = projet.programme  # la convention d'un projet suit le programme du projet
+        elif not (self.instance or data.get('programme')):
+            raise serializers.ValidationError({'programme': 'Programme ou projet obligatoire.'})
+        if self.instance and self.instance.tranches.exists():
+            data.pop('montant_realise', None)  # il suit les tranches reçues (apps.projets)
+        return data

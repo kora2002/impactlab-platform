@@ -28,7 +28,18 @@ class Financement(models.Model):
         TERMINE   = 'termine',   'Terminé'
         SUSPENDU  = 'suspendu',  'Suspendu'
 
+    class Devise(models.TextChoices):
+        XOF = 'XOF', 'FCFA'
+        EUR = 'EUR', 'Euro'
+        USD = 'USD', 'Dollar US'
+
     programme        = models.ForeignKey(Programme, on_delete=models.CASCADE, related_name='financements')
+    # Convention d'un projet (IMPACT'LAB 360, M09) : lien facultatif, les financements d'avant restent valides.
+    projet           = models.ForeignKey(
+        'projets.Projet', on_delete=models.SET_NULL, null=True, blank=True, related_name='financements')
+    # Les montants restent en FCFA ; devise et taux (FCFA pour 1 unité) donnent l'équivalent dans la devise signée.
+    devise           = models.CharField(max_length=3, choices=Devise.choices, default=Devise.XOF)
+    taux_change      = models.DecimalField(max_digits=12, decimal_places=4, default=1)
     bailleur         = models.ForeignKey(Bailleur, on_delete=models.CASCADE, related_name='financements')
     montant_prevu    = models.DecimalField(max_digits=15, decimal_places=2)
     montant_realise  = models.DecimalField(max_digits=15, decimal_places=2, default=0)
