@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Decision, Fournisseur, LigneBudgetaire, Requisition
+from .models import Decision, Fournisseur, LigneBudgetaire, MouvementCaisse, Requisition
 
 
 @admin.register(LigneBudgetaire)
@@ -36,3 +36,19 @@ class FournisseurAdmin(admin.ModelAdmin):
     list_display  = ['nom', 'rccm', 'ncc', 'telephone', 'liste_noire']
     list_filter   = ['liste_noire']
     search_fields = ['nom', 'rccm', 'ncc']
+
+
+@admin.register(MouvementCaisse)
+class MouvementCaisseAdmin(admin.ModelAdmin):
+    """Brouillard de caisse : lecture seule, les mouvements naissent des paiements et des approvisionnements."""
+    list_display = ['numero', 'date', 'sens', 'montant', 'libelle', 'auteur']
+    list_filter  = ['sens']
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

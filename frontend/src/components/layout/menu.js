@@ -1,5 +1,5 @@
 import {
-  Building2, ClipboardList, Compass, FilePenLine, Folder, FolderKanban, GraduationCap, Landmark,
+  Banknote, Building2, ClipboardList, Compass, FilePenLine, Folder, FolderKanban, GraduationCap, Landmark,
   LayoutDashboard, Map as IconePlan, PiggyBank, Plug, Receipt, Store, TrendingUp, Users, Wallet,
 } from "lucide-react";
 
@@ -26,6 +26,7 @@ const RUBRIQUES = [
     { path: "/finances/requisitions", label: "Réquisitions", icon: Receipt, roles: [...EQUIPES, "finances"] },
     { path: "/finances/budgets", label: "Budgets des projets", icon: PiggyBank, roles: PILOTAGE },
     { path: "/finances/fournisseurs", label: "Fournisseurs", icon: Store, roles: ["direction", "finances"] },
+    { path: "/finances/caisse", label: "Caisse", icon: Banknote, roles: ["direction", "finances"] },
     { path: "/financements", label: "Financements", icon: Wallet, roles: ["direction", "finances"] },
   ] },
   { label: "Accompagnement", icon: Users, liens: [

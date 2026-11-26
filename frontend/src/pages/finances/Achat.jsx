@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, PackageCheck, Plus, ReceiptText, Signature, Trash2, TriangleAlert } from "lucide-react";
+import { Banknote, Check, PackageCheck, PenLine, Plus, ReceiptText, Signature, Trash2, TriangleAlert } from "lucide-react";
 import api from "../../services/api";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -35,6 +35,8 @@ export function PanneauAchat({ req, recharger }) {
       {req.actions.includes("commander") && <Commande {...props} />}
       {req.actions.includes("receptionner") && <ReceptionForm {...props} />}
       {req.actions.includes("facturer") && <FactureForm {...props} />}
+      {req.actions.includes("preparer_paiement") && <PaiementForm {...props} />}
+      {req.actions.includes("signer") && <SignatureForm {...props} />}
       {erreur && <p role="alert" className="mx-5 mb-5 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">{erreur}</p>}
     </Card>
   );
@@ -208,6 +210,7 @@ export function SuiviAchat({ req }) {
     bon && ["Bon de commande", `${bon.numero} · ${fcfa(bon.montant)} FCFA · signé par ${bon.signataire} le ${dateFr(bon.date)}`],
     reception && ["Réception", `le ${dateFr(reception.date)} par ${reception.auteur}${reception.commission ? ` · commission : ${reception.commission}` : ""}${reception.observations ? ` · ${reception.observations}` : ""}`],
     facture && ["Facture", `n° ${facture.numero} du ${dateFr(facture.date)} · ${fcfa(facture.montant)} FCFA`],
+    req.paiement && ["Paiement", `${req.paiement.mode_libelle}${req.paiement.reference ? ` n° ${req.paiement.reference}` : ""} · ${req.paiement.date_execution ? `payé le ${dateFr(req.paiement.date_execution)}` : `${req.paiement.signatures.length} signature(s) sur ${req.paiement.requises.length}`}${req.paiement.signatures.length ? ` · ${req.paiement.signatures.map((s) => s.nom).join(", ")}` : ""}`],
   ].filter(Boolean);
   return (
     <Card>
@@ -223,5 +226,87 @@ export function SuiviAchat({ req }) {
         </dl>
       </CardContent>
     </Card>
+  );
+}
+
+// ─── Étape 9 : paiement (préparation par les Finances, visa ou double signature) ─
+
+const QUALITES = { direction: "Direction", finances: "Finances" };
+
+function PaiementForm({ req, envoi, agir }) {
+  const especesPossibles = req.facture.montant <= 250000;
+  const [form, setForm] = useState({ mode: req.paiement?.mode || (especesPossibles ? "especes" : "virement"), reference: req.paiement?.reference || "" });
+  return (
+    <>
+      <CardHeader>
+        <CardTitle>9. Paiement</CardTitle>
+        <CardDescription>
+          {fcfa(req.facture.montant)} FCFA à payer à {req.bon_commande.fournisseur}.{" "}
+          {especesPossibles ? "En espèces, la Direction vise avant le paiement." : "Au-delà de 250 000 FCFA : chèque ou virement, double signature Direction et Finances."}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-3">
+        <fieldset className="grid grid-cols-3 gap-2">
+          <legend className="mb-1.5 text-[13.5px] font-semibold">Mode de paiement</legend>
+          {[["especes", "Espèces"], ["cheque", "Chèque"], ["virement", "Virement"]].map(([code, libelle]) => (
+            <label key={code} className={cn("flex cursor-pointer items-center justify-center gap-2 rounded-md border px-2 py-2 text-sm font-semibold",
+              form.mode === code ? "border-primary bg-secondary text-secondary-foreground" : "border-border",
+              code === "especes" && !especesPossibles && "cursor-not-allowed opacity-50")}>
+              <input type="radio" name="mode" className="sr-only" value={code} checked={form.mode === code} disabled={code === "especes" && !especesPossibles}
+                onChange={() => setForm({ ...form, mode: code })} />
+              {libelle}
+            </label>
+          ))}
+        </fieldset>
+        {form.mode !== "especes" && (
+          <div><Label htmlFor="reference">Numéro du {form.mode === "cheque" ? "chèque" : "virement"}</Label><Input id="reference" required value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} /></div>
+        )}
+        <Button disabled={envoi || (form.mode !== "especes" && !form.reference.trim())} onClick={() => agir("preparer_paiement", form)}>
+          <Banknote aria-hidden="true" /> {req.paiement ? "Modifier l'ordre de paiement" : "Préparer l'ordre de paiement"}
+        </Button>
+        {req.paiement && <SignaturesEnCours paiement={req.paiement} />}
+      </CardContent>
+    </>
+  );
+}
+
+function SignatureForm({ req, envoi, agir }) {
+  const p = req.paiement;
+  const derniere = p.manquantes.length === 1;
+  return (
+    <>
+      <CardHeader>
+        <CardTitle>{p.mode === "especes" ? "9. Visa préalable" : "9. Signature du paiement"}</CardTitle>
+        <CardDescription>
+          {p.mode_libelle}{p.reference ? ` n° ${p.reference}` : ""} · {fcfa(p.montant)} FCFA à {req.bon_commande.fournisseur}, préparé par {p.prepare_par}.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-3">
+        <SignaturesEnCours paiement={p} />
+        <Button variant="success" disabled={envoi} onClick={() => agir("signer")}>
+          {p.mode === "especes" ? <PenLine aria-hidden="true" /> : <Signature aria-hidden="true" />}
+          {derniere ? (p.mode === "especes" ? "Viser et payer" : "Signer et payer") : "Signer"}
+        </Button>
+        {derniere && <p className="text-xs text-muted-foreground">Votre signature est la dernière requise : le paiement sera exécuté{p.mode === "especes" ? " et la sortie inscrite au brouillard de caisse" : ""}.</p>}
+      </CardContent>
+    </>
+  );
+}
+
+function SignaturesEnCours({ paiement }) {
+  return (
+    <ul className="grid gap-1.5 text-sm">
+      {paiement.requises.map((qualite) => {
+        const signature = paiement.signatures.find((s) => s.qualite === qualite);
+        return (
+          <li key={qualite} className="flex items-center justify-between gap-2 rounded-md border border-border px-3 py-2">
+            <span>{QUALITES[qualite]}</span>
+            {signature
+              ? <span className="font-semibold text-success">Signé par {signature.nom}</span>
+              : <span className="text-muted-foreground">En attente</span>}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

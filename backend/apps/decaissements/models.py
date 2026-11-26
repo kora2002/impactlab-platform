@@ -41,6 +41,7 @@ class Requisition(models.Model):
         COMMANDEE = 'commandee', 'Commandée'
         RECUE     = 'receptionnee', 'Réceptionnée'
         FACTUREE  = 'facturee',  'Facturée, à payer'
+        PAYEE     = 'payee',     'Payée'
         REJETEE   = 'rejetee',   'Rejetée'
 
     reference     = models.CharField(max_length=20, unique=True, blank=True)  # REQ-AAAA-NNN, posée par save()
@@ -104,6 +105,7 @@ class Decision(models.Model):
         COMMANDE     = 'commande',     'Bon de commande'
         RECEPTION    = 'reception',    'Réception'
         FACTURE      = 'facture',      'Facture'
+        PAIEMENT     = 'paiement',     'Paiement'
 
     class Sens(models.TextChoices):
         VALIDEE  = 'validee',  'Validée'
@@ -182,3 +184,56 @@ class Facture(models.Model):
     date        = models.DateField()
     montant     = models.PositiveBigIntegerField()
     auteur      = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='factures_saisies')
+
+
+# ─── Lot D3 : paiement et caisse ──────────────────────────────────────────────
+
+class Paiement(models.Model):
+    """Ordre de paiement d'une facture (M17-03), exécuté à la dernière signature requise."""
+
+    class Mode(models.TextChoices):
+        ESPECES  = 'especes',  'Espèces'
+        CHEQUE   = 'cheque',   'Chèque'
+        VIREMENT = 'virement', 'Virement'
+
+    requisition    = models.OneToOneField(Requisition, on_delete=models.CASCADE, related_name='paiement')
+    mode           = models.CharField(max_length=10, choices=Mode.choices)
+    reference      = models.CharField(max_length=50, blank=True)  # numéro de chèque ou de virement
+    montant        = models.PositiveBigIntegerField()
+    prepare_par    = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='paiements_prepares')
+    date_execution = models.DateField(null=True, blank=True)
+
+
+class Signature(models.Model):
+    """Visa ou signature d'un ordre de paiement ; la qualité est le rôle au moment de signer."""
+    paiement   = models.ForeignKey(Paiement, on_delete=models.CASCADE, related_name='signatures')
+    signataire = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='signatures_paiement')
+    qualite    = models.CharField(max_length=20)  # direction ou finances
+    date       = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['date', 'id']
+
+
+class MouvementCaisse(models.Model):
+    """Ligne du brouillard de caisse (M17-04)."""
+
+    class Sens(models.TextChoices):
+        ENTREE = 'entree', 'Entrée'
+        SORTIE = 'sortie', 'Sortie'
+
+    numero      = models.CharField(max_length=20, unique=True, blank=True)  # CAI-AAAA-NNN, posé par save()
+    date        = models.DateField(default=date.today)
+    sens        = models.CharField(max_length=10, choices=Sens.choices)
+    montant     = models.PositiveBigIntegerField()
+    libelle     = models.CharField(max_length=200)
+    requisition = models.ForeignKey(Requisition, on_delete=models.PROTECT, null=True, blank=True, related_name='mouvements_caisse')
+    auteur      = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='mouvements_caisse')
+
+    class Meta:
+        ordering = ['-date', '-id']
+
+    def save(self, *args, **kwargs):
+        if not self.numero:
+            self.numero = numero_suivant(MouvementCaisse, 'numero', 'CAI')
+        super().save(*args, **kwargs)

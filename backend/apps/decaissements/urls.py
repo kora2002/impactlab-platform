@@ -13,4 +13,5 @@ urlpatterns = [
     path('offres/<int:pk>/',                   views.OffreDeleteView.as_view(),           name='decaissements_offre'),
     path('fournisseurs/',                      views.FournisseurListCreateView.as_view(), name='decaissements_fournisseurs'),
     path('fournisseurs/<int:pk>/',             views.FournisseurDetailView.as_view(),     name='decaissements_fournisseur'),
+    path('caisse/',                            views.CaisseView.as_view(),                name='decaissements_caisse'),
 ]

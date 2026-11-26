@@ -8,20 +8,21 @@ export const STATUTS = {
   commandee: { libelle: "Commandée", variant: "primary" },
   receptionnee: { libelle: "Réceptionnée", variant: "primary" },
   facturee:  { libelle: "Facturée, à payer", variant: "warning" },
+  payee:     { libelle: "Payée", variant: "success" },
   rejetee:   { libelle: "Rejetée", variant: "destructive" },
 };
 
-// Les étapes du circuit telles que l'écran les montre (lots D1 et D2 ; le paiement viendra avec D3)
+// Les étapes du circuit telles que l'écran les montre (lots D1 à D3)
 export const ETAPES = ["Demande", "Vérification finance", "Approbation", "Mise en concurrence",
-  "Bon de commande", "Réception", "Facture", "À payer"];
-const ETAPE_DU_STATUT = { brouillon: 0, soumise: 1, verifiee: 2, approuvee: 3, commandee: 5, receptionnee: 6, facturee: 7, rejetee: -1 };
+  "Bon de commande", "Réception", "Facture", "Paiement", "Payée"];
+const ETAPE_DU_STATUT = { brouillon: 0, soumise: 1, verifiee: 2, approuvee: 3, commandee: 5, receptionnee: 6, facturee: 7, payee: 8, rejetee: -1 };
 
 /** Étape en cours : une demande approuvée dont l'offre est retenue attend son bon de commande. */
 export const etapeCourante = (req) =>
   (req.statut === "approuvee" && req.offres.some((o) => o.retenue) ? 4 : ETAPE_DU_STATUT[req.statut]);
 
 // Actions des étapes 5 à 8 (lot D2), servies par le panneau d'achat
-export const ACTIONS_ACHAT = ["offre", "retenir", "commander", "receptionner", "facturer"];
+export const ACTIONS_ACHAT = ["offre", "retenir", "commander", "receptionner", "facturer", "preparer_paiement", "signer"];
 
 export const VOIENT_LES_BUDGETS = ["direction", "finances", "responsable", "merl"];
 export const GERENT_LES_BUDGETS = ["direction", "finances"];

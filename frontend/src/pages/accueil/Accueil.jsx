@@ -41,6 +41,13 @@ const SOURCES = [
       : []),
   },
   {
+    roles: ["direction", "finances"],
+    url: "decaissements/requisitions/?statut=facturee",
+    lignes: (d) => (d.length
+      ? [{ icone: Receipt, texte: `${compte(d.length, "facture attend", "factures attendent")} son paiement ou sa signature`, vers: "/finances/requisitions" }]
+      : []),
+  },
+  {
     roles: ["direction", "merl", "responsable", "terrain"],
     url: "dashboard/",
     lignes: (d) => (d.inscriptions.en_attente

@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Download, Plus, Trash2 } from "lucide-react";
 import api from "../../services/api";
 import { useAuth } from "../../contexts/AuthContext";
 import { Button } from "../../components/ui/Button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/Card";
 import { Input, Label, Select } from "../../components/ui/Input";
 import { Etat } from "../conductor/ui";
-import { useDonnees } from "../conductor/outils";
+import { exporterCsv, useDonnees } from "../conductor/outils";
 import { fcfa } from "../planification/outils";
 import { GERENT_LES_BUDGETS, messageErreur } from "./outils";
 import { cn } from "../../lib/utils";
@@ -61,13 +61,23 @@ export default function Budgets() {
         <Card>
           <CardHeader>
             <CardTitle>Lignes budgétaires</CardTitle>
-            <CardDescription>Réservé : demandes vérifiées ou approuvées, pas encore commandées. Engagé : bons de commande signés. Liquidé : factures enregistrées, à payer.</CardDescription>
+            <CardDescription>Réservé : demandes vérifiées ou approuvées, pas encore commandées. Engagé : bons de commande signés. Liquidé : factures enregistrées. Payé : paiements exécutés. L'exécution compare le payé au prévu.</CardDescription>
           </CardHeader>
           <CardContent>
             {erreur && <p role="alert" className="mb-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">{erreur}</p>}
             <Etat ressource={lignes}>
               {(liste) => <Tableau liste={liste} gere={gere} supprimer={supprimer} />}
             </Etat>
+
+            {lignes.data?.length > 0 && (
+              <Button variant="outline" size="sm" className="mt-4" onClick={() => exporterCsv(`execution_budgetaire_${projet}.csv`, [
+                ["Code", "Ligne", "Prévu", "Réservé", "Engagé", "Liquidé", "Payé", "Disponible", "Exécution (%)"],
+                ...lignes.data.map((l) => [l.code, l.libelle, l.situation.prevu, l.situation.reserve, l.situation.engage, l.situation.liquide,
+                  l.situation.paye, l.situation.disponible, l.situation.prevu ? Math.round((l.situation.paye / l.situation.prevu) * 100) : 0]),
+              ])}>
+                <Download aria-hidden="true" /> Exporter le rapport d'exécution
+              </Button>
+            )}
 
             {gere && (
               <form onSubmit={ajouter} className="mt-5 grid gap-3 border-t border-border pt-5 sm:grid-cols-[120px_minmax(0,1fr)_180px_auto] sm:items-end">
@@ -87,22 +97,23 @@ export default function Budgets() {
 function Tableau({ liste, gere, supprimer }) {
   if (!liste.length) return <p className="py-8 text-center text-sm text-muted-foreground">Ce projet n'a pas encore de ligne budgétaire.</p>;
   const somme = (cle) => liste.reduce((total, l) => total + l.situation[cle], 0);
-  const colonnes = ["prevu", "reserve", "engage", "liquide", "disponible"];
+  const colonnes = ["prevu", "reserve", "engage", "liquide", "paye", "disponible"];
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
             <th className="pb-2 pr-3 font-semibold">Ligne</th>
-            {["Prévu", "Réservé", "Engagé", "Liquidé", "Disponible"].map((c) => <th key={c} className="pb-2 pr-3 text-right font-semibold">{c}</th>)}
-            <th className="w-40 pb-2 pr-3 font-semibold">Consommation</th>
+            {["Prévu", "Réservé", "Engagé", "Liquidé", "Payé", "Disponible"].map((c) => <th key={c} className="pb-2 pr-3 text-right font-semibold">{c}</th>)}
+            <th className="w-40 pb-2 pr-3 font-semibold">Exécution</th>
             {gere && <th className="w-10 pb-2" aria-label="Actions" />}
           </tr>
         </thead>
         <tbody>
           {liste.map((l) => {
-            const { prevu, disponible } = l.situation;
+            const { prevu, disponible, paye } = l.situation;
             const part = prevu ? Math.min(100, ((prevu - disponible) / prevu) * 100) : 0;
+            const execution = prevu ? Math.round((paye / prevu) * 100) : 0;
             return (
               <tr key={l.id} className="border-b border-border/70">
                 <td className="py-2.5 pr-3"><span className="font-semibold">{l.code}</span> {l.libelle}</td>
@@ -112,8 +123,12 @@ function Tableau({ liste, gere, supprimer }) {
                   </td>
                 ))}
                 <td className="py-2.5 pr-3">
-                  <div className="h-2 rounded-full bg-muted"><div className={cn("h-full rounded-full", disponible < 0 ? "bg-destructive" : "bg-primary")} style={{ width: `${part}%` }} /></div>
-                  <span className="sr-only">{Math.round(part)} % consommé</span>
+                  {/* Barre claire : engagé ou réservé ; barre verte : payé */}
+                  <div className="relative h-2 rounded-full bg-muted">
+                    <div className={cn("absolute inset-y-0 left-0 rounded-full", disponible < 0 ? "bg-destructive" : "bg-primary/35")} style={{ width: `${part}%` }} />
+                    <div className="absolute inset-y-0 left-0 rounded-full bg-success" style={{ width: `${Math.min(100, execution)}%` }} />
+                  </div>
+                  <span className="text-xs text-muted-foreground">{execution} % payé</span>
                 </td>
                 {gere && (
                   <td className="py-2.5">

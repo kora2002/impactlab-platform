@@ -390,7 +390,7 @@ function Entete({ titre, sousTitre }) {
 
 function Etapes({ courante }) {
   return (
-    <ol className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Avancement de la demande">
+    <ol className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" aria-label="Avancement de la demande">
       {ETAPES.map((libelle, i) => (
         <li key={libelle} aria-current={i === courante ? "step" : undefined}
           className={cn("flex items-center gap-2 rounded-md border px-3 py-2 text-[13px] font-semibold",

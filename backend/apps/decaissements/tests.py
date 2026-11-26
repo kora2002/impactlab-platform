@@ -121,8 +121,8 @@ class CircuitTests(CircuitBase):
         self.assertEqual(self.clients["finance"].post(API + "lignes/", nouvelle, format="json").status_code, 201)
 
 
-class AchatTests(CircuitBase):
-    """Lot D2 : de la demande approuvée à la facture (manuel VIII)."""
+class AchatBase(CircuitBase):
+    """Outils communs aux lots D2 et D3 : une demande approuvée, des fournisseurs, des offres."""
 
     def approuvee(self, prix_unitaire=100_000, nb_mois=3):
         req = self.demande(prix_unitaire=prix_unitaire, nb_mois=nb_mois)
@@ -137,6 +137,9 @@ class AchatTests(CircuitBase):
     def offre(self, req, fournisseur, montant):
         return self.clients["finance"].post(f"{API}requisitions/{req['id']}/offres/",
                                             {"fournisseur": fournisseur, "montant": montant}, format="json")
+
+class AchatTests(AchatBase):
+    """Lot D2 : de la demande approuvée à la facture (manuel VIII)."""
 
     def test_repartition_au_prorata(self):
         self.assertEqual(regles.repartir([100_000, 20_000], 90_000), [75_000, 15_000])
@@ -197,3 +200,55 @@ class AchatTests(CircuitBase):
         self.assertIn("commission", str(self.agir("demandeur", req, "receptionner").data))
         recue = self.agir("demandeur", req, "receptionner", commission="K. Yao, A. Traoré, M. Bamba")
         self.assertEqual(recue.data["reception"]["commission"], "K. Yao, A. Traoré, M. Bamba")
+
+
+
+class PaiementTests(AchatBase):
+    """Lot D3 : paiement, signatures et caisse (manuel VI.4, statuts art. 26)."""
+
+    def facturee(self, prix_unitaire=100_000, nb_mois=3):
+        req = self.approuvee(prix_unitaire=prix_unitaire, nb_mois=nb_mois)
+        noms = ("Alpha", "Beta", "Gamma") if prix_unitaire * nb_mois > 250_000 else ("Alpha",)
+        for i, nom in enumerate(noms):
+            offres = self.offre(req, self.fournisseur(nom), prix_unitaire * nb_mois - 1_000 * (len(noms) - i)).data["offres"]
+        self.agir("finance", req, "retenir", offre=offres[0]["id"])
+        self.agir("de", req, "commander")
+        self.agir("demandeur", req, "receptionner", commission="Commission")
+        facture = self.agir("finance", req, "facturer", numero="F-1", date="2026-12-01",
+                            montant=Requisition.objects.get(pk=req["id"]).bon_commande.montant).data
+        self.assertEqual(facture["statut"], "facturee", facture)
+        return facture
+
+    def approvisionner(self, montant, libelle="Retrait bancaire"):
+        return self.clients["finance"].post(API + "caisse/", {"montant": montant, "libelle": libelle}, format="json")
+
+    def test_especes_avec_visa_prealable_et_sortie_de_caisse(self):
+        req = self.facturee(prix_unitaire=50_000, nb_mois=2)  # 99 000 FCFA facturés
+        self.assertIn("caisse", str(self.agir("finance", req, "preparer_paiement", mode="especes").data))  # caisse vide
+        caisse = self.approvisionner(150_000).data
+        self.assertEqual(caisse["solde"], 150_000)
+        self.assertEqual(self.agir("finance", req, "preparer_paiement", mode="especes").data["paiement"]["requises"], ["direction"])
+        self.assertEqual(self.agir("demandeur", req, "signer").status_code, 400)  # le demandeur ne signe pas
+        payee = self.agir("de", req, "signer").data
+        self.assertEqual(payee["statut"], "payee")
+        caisse = self.clients["finance"].get(API + "caisse/").data
+        self.assertEqual((caisse["solde"], caisse["mouvements"][0]["sens"]), (51_000, "sortie"))
+        self.assertTrue(caisse["alertes"])  # sous le fonds de caisse
+        self.assertEqual(regles.situation(self.ligne_2)["paye"], 99_000)
+
+    def test_au_dela_de_250_000_cheque_ou_virement_et_double_signature(self):
+        req = self.facturee()  # 299 000 FCFA facturés
+        self.assertIn("chèque", str(self.agir("finance", req, "preparer_paiement", mode="especes").data))
+        self.assertIn("numéro", str(self.agir("finance", req, "preparer_paiement", mode="virement").data))
+        prepare = self.agir("finance", req, "preparer_paiement", mode="virement", reference="VIR-0007").data
+        self.assertEqual(prepare["paiement"]["requises"], ["direction", "finances"])
+        self.assertEqual(self.agir("de", req, "signer").data["statut"], "facturee")  # une signature sur deux
+        self.assertEqual(self.agir("pca", req, "signer").status_code, 400)  # la Direction a déjà signé
+        payee = self.agir("finance", req, "signer").data
+        self.assertEqual((payee["statut"], len(payee["paiement"]["signatures"])), ("payee", 2))
+        self.assertEqual(self.clients["finance"].get(API + "caisse/").data["solde"], 0)  # pas de sortie de caisse
+
+    def test_approvisionnement_reserve_aux_finances(self):
+        self.assertEqual(self.clients["de"].post(API + "caisse/", {"montant": 1000, "libelle": "x"}, format="json").status_code, 403)
+        self.assertEqual(self.clients["demandeur"].get(API + "caisse/").status_code, 403)
+        self.assertIn("origine", str(self.approvisionner(1000, libelle="").data))

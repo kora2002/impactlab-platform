@@ -7,17 +7,23 @@ from django.db.models import Q, Sum
 from django.utils.dateparse import parse_date
 from rest_framework.exceptions import ValidationError
 
-from .models import BonCommande, Decision, Facture, Fournisseur, Imputation, LigneBudgetaire, Offre, Reception, Requisition
+from .models import (
+    BonCommande, Decision, Facture, Fournisseur, Imputation, LigneBudgetaire, MouvementCaisse, Offre, Paiement, Reception,
+    Requisition, Signature,
+)
 
 # Seuils du manuel (VIII.1, VIII.2), en FCFA ; à rendre paramétrables avec le moteur de règles M04
 SEUIL_APPROBATION_RENFORCEE = 50_000   # au-delà, une deuxième personne de la Direction approuve
 SEUIL_GRE_A_GRE = 250_000              # jusque-là une offre suffit ; au-delà, au moins trois
 SEUIL_APPEL_OFFRES = 5_000_000         # au-delà, consultation restreinte ou appel d'offres
 SEUIL_COMMISSION = 250_000             # au-delà, une commission réceptionne et signe un procès-verbal
+SEUIL_ESPECES = 250_000                # au-delà, chèque ou virement avec double signature (manuel VI.4)
+FONDS_DE_CAISSE = 100_000              # en dessous, la caisse est à réapprovisionner
+PLAFOND_CAISSE = 500_000               # au-dessus, l'excédent va en banque
 
 Statut, Etape, Sens = Requisition.Statut, Decision.Etape, Decision.Sens
 RESERVE = [Statut.VERIFIEE, Statut.APPROUVEE]                 # budget réservé, pas encore commandé
-ENGAGE = [Statut.COMMANDEE, Statut.RECUE, Statut.FACTUREE]    # bon de commande signé
+ENGAGE = [Statut.COMMANDEE, Statut.RECUE, Statut.FACTUREE, Statut.PAYEE]    # bon de commande signé
 
 
 # ─── Calculs ──────────────────────────────────────────────────────────────────
@@ -70,11 +76,12 @@ def situation(ligne, sauf=None):
     )
     reserve, engage = sommes['reserve'] or 0, sommes['engage'] or 0
     # La part de la ligne dans la facture suit sa part dans le bon de commande
-    liquide = sum(imp.montant * imp.requisition.facture.montant // imp.requisition.bon_commande.montant
-                  for imp in imputations.filter(requisition__statut=Statut.FACTUREE)
-                  .select_related('requisition__facture', 'requisition__bon_commande'))
-    return {'prevu': ligne.montant_prevu, 'reserve': reserve, 'engage': engage, 'liquide': liquide,
-            'disponible': ligne.montant_prevu - reserve - engage}
+    parts = {statut: 0 for statut in (Statut.FACTUREE, Statut.PAYEE)}
+    for imp in imputations.filter(requisition__statut__in=parts).select_related('requisition__facture', 'requisition__bon_commande'):
+        parts[imp.requisition.statut] += imp.montant * imp.requisition.facture.montant // imp.requisition.bon_commande.montant
+    paye = parts[Statut.PAYEE]
+    return {'prevu': ligne.montant_prevu, 'reserve': reserve, 'engage': engage, 'liquide': parts[Statut.FACTUREE] + paye,
+            'paye': paye, 'disponible': ligne.montant_prevu - reserve - engage}
 
 
 def approbateurs(requisition):
@@ -118,6 +125,12 @@ def actions_permises(requisition, utilisateur):
         return ['receptionner']
     if statut == Statut.RECUE and role == 'finances':
         return ['facturer']
+    if statut == Statut.FACTUREE and not est_demandeur:
+        paiement = getattr(requisition, 'paiement', None)
+        actions = ['preparer_paiement'] if role == 'finances' and (paiement is None or not paiement.signatures.exists()) else []
+        if paiement and role in signatures_manquantes(paiement) and not paiement.signatures.filter(signataire=utilisateur).exists():
+            actions.append('signer')
+        return actions
     return []
 
 
@@ -315,16 +328,98 @@ def facturer(requisition, utilisateur, numero="", date=None, montant=None):
     _decider(requisition, utilisateur, Etape.FACTURE, Sens.VALIDEE, f"Facture {numero.strip()}")
 
 
+# ─── Lot D3 : paiement et caisse ──────────────────────────────────────────────
+
+def signatures_requises(paiement):
+    """Espèces : visa préalable de la Direction. Chèque ou virement : Direction et Finances (statuts, art. 26)."""
+    return ['direction'] if paiement.mode == Paiement.Mode.ESPECES else ['direction', 'finances']
+
+
+def signatures_manquantes(paiement):
+    faites = set(paiement.signatures.values_list('qualite', flat=True))
+    return [qualite for qualite in signatures_requises(paiement) if qualite not in faites]
+
+
+def solde_caisse():
+    sommes = MouvementCaisse.objects.aggregate(entrees=Sum('montant', filter=Q(sens='entree')),
+                                               sorties=Sum('montant', filter=Q(sens='sortie')))
+    return (sommes['entrees'] or 0) - (sommes['sorties'] or 0)
+
+
+def alertes_caisse(solde):
+    alertes = []
+    if solde < FONDS_DE_CAISSE:
+        alertes.append(f"Solde sous le fonds de caisse ({FONDS_DE_CAISSE:,} FCFA) : réapprovisionnez la caisse.".replace(",", " "))
+    if solde > PLAFOND_CAISSE:
+        alertes.append(f"Solde au-dessus du plafond ({PLAFOND_CAISSE:,} FCFA) : déposez l'excédent en banque.".replace(",", " "))
+    return alertes
+
+
+@transaction.atomic
+def preparer_paiement(requisition, utilisateur, mode="", reference=""):
+    _exiger('preparer_paiement', requisition, utilisateur)
+    if mode not in Paiement.Mode.values:
+        raise ValidationError("Choisissez le mode de paiement.")
+    reference = (reference or "").strip()
+    montant = requisition.facture.montant
+    if mode == Paiement.Mode.ESPECES:
+        if montant > SEUIL_ESPECES:
+            raise ValidationError("Au-delà de 250 000 FCFA, le paiement se fait par chèque ou virement, avec double signature.")
+        if montant > solde_caisse():
+            raise ValidationError("Le solde de la caisse ne couvre pas ce paiement : approvisionnez la caisse ou payez par chèque ou virement.")
+    elif not reference:
+        raise ValidationError("Indiquez le numéro du chèque ou du virement.")
+    Paiement.objects.update_or_create(requisition=requisition, defaults={
+        'mode': mode, 'reference': reference, 'montant': montant, 'prepare_par': utilisateur})
+    _decider(requisition, utilisateur, Etape.PAIEMENT, Sens.VALIDEE,
+             f"Ordre de paiement préparé : {Paiement.Mode(mode).label.lower()}{' n° ' + reference if reference else ''}")
+
+
+@transaction.atomic
+def signer(requisition, utilisateur, commentaire=""):
+    """Visa ou signature ; la dernière requise exécute le paiement (sortie de caisse pour les espèces)."""
+    _exiger('signer', requisition, utilisateur)
+    paiement = requisition.paiement
+    if paiement.mode == Paiement.Mode.ESPECES and paiement.montant > solde_caisse():
+        raise ValidationError("Le solde de la caisse ne couvre plus ce paiement.")
+    Signature.objects.create(paiement=paiement, signataire=utilisateur, qualite=utilisateur.role)
+    if signatures_manquantes(paiement):
+        _decider(requisition, utilisateur, Etape.PAIEMENT, Sens.VALIDEE, commentaire or "Signature de l'ordre de paiement")
+        return
+    # shortcut: le paiement est réputé exécuté à la dernière signature (chèque remis, espèces versées), à séparer si la trésorerie le demande
+    paiement.date_execution = date.today()
+    paiement.save(update_fields=['date_execution'])
+    if paiement.mode == Paiement.Mode.ESPECES:
+        MouvementCaisse.objects.create(sens=MouvementCaisse.Sens.SORTIE, montant=paiement.montant, requisition=requisition,
+                                       libelle=f"{requisition.reference} · {requisition.bon_commande.fournisseur.nom}",
+                                       auteur=paiement.prepare_par)
+    requisition.statut = Statut.PAYEE
+    requisition.save(update_fields=['statut', 'updated_at'])
+    _decider(requisition, utilisateur, Etape.PAIEMENT, Sens.VALIDEE,
+             commentaire or f"Paiement exécuté ({paiement.get_mode_display().lower()})")
+
+
+def approvisionner(utilisateur, montant=None, libelle=""):
+    montant = _entier(montant, "le montant")
+    if montant <= 0:
+        raise ValidationError("Le montant doit être positif.")
+    if not (libelle or "").strip():
+        raise ValidationError("Indiquez l'origine des fonds (retrait bancaire n°…).")
+    return MouvementCaisse.objects.create(sens=MouvementCaisse.Sens.ENTREE, montant=montant, libelle=libelle.strip(), auteur=utilisateur)
+
+
 def _aujourd_hui():
     return date.today()
 
 
 ACTIONS = {'soumettre': soumettre, 'verifier': verifier, 'approuver': approuver,
            'renvoyer': renvoyer, 'rejeter': rejeter,
-           'retenir': retenir, 'commander': commander, 'receptionner': receptionner, 'facturer': facturer}
+           'retenir': retenir, 'commander': commander, 'receptionner': receptionner, 'facturer': facturer,
+           'preparer_paiement': preparer_paiement, 'signer': signer}
 
 # Champs de la requête transmis à chaque action
 PARAMETRES = {'soumettre': [], 'verifier': ['imputations', 'commentaire'], 'approuver': ['commentaire'],
               'renvoyer': ['commentaire'], 'rejeter': ['commentaire'], 'retenir': ['offre', 'commentaire'],
               'commander': ['commentaire'], 'receptionner': ['date', 'observations', 'commission'],
-              'facturer': ['numero', 'date', 'montant']}
+              'facturer': ['numero', 'date', 'montant'], 'preparer_paiement': ['mode', 'reference'],
+              'signer': ['commentaire']}

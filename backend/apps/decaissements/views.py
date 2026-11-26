@@ -10,7 +10,7 @@ from apps.projets.models import Projet
 from apps.users.permissions import EstFinancesOuDirection, LecturePilotageEcritureFinances
 
 from . import regles
-from .models import Fournisseur, LigneBudgetaire, Offre, Requisition
+from .models import Fournisseur, LigneBudgetaire, MouvementCaisse, Offre, Requisition
 from .serializers import FournisseurSerializer, LigneBudgetaireSerializer, RequisitionSerializer, fiche
 
 VOIENT_TOUT = ['direction', 'finances']
@@ -157,3 +157,27 @@ class OffreDeleteView(APIView):
         requisition = offre.requisition
         regles.retirer_offre(offre, request.user)
         return Response(fiche(requisition, request.user))
+
+
+# ─── Lot D3 : caisse ──────────────────────────────────────────────────────────
+
+class CaisseView(APIView):
+    """GET /api/decaissements/caisse/ : solde, alertes, brouillard  ·  POST : approvisionnement (montant, libellé)."""
+    permission_classes = [EstFinancesOuDirection]
+
+    def get(self, request):
+        solde = regles.solde_caisse()
+        return Response({
+            'solde': solde, 'alertes': regles.alertes_caisse(solde),
+            'fonds': regles.FONDS_DE_CAISSE, 'plafond': regles.PLAFOND_CAISSE, 'seuil_especes': regles.SEUIL_ESPECES,
+            'mouvements': [{
+                'id': m.id, 'numero': m.numero, 'date': m.date, 'sens': m.sens, 'montant': m.montant, 'libelle': m.libelle,
+                'requisition': m.requisition_id, 'auteur': m.auteur.get_full_name() or m.auteur.username,
+            } for m in MouvementCaisse.objects.select_related('auteur')[:200]],
+        })
+
+    def post(self, request):
+        if request.user.role != 'finances':
+            return Response({'detail': "Seule l'équipe finance approvisionne la caisse."}, status=status.HTTP_403_FORBIDDEN)
+        regles.approvisionner(request.user, request.data.get('montant'), request.data.get('libelle', ''))
+        return self.get(request)

@@ -112,6 +112,7 @@ def fiche(requisition, utilisateur):
         'bon_commande': _bon(requisition),
         'reception': _reception(requisition),
         'facture': _facture(requisition),
+        'paiement': _paiement(requisition),
     }
 
 
@@ -131,3 +132,15 @@ def _facture(requisition):
     facture = getattr(requisition, 'facture', None)
     return facture and {'numero': facture.numero, 'date': facture.date, 'montant': facture.montant,
                         'auteur': facture.auteur.get_full_name() or facture.auteur.username}
+
+
+def _paiement(requisition):
+    paiement = getattr(requisition, 'paiement', None)
+    return paiement and {
+        'mode': paiement.mode, 'mode_libelle': paiement.get_mode_display(), 'reference': paiement.reference,
+        'montant': paiement.montant, 'date_execution': paiement.date_execution,
+        'prepare_par': paiement.prepare_par.get_full_name() or paiement.prepare_par.username,
+        'requises': regles.signatures_requises(paiement), 'manquantes': regles.signatures_manquantes(paiement),
+        'signatures': [{'nom': s.signataire.get_full_name() or s.signataire.username, 'qualite': s.qualite, 'date': s.date}
+                       for s in paiement.signatures.select_related('signataire')],
+    }
