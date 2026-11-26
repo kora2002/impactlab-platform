@@ -5,8 +5,7 @@ import api from "../../services/api";
 import Fenetre from "../../components/ui/Fenetre";
 import MenuDeroulant from "../../components/ui/MenuDeroulant";
 import { Etat, Pastille } from "../conductor/ui";
-import { TEINTES, s, telecharger, texte, useDonnees } from "../conductor/outils";
-import { btnLigne } from "../planification/outils";
+import { TEINTES, exporterCsv, pluriel, s, telecharger, texte, useDonnees } from "../conductor/outils";
 
 const PAR_PAGE = 15;
 // L'API renvoie le code du statut ; libellés repris du modèle Beneficiaire.StatutPro
@@ -14,22 +13,11 @@ const STATUTS_PRO = {
   etudiant: "Étudiant", demandeur_emploi: "Demandeur d'emploi", entrepreneur: "Entrepreneur",
   salarie: "Salarié", sans_emploi: "Sans emploi",
 };
-const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 
-/** Enregistre une liste de bénéficiaires dans un fichier que le tableur ouvre directement. */
-function exporterCsv(liste, nom) {
-  const lignes = [
-    ["Nom complet", "Genre", "Téléphone", "Localité", "Statut pro", "Programmes"],
-    ...liste.map((b) => [b.nom_complet, b.genre_display, b.telephone, b.localite, STATUTS_PRO[b.statut_pro] || b.statut_pro, b.nombre_programmes]),
-  ];
-  const csv = lignes.map((ligne) => ligne.map((v) => `"${String(v ?? "").replaceAll('"', '""')}"`).join(";")).join("\n");
-  // Marque BOM en tête de fichier : sans elle, Excel affiche mal les accents
-  const lien = document.createElement("a");
-  lien.href = URL.createObjectURL(new Blob([String.fromCharCode(0xFEFF), csv], { type: "text/csv;charset=utf-8;" }));
-  lien.download = `beneficiaires_${nom}.csv`;
-  lien.click();
-  URL.revokeObjectURL(lien.href);
-}
+const exporter = (liste, nom) => exporterCsv(`beneficiaires_${nom}.csv`, [
+  ["Nom complet", "Genre", "Téléphone", "Localité", "Statut pro", "Programmes"],
+  ...liste.map((b) => [b.nom_complet, b.genre_display, b.telephone, b.localite, STATUTS_PRO[b.statut_pro] || b.statut_pro, b.nombre_programmes]),
+]);
 
 export default function Beneficiaires() {
   const [recherche, setRecherche]       = useState(""); // saisie en cours
@@ -91,7 +79,7 @@ export default function Beneficiaires() {
   // ── Exports ──
   const exporterProgramme = (nom, garder) => {
     const liste = beneficiaires.filter(garder);
-    if (liste.length) exporterCsv(liste, nom);
+    if (liste.length) exporter(liste, nom);
     else alert("Aucun bénéficiaire pour ce programme.");
   };
 
@@ -109,7 +97,7 @@ export default function Beneficiaires() {
         </div>
         <div className="no-print" style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
           <MenuDeroulant style={s.btnSecondaire} libelle={<><Download size={16} aria-hidden="true" /> Exporter</>}>
-            <button onClick={() => exporterCsv(beneficiaires, "impactlab")}>
+            <button onClick={() => exporter(beneficiaires, "impactlab")}>
               <FileSpreadsheet size={17} aria-hidden="true" /> La liste, pour le tableur
             </button>
             <button onClick={() => window.print()}>
@@ -206,7 +194,7 @@ export default function Beneficiaires() {
                         <td style={s.td}>{texte(STATUTS_PRO[b.statut_pro] || b.statut_pro)}</td>
                         <td style={s.td}><Pastille>{pluriel(b.nombre_programmes, "programme")}</Pastille></td>
                         <td style={{ ...s.td, textAlign: "right" }} className="no-print">
-                          <button onClick={() => supprimer(b)} style={{ ...btnLigne, marginLeft: 0, padding: "4px 9px", fontSize: "12px", color: TEINTES.rouge.color }}>
+                          <button onClick={() => supprimer(b)} style={{ ...s.btnAction, color: TEINTES.rouge.color }}>
                             Supprimer
                           </button>
                         </td>
@@ -253,7 +241,7 @@ export default function Beneficiaires() {
           </button>
 
           <form onSubmit={importerExcel}>
-            <label htmlFor="fichier-excel" style={styles.label}>Votre fichier</label>
+            <label htmlFor="fichier-excel" style={s.label}>Votre fichier</label>
             <input
               id="fichier-excel"
               type="file"
@@ -299,7 +287,6 @@ const styles = {
     width: "30px", height: "30px", borderRadius: "50%", background: "var(--bleu-pale)", color: "var(--bleu-fonce)",
     display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "700", fontSize: "12.5px", flexShrink: 0,
   },
-  label: { display: "block", fontSize: "13.5px", fontWeight: "600", color: "var(--texte)", marginBottom: "6px" },
   btnPage: (actif) => ({
     ...s.btnSecondaire, padding: "7px 12px",
     ...(actif && { background: "var(--bleu)", color: "#fff", border: "1px solid var(--bleu)" }),
