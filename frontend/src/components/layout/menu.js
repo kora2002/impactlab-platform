@@ -1,6 +1,6 @@
 import {
   Banknote, Building2, ClipboardList, Gauge, Compass, FilePenLine, Folder, FolderKanban, GraduationCap, Landmark,
-  LayoutDashboard, Map as IconePlan, PiggyBank, Plug, Receipt, Store, TrendingUp, Users, Wallet,
+  LayoutDashboard, Map as IconePlan, PiggyBank, Plug, Receipt, Store, TrendingUp, UserCog, Users, Wallet,
 } from "lucide-react";
 
 // Le rôle tel qu'on le dirait à un collègue, pas son code technique
@@ -45,6 +45,7 @@ const RUBRIQUES = [
     { path: "/documents", label: "Documents", icon: Folder, roles: [...EQUIPES, "finances"] },
   ] },
   { label: "Administration", icon: Plug, liens: [
+    { path: "/equipe", label: "Équipe", icon: UserCog, roles: ["direction"] },
     { path: "/connecteurs", label: "Connecteurs", icon: Plug, roles: ["direction"] },
   ] },
 ];

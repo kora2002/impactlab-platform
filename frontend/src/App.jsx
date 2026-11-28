@@ -15,6 +15,7 @@ import Suivi from "./pages/suivi/Suivi";
 import Structures from "./pages/structures/Structures";
 import Academy from "./pages/academy/Academy";
 import Connecteurs from "./pages/connecteurs/Connecteurs";
+import Equipe from "./pages/equipe/Equipe";
 import Conductor from "./pages/conductor/Conductor";
 import FicheJL from "./pages/conductor/FicheJL";
 import FicheJP from "./pages/conductor/FicheJP";
@@ -63,6 +64,7 @@ export default function App() {
         <Route path="structures" element={<Structures />} />
         <Route path="academy" element={<Academy />} />
         <Route path="connecteurs" element={<Connecteurs />} />
+        <Route path="equipe" element={<Equipe />} />
         <Route path="conductor" element={<Conductor />} />
         <Route path="conductor/jl/:id" element={<FicheJL />} />
         <Route path="conductor/jp/:id" element={<FicheJP />} />

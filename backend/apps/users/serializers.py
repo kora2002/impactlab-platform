@@ -15,6 +15,34 @@ class UtilisateurSerializer(serializers.ModelSerializer):
         read_only_fields = ['id']
 
 
+# pour son PROPRE profil : ni son rôle, ni l'activation de son compte, ni son identifiant
+class ProfilSerializer(UtilisateurSerializer):
+    class Meta(UtilisateurSerializer.Meta):
+        read_only_fields = ['id', 'username', 'role', 'is_active']
+
+
+# pour la page Équipe (Direction) : modifier un membre, le désactiver, ou lui donner un mot de passe provisoire
+class ModifierUtilisateurSerializer(UtilisateurSerializer):
+    password = serializers.CharField(write_only=True, required=False, validators=[validate_password])
+
+    class Meta(UtilisateurSerializer.Meta):
+        fields = UtilisateurSerializer.Meta.fields + ['password']
+        read_only_fields = ['id', 'username']
+
+    def validate(self, attrs):
+        # La Direction ne peut pas s'enfermer dehors : ni se désactiver, ni se retirer son propre rôle
+        if self.instance == self.context['request'].user and (
+                attrs.get('is_active') is False or attrs.get('role', 'direction') != 'direction'):
+            raise serializers.ValidationError("Vous ne pouvez pas désactiver votre propre compte ni changer votre propre rôle.")
+        return attrs
+
+    def update(self, instance, validated_data):
+        password = validated_data.pop('password', None)
+        if password:
+            instance.set_password(password)
+        return super().update(instance, validated_data)
+
+
 # pour CRÉER un utilisateur
 class CreerUtilisateurSerializer(serializers.ModelSerializer):
     password = serializers.CharField(

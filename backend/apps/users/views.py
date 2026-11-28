@@ -6,6 +6,8 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import Utilisateur
 from .serializers import (
     UtilisateurSerializer,
+    ProfilSerializer,
+    ModifierUtilisateurSerializer,
     CreerUtilisateurSerializer,
     ChangerMotDePasseSerializer
 )
@@ -56,7 +58,7 @@ class ProfilView(APIView):
         return Response(serializer.data)
 
     def put(self, request):
-        serializer = UtilisateurSerializer(
+        serializer = ProfilSerializer(
             request.user,
             data=request.data,
             partial=True  # permet de modifier seulement certains champs
@@ -88,7 +90,18 @@ class ListeUtilisateursView(generics.ListAPIView):
     """
     serializer_class   = UtilisateurSerializer
     permission_classes = [EstDirection]
-    queryset           = Utilisateur.objects.all().order_by('last_name')
+    queryset           = Utilisateur.objects.all().order_by('-is_active', 'last_name', 'first_name')
+
+
+class ModifierUtilisateurView(generics.RetrieveUpdateAPIView):
+    """
+    Voir et modifier un membre (Direction uniquement) : rôle, coordonnées, activation, mot de passe provisoire
+    GET/PATCH /api/users/<id>/
+    Pas de suppression : un départ se désactive, pour garder son nom dans l'historique des demandes.
+    """
+    serializer_class   = ModifierUtilisateurSerializer
+    permission_classes = [EstDirection]
+    queryset           = Utilisateur.objects.all()
 
 
 class ChangerMotDePasseView(APIView):

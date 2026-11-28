@@ -18,6 +18,9 @@ urlpatterns = [
     # Lister les utilisateurs
     path('', views.ListeUtilisateursView.as_view(), name='liste_utilisateurs'),
 
+    # Modifier ou désactiver un membre (Direction uniquement)
+    path('<int:pk>/', views.ModifierUtilisateurView.as_view(), name='modifier_utilisateur'),
+
     # Changer son mot de passe
     path('changer-mdp/', views.ChangerMotDePasseView.as_view(), name='changer_mdp'),
 ]
