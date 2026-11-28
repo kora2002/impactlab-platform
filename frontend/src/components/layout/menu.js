@@ -1,6 +1,6 @@
 import {
-  Banknote, Building2, ClipboardList, Gauge, Compass, FilePenLine, Folder, FolderKanban, GraduationCap, Landmark,
-  LayoutDashboard, Map as IconePlan, PiggyBank, Plug, Receipt, Store, TrendingUp, UserCog, Users, Wallet,
+  Banknote, BookOpen, Building2, FileBarChart, HandCoins, Landmark as Banque, Plane, Settings2, ClipboardList, Gauge, Compass, FilePenLine, Folder, FolderKanban, GraduationCap, Landmark,
+  LayoutDashboard, ListTree, NotebookPen, Map as IconePlan, PiggyBank, Plug, Receipt, Scale, Store, TrendingUp, UserCog, Users, Wallet,
 } from "lucide-react";
 
 // Le rôle tel qu'on le dirait à un collègue, pas son code technique
@@ -27,8 +27,18 @@ const RUBRIQUES = [
     { path: "/finances/requisitions", label: "Réquisitions", icon: Receipt, roles: [...EQUIPES, "finances"] },
     { path: "/finances/budgets", label: "Budgets des projets", icon: PiggyBank, roles: PILOTAGE },
     { path: "/finances/fournisseurs", label: "Fournisseurs", icon: Store, roles: ["direction", "finances"] },
+    { path: "/finances/recettes", label: "Recettes", icon: HandCoins, roles: ["direction", "finances"] },
+    { path: "/finances/missions", label: "Missions", icon: Plane, roles: [...EQUIPES, "finances"] },
+    { path: "/finances/tresorerie", label: "Trésorerie", icon: Banque, roles: ["direction", "finances"] },
     { path: "/finances/caisse", label: "Caisse", icon: Banknote, roles: ["direction", "finances"] },
     { path: "/financements", label: "Financements", icon: Wallet, roles: ["direction", "finances"] },
+  ] },
+  { label: "Comptabilité", icon: BookOpen, liens: [
+    { path: "/comptabilite/ecritures", label: "Écritures", icon: NotebookPen, roles: ["direction", "finances"] },
+    { path: "/comptabilite/editions", label: "Balance et grand livre", icon: Scale, roles: ["direction", "finances"] },
+    { path: "/comptabilite/etats", label: "États financiers", icon: FileBarChart, roles: ["direction", "finances"] },
+    { path: "/comptabilite/schemas", label: "Schémas comptables", icon: Settings2, roles: ["direction", "finances"] },
+    { path: "/comptabilite/plan", label: "Plan comptable", icon: ListTree, roles: ["direction", "finances"] },
   ] },
   { label: "Accompagnement", icon: Users, liens: [
     { path: "/beneficiaires", label: "Bénéficiaires", icon: Users, roles: EQUIPES },

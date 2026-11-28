@@ -29,9 +29,11 @@ class ProjetsView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        projets = Projet.objects.prefetch_related('activites').order_by('code')
+        projets = Projet.objects.prefetch_related('activites', 'lignes_budgetaires').order_by('code')
         return Response([{'id': projet.id, 'libelle': f"{projet.code} {projet.intitule}",
-                          'activites': [{'id': a.id, 'libelle': a.libelle} for a in projet.activites.all()]}
+                          'activites': [{'id': a.id, 'libelle': a.libelle} for a in projet.activites.all()],
+                          # Code et libellé seulement : les montants restent réservés au pilotage
+                          'lignes': [{'id': l.id, 'libelle': f"{l.code} {l.libelle}"} for l in projet.lignes_budgetaires.all()]}
                          for projet in projets])
 
 

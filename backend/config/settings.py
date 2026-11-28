@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "apps.gouvernance",
     "apps.projets",
     "apps.decaissements",
+    "apps.comptabilite",
 ]
 
 # ==========================================================

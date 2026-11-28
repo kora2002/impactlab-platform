@@ -16,6 +16,15 @@ import Structures from "./pages/structures/Structures";
 import Academy from "./pages/academy/Academy";
 import Connecteurs from "./pages/connecteurs/Connecteurs";
 import Equipe from "./pages/equipe/Equipe";
+import PlanComptable from "./pages/comptabilite/PlanComptable";
+import Ecritures from "./pages/comptabilite/Ecritures";
+import Ecriture from "./pages/comptabilite/Ecriture";
+import Editions from "./pages/comptabilite/Editions";
+import Schemas from "./pages/comptabilite/Schemas";
+import Etats from "./pages/comptabilite/Etats";
+import Recettes from "./pages/finances/Recettes";
+import Missions from "./pages/finances/Missions";
+import Tresorerie from "./pages/finances/Tresorerie";
 import Conductor from "./pages/conductor/Conductor";
 import FicheJL from "./pages/conductor/FicheJL";
 import FicheJP from "./pages/conductor/FicheJP";
@@ -65,6 +74,17 @@ export default function App() {
         <Route path="academy" element={<Academy />} />
         <Route path="connecteurs" element={<Connecteurs />} />
         <Route path="equipe" element={<Equipe />} />
+        <Route path="comptabilite/plan" element={<PlanComptable />} />
+        <Route path="comptabilite/ecritures" element={<Ecritures />} />
+        <Route path="comptabilite/ecritures/nouvelle" element={<Ecriture />} />
+        <Route path="comptabilite/ecritures/:id" element={<Ecriture />} />
+        <Route path="comptabilite/editions" element={<Editions />} />
+        <Route path="comptabilite/schemas" element={<Schemas />} />
+        <Route path="comptabilite/etats" element={<Etats />} />
+        <Route path="finances/recettes" element={<Recettes />} />
+        <Route path="finances/missions" element={<Missions />} />
+        <Route path="finances/missions/:id" element={<Missions />} />
+        <Route path="finances/tresorerie" element={<Tresorerie />} />
         <Route path="conductor" element={<Conductor />} />
         <Route path="conductor/jl/:id" element={<FicheJL />} />
         <Route path="conductor/jp/:id" element={<FicheJP />} />

@@ -1,0 +1,35 @@
+from django.urls import path
+
+from . import views, views_operations as op
+
+urlpatterns = [
+    path('plan/',                            views.PlanView.as_view(),               name='compta_plan'),
+    path('comptes/',                         views.CompteListView.as_view(),         name='compta_comptes'),
+    path('journaux/',                        views.JournalListView.as_view(),        name='compta_journaux'),
+    path('exercices/',                       views.ExerciceListCreateView.as_view(), name='compta_exercices'),
+    path('exercices/<int:pk>/cloturer/',     views.ExerciceCloturerView.as_view(),   name='compta_cloturer'),
+    path('ecritures/',                       views.EcritureListCreateView.as_view(), name='compta_ecritures'),
+    path('ecritures/<int:pk>/',              views.EcritureDetailView.as_view(),     name='compta_ecriture'),
+    path('ecritures/<int:pk>/<str:action>/', views.EcritureActionView.as_view(),     name='compta_action'),
+    path('balance/',                         views.BalanceView.as_view(),            name='compta_balance'),
+    path('schemas/',                         views.SchemaView.as_view(),             name='compta_schemas'),
+    path('comptes-lignes/',                  views.ComptesLignesView.as_view(),      name='compta_comptes_lignes'),
+    path('a-comptabiliser/',                 views.AComptabiliserView.as_view(),     name='compta_a_comptabiliser'),
+    path('analytique/',                      views.AnalytiqueView.as_view(),         name='compta_analytique'),
+    path('grand-livre/',                     views.GrandLivreView.as_view(),         name='compta_grand_livre'),
+    path('exercices/<int:pk>/a-nouveaux/',     op.ANouveauxView.as_view(),         name='compta_a_nouveaux'),
+    path('tresorerie/',                        op.TresorerieListView.as_view(),    name='compta_tresorerie'),
+    path('tresorerie/transfert/',              op.TransfertView.as_view(),         name='compta_transfert'),
+    path('tresorerie/<int:pk>/',               op.TresorerieDetailView.as_view(),  name='compta_tresorerie_compte'),
+    path('tresorerie/<int:pk>/releve/',        op.ReleveView.as_view(),            name='compta_releve'),
+    path('tresorerie/<int:pk>/rapprocher/',    op.RapprocherView.as_view(),        name='compta_rapprocher'),
+    path('recettes/',                          op.RecetteListView.as_view(),       name='compta_recettes'),
+    path('recettes/<int:pk>/encaisser/',       op.EncaisserView.as_view(),         name='compta_encaisser'),
+    path('tranches/',                          op.TranchesView.as_view(),          name='compta_tranches'),
+    path('missions/',                          op.MissionListView.as_view(),       name='compta_missions'),
+    path('missions/<int:pk>/',                 op.MissionDetailView.as_view(),     name='compta_mission'),
+    path('missions/<int:pk>/<str:action>/',    op.MissionActionView.as_view(),     name='compta_mission_action'),
+    path('etats/resultat/',                    op.CompteResultatView.as_view(),    name='compta_resultat'),
+    path('etats/bilan/',                       op.BilanView.as_view(),             name='compta_bilan'),
+    path('etats/projet/<int:pk>/',             op.RapportProjetView.as_view(),     name='compta_rapport_projet'),
+]
