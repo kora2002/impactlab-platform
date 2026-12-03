@@ -90,7 +90,10 @@ cd ~/Documents/impactlab-platform/frontend
 # 2. Installer les dépendances
 npm install
 
-# 3. Lancer le serveur de développement
+# 3. Configurer l'URL de l'API (optionnel, localhost:8000 par défaut)
+cp .env.example .env
+
+# 4. Lancer le serveur de développement
 npm run dev
 ```
 

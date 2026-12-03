@@ -25,16 +25,7 @@ export default function DetailInscription() {
       : null;
     if (action === "rejeter" && motif === null) return;
 
-    const token = localStorage.getItem("access");
-    fetch(`http://localhost:8000/api/inscriptions/${id}/valider/`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ action, motif_rejet: motif || "" }),
-    })
-      .then((res) => res.json())
+    api.post(`inscriptions/${id}/valider/`, { action, motif_rejet: motif || "" })
       .then(() => {
         setSucces(action === "valider" ? "Inscription validée." : "Inscription rejetée.");
         charger();
@@ -44,15 +35,7 @@ export default function DetailInscription() {
 
   // ── Avancer à l'étape suivante ──
   const handleAvancer = (etapeId) => {
-    const token = localStorage.getItem("access");
-    fetch(`http://localhost:8000/api/inscriptions/${id}/avancer/`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ etape_id: etapeId }),
-    })
+    api.post(`inscriptions/${id}/avancer/`, { etape_id: etapeId })
       .then(() => {
         setSucces("Étape avancée avec succès.");
         charger();
@@ -64,15 +47,7 @@ export default function DetailInscription() {
   const handleAbandonner = () => {
     const motif = window.prompt("Motif de l'abandon :");
     if (!motif) return;
-    const token = localStorage.getItem("access");
-    fetch(`http://localhost:8000/api/inscriptions/${id}/abandonner/`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ motif }),
-    })
+    api.post(`inscriptions/${id}/abandonner/`, { motif })
       .then(() => {
         setSucces("Abandon enregistré.");
         charger();

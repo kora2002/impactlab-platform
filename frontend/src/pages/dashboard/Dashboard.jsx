@@ -13,15 +13,9 @@ export default function Dashboard() {
   }, []);
 
   const handleExport = (format) => {
-    const token = localStorage.getItem("access");
-    fetch(`http://localhost:8000/api/dashboard/export/${format}/`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    })
-      .then((res) => res.blob())
-      .then((blob) => {
-        const url = window.URL.createObjectURL(blob);
+    api.get(`dashboard/export/${format}/`, { responseType: "blob" })
+      .then((res) => {
+        const url = window.URL.createObjectURL(res.data);
         const a = document.createElement("a");
         a.href = url;
         a.download = `rapport_impact_impactlab.${format === "excel" ? "xlsx" : "pdf"}`;
