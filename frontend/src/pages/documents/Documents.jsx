@@ -47,7 +47,6 @@ export default function Documents() {
 
   // ── Chargement des données ──
   const charger = () => {
-    setChargement(true);
     Promise.all([
       api.get("documents/"),
       api.get("beneficiaires/"),

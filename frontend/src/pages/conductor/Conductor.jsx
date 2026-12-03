@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router-dom";
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../contexts/useAuth";
 import { s, useDonnees } from "./outils";
 import Synthese from "./Synthese";
 import ClassementJL from "./ClassementJL";

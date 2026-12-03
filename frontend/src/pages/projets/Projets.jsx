@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../services/api";
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../contexts/useAuth";
 import { Carte, Etat, Pastille } from "../conductor/ui";
 import { s, texte, useDonnees } from "../conductor/outils";
 import { ROLES_ECRITURE, fcfa, messageErreur } from "../planification/outils";

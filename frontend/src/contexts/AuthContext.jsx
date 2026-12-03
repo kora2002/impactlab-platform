@@ -1,11 +1,10 @@
-import { createContext, useContext, useState } from "react";
+import { useState } from "react";
 import {
   getUtilisateur,
   isAuthenticated,
   logout,
 } from "../services/authService";
-
-const AuthContext = createContext(null);
+import { AuthContext } from "./useAuth";
 
 export function AuthProvider({ children }) {
   // Utilisateur connecté
@@ -39,11 +38,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-/**
- * Hook personnalisé
- */
-export function useAuth() {
-  return useContext(AuthContext);
 }

@@ -9,7 +9,6 @@ export default function Academy() {
   const [coursSelectionne, setCoursSelectionne] = useState(null);
 
   const charger = () => {
-    setChargement(true);
     api.get("beneficiaires/cours-academy/")
       .then((res) => setCours(res.data.cours || []))
       .catch(() => setErreur("Impossible de contacter Impact'Lab Academy."))
@@ -32,7 +31,7 @@ export default function Academy() {
           <h1 style={s.titre}>Impact'Lab Academy</h1>
           <p style={s.sousTitre}>Catalogue des formations disponibles</p>
         </div>
-        <button onClick={charger} style={s.btnPrimary}>
+        <button onClick={() => { setChargement(true); charger(); }} style={s.btnPrimary}>
           🔄 Actualiser
         </button>
       </div>

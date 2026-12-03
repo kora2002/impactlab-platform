@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarClock, ChevronRight, CircleCheck, ClipboardCheck, Landmark, Receipt, TriangleAlert } from "lucide-react";
 import api from "../../services/api";
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../contexts/useAuth";
 import { raccourcisPour } from "../../components/layout/menu";
 import { s } from "../conductor/outils";
 

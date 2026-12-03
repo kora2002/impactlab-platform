@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { KeyRound, UserCheck, UserPlus, UserX } from "lucide-react";
 import api from "../../services/api";
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../contexts/useAuth";
 import { ROLES } from "../../components/layout/menu";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";

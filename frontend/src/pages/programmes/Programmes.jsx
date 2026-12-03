@@ -14,7 +14,6 @@ export default function Programmes() {
   const [showAssoPro, setShowAssoPro]           = useState(false);
 
   const charger = () => {
-    setChargement(true);
     api.get("programmes/")
       .then((res) => setProgrammes(res.data))
       .catch((err) => console.error(err))
@@ -57,7 +56,7 @@ export default function Programmes() {
           </p>
         </div>
         <button
-          onClick={() => { charger(); chargerExterne(); }}
+          onClick={() => { setChargement(true); charger(); chargerExterne(); }}
           style={{ padding: "8px 14px", background: "#1F75BE", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "13px", border: "none", cursor: "pointer" }}
         >
           🔄 Actualiser
@@ -327,15 +326,3 @@ export default function Programmes() {
     </div>
   );
 }
-
-function Field({ label, name, type = "text", value, onChange, required = false }) {
-  return (
-    <div>
-      <label style={labelStyle}>{label}</label>
-      <input type={type} name={name} value={value} onChange={onChange} required={required} style={inputStyle} />
-    </div>
-  );
-}
-
-const labelStyle = { display: "block", fontSize: "13px", fontWeight: "500", color: "#444", marginBottom: "6px" };
-const inputStyle = { width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1.5px solid #e0e0e0", fontSize: "14px", background: "#fafafa" };

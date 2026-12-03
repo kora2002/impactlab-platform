@@ -38,7 +38,6 @@ export default function Financements() {
   const [formBailleur, setFormBailleur] = useState(formBailleurVide);
 
   const charger = () => {
-    setChargement(true);
     Promise.all([
       api.get("financements/"),
       api.get("financements/bailleurs/"),

@@ -21,7 +21,6 @@ export default function DetailProgramme() {
 
   // ── Chargement ──
   const charger = () => {
-    setChargement(true);
     Promise.all([
       api.get(`programmes/${id}/`),
       api.get(`dashboard/programme/${id}/`),

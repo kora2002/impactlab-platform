@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { HandCoins, Plus } from "lucide-react";
 import api from "../../services/api";
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../contexts/useAuth";
 import { useProjetActif } from "../../components/layout/projet";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";

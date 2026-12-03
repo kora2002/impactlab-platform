@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import api from "../../services/api";
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../contexts/useAuth";
 import { Etat } from "../conductor/ui";
 import { s, useDonnees } from "../conductor/outils";
 import { ROLES_ECRITURE, messageErreur } from "../planification/outils";

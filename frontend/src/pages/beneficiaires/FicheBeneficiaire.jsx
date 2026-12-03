@@ -19,7 +19,6 @@ export default function FicheBeneficiaire() {
   const [succes, setSucces] = useState("");
 
   const charger = () => {
-    setChargement(true);
     Promise.all([
       api.get(`beneficiaires/${id}/`),
       api.get(`beneficiaires/${id}/historique/`),

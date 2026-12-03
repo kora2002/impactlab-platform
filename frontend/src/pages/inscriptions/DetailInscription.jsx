@@ -11,7 +11,6 @@ export default function DetailInscription() {
   const [erreur, setErreur]           = useState("");
 
   const charger = () => {
-    setChargement(true);
     api.get(`inscriptions/${id}/`)
       .then((res) => setInscription(res.data))
       .finally(() => setChargement(false));

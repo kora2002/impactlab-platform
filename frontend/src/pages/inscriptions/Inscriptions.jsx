@@ -20,7 +20,6 @@ export default function Inscriptions() {
 
   // ── Chargement des inscriptions ──
   const charger = (statut = filtreStatut) => {
-    setChargement(true);
     const params = new URLSearchParams();
     if (statut) params.append("statut", statut);
     api.get(`inscriptions/?${params.toString()}`)
@@ -35,11 +34,13 @@ export default function Inscriptions() {
   const handleFiltreStatut = (e) => {
     const val = e.target.value;
     setFiltreStatut(val);
+    setChargement(true);
     charger(val);
   };
 
   const handleReinitialiser = () => {
     setFiltreStatut("");
+    setChargement(true);
     charger("");
   };
 

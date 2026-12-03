@@ -36,7 +36,6 @@ export default function Suivi() {
 
   // ── Chargement ──
   const charger = (jalon = filtreJalon) => {
-    setChargement(true);
     const params = new URLSearchParams();
     if (jalon) params.append("jalon", jalon);
     Promise.all([
@@ -58,6 +57,7 @@ export default function Suivi() {
   const handleFiltreJalon = (e) => {
     const val = e.target.value;
     setFiltreJalon(val);
+    setChargement(true);
     charger(val);
   };
 

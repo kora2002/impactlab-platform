@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { ChevronRight, LogOut, Plus } from "lucide-react";
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../contexts/useAuth";
 import MenuDeroulant from "../ui/MenuDeroulant";
 import { ROLES, filAriane } from "./menu";
 import Notifications from "./Notifications";

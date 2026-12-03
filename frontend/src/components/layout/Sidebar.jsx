@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { ChevronRight, House, Menu as IconeMenu, X } from "lucide-react";
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../contexts/useAuth";
 import { useDonnees } from "../../pages/conductor/outils";
 import { raccourcisPour, rubriquesPour } from "./menu";
 import { useProjetActif } from "./projet";
