@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import api from "../services/api";
 
 export const TAILLE_PAGE = 25;
@@ -14,20 +14,15 @@ export default function useListePaginee(chemin, { params, taille = TAILLE_PAGE }
   const [page, setPage] = useState(1);
   const [etat, setEtat] = useState({ requete: null, page: 1, lignes: [], total: 0, erreur: "" });
   const [version, setVersion] = useState(0);
-  // Numéro de la requête courante : une réponse dont l'identifiant n'est plus le
-  // courant vient d'un filtre ou d'une page déjà quittés, on l'ignore.
-  const idRequete = useRef(0);
 
   useEffect(() => {
     let actif = true;
-    const identifiant = ++idRequete.current;
-    const obsolete = () => !actif || identifiant !== idRequete.current;
     api.get(chemin, {
       params: { ...JSON.parse(filtres), page, page_size: taille },
       _sansPagination: true, // l'écran navigue lui-même : une page par requête
     })
       .then((res) => {
-        if (obsolete()) return;
+        if (!actif) return;
         const nombre = res.data?.count ?? 0;
         setEtat({ requete, page, lignes: res.data?.results || [], total: nombre, erreur: "" });
         // Une suppression peut vider la dernière page : on recule d'une page.
@@ -35,7 +30,7 @@ export default function useListePaginee(chemin, { params, taille = TAILLE_PAGE }
         if (page > derniere) setPage(derniere);
       })
       .catch((err) => {
-        if (obsolete()) return;
+        if (!actif) return;
         setEtat({
           requete,
           page,
