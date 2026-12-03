@@ -65,7 +65,9 @@ cp .env.example .env
 | Variable | Requise | Rôle |
 |---|---|---|
 | `SECRET_KEY` | oui | Clé de signature Django (sessions, jetons JWT). Générer une valeur unique par environnement : `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"` |
-| `DEBUG` | non | `True` en développement, `False` en production. Vaut `True` par défaut |
+| `DEBUG` | non | `True` en développement, `False` en production. Vaut `False` par défaut : à passer explicitement à `True` en local |
+| `ALLOWED_HOSTS` | non | Hôtes acceptés par Django, séparés par des virgules. Vaut `localhost,127.0.0.1` par défaut ; obligatoire en production |
+| `CORS_ALLOWED_ORIGINS` | non | Origines autorisées pour le frontend, séparées par des virgules. Vaut `http://localhost:5173` par défaut |
 | `DATABASE_NAME` | oui | Nom de la base PostgreSQL |
 | `DATABASE_USER` | oui | Utilisateur PostgreSQL |
 | `DATABASE_PASSWORD` | oui | Mot de passe PostgreSQL |

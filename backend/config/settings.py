@@ -1,6 +1,7 @@
 from pathlib import Path
 from datetime import timedelta
 from dotenv import load_dotenv
+from django.core.exceptions import ImproperlyConfigured
 import os
 
 # ==========================================================
@@ -13,10 +14,24 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # ==========================================================
 # Sécurité
 # ==========================================================
+# Sans clé secrète, les sessions et les jetons JWT seraient falsifiables :
+# l'application refuse de démarrer plutôt que de signer avec une valeur vide.
 SECRET_KEY = os.getenv("SECRET_KEY")
-DEBUG = os.getenv("DEBUG", "True") == "True"
+if not SECRET_KEY:
+    raise ImproperlyConfigured(
+        "SECRET_KEY n'est pas définie : renseignez-la dans backend/.env "
+        "(voir backend/.env.example)."
+    )
 
-ALLOWED_HOSTS = ["*"]
+# Sûr par défaut : le mode debug doit être demandé explicitement.
+DEBUG = os.getenv("DEBUG", "False") == "True"
+
+# Hôtes autorisés, séparés par des virgules : "localhost,127.0.0.1,mon.domaine"
+ALLOWED_HOSTS = [
+    hote.strip()
+    for hote in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    if hote.strip()
+]
 
 # ==========================================================
 # Applications
@@ -181,8 +196,12 @@ SIMPLE_JWT = {
 # ==========================================================
 # CORS
 # ==========================================================
+# Origines autorisées, séparées par des virgules :
+# "http://localhost:5173,https://app.exemple.ci"
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173",
+    origine.strip()
+    for origine in os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:5173").split(",")
+    if origine.strip()
 ]
 
 # ==========================================================
