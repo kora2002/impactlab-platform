@@ -42,6 +42,20 @@ export function PanneauAchat({ req, recharger }) {
   );
 }
 
+/** Étape dont l'objet préalable manque encore : on annonce ce qui est attendu plutôt que de casser la fiche. */
+function EtapeEnAttente({ titre, children }) {
+  return (
+    <>
+      <CardHeader>
+        <CardTitle>{titre}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p className="rounded-md border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">{children}</p>
+      </CardContent>
+    </>
+  );
+}
+
 // ─── Étape 5 : mise en concurrence (équipe finance) ───────────────────────────
 
 function Consultation({ req, envoi, agir, appeler }) {
@@ -134,6 +148,9 @@ function Consultation({ req, envoi, agir, appeler }) {
 
 function Commande({ req, envoi, agir }) {
   const retenue = req.offres.find((o) => o.retenue);
+  if (!retenue) {
+    return <EtapeEnAttente titre="6. Bon de commande">Le bon de commande attend qu'une offre soit retenue à la mise en concurrence.</EtapeEnAttente>;
+  }
   return (
     <>
       <CardHeader>
@@ -156,6 +173,9 @@ function Commande({ req, envoi, agir }) {
 
 function ReceptionForm({ req, envoi, agir }) {
   const [form, setForm] = useState({ date: aujourdHui(), observations: "", commission: "" });
+  if (!req.bon_commande) {
+    return <EtapeEnAttente titre="7. Réception">La réception attend le bon de commande signé par la Direction.</EtapeEnAttente>;
+  }
   return (
     <>
       <CardHeader>
@@ -180,7 +200,10 @@ function ReceptionForm({ req, envoi, agir }) {
 // ─── Étape 8 : facture (équipe finance) ───────────────────────────────────────
 
 function FactureForm({ req, envoi, agir }) {
-  const [form, setForm] = useState({ numero: "", date: aujourdHui(), montant: req.bon_commande.montant });
+  const [form, setForm] = useState({ numero: "", date: aujourdHui(), montant: req.bon_commande?.montant ?? "" });
+  if (!req.bon_commande) {
+    return <EtapeEnAttente titre="8. Facture">La facture attend le bon de commande signé et la réception du fournisseur.</EtapeEnAttente>;
+  }
   return (
     <>
       <CardHeader>
@@ -234,8 +257,11 @@ export function SuiviAchat({ req }) {
 const QUALITES = { direction: "Direction", finances: "Finances" };
 
 function PaiementForm({ req, envoi, agir }) {
-  const especesPossibles = req.facture.montant <= 250000;
+  const especesPossibles = (req.facture?.montant ?? 0) <= 250000;
   const [form, setForm] = useState({ mode: req.paiement?.mode || (especesPossibles ? "especes" : "virement"), reference: req.paiement?.reference || "" });
+  if (!req.facture || !req.bon_commande) {
+    return <EtapeEnAttente titre="9. Paiement">L'ordre de paiement attend la facture du fournisseur enregistrée par l'équipe finance.</EtapeEnAttente>;
+  }
   return (
     <>
       <CardHeader>
@@ -272,13 +298,16 @@ function PaiementForm({ req, envoi, agir }) {
 
 function SignatureForm({ req, envoi, agir }) {
   const p = req.paiement;
+  if (!p) {
+    return <EtapeEnAttente titre="9. Signature du paiement">Aucun ordre de paiement n'est préparé : il n'y a rien à viser ni à signer pour le moment.</EtapeEnAttente>;
+  }
   const derniere = p.manquantes.length === 1;
   return (
     <>
       <CardHeader>
         <CardTitle>{p.mode === "especes" ? "9. Visa préalable" : "9. Signature du paiement"}</CardTitle>
         <CardDescription>
-          {p.mode_libelle}{p.reference ? ` n° ${p.reference}` : ""} · {fcfa(p.montant)} FCFA à {req.bon_commande.fournisseur}, préparé par {p.prepare_par}.
+          {p.mode_libelle}{p.reference ? ` n° ${p.reference}` : ""} · {fcfa(p.montant)} FCFA à {req.bon_commande?.fournisseur ?? "—"}, préparé par {p.prepare_par}.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
