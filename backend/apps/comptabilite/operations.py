@@ -133,6 +133,7 @@ def transferer(utilisateur, source, destination, montant, jour, piece, journal):
     """Virement interne : une seule écriture, débit destination et crédit source ; ni recette ni dépense (CDC §40)."""
     _exiger(utilisateur.role == FINANCES, "Les transferts sont saisis par l'équipe Finances.")
     _exiger(source.pk != destination.pk, "Choisissez deux comptes différents.")
+    _exiger(source.actif and destination.actif, "Un des comptes de trésorerie est désactivé.")
     montant = _entier(montant, "le montant du transfert")
     _exiger(montant > 0, "Le montant du transfert doit être positif.")
     jour = _date(jour, "la date du transfert")

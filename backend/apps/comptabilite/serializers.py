@@ -102,6 +102,8 @@ class EcritureSerializer(serializers.ModelSerializer):
     @transaction.atomic
     def update(self, instance, validated_data):
         lignes = validated_data.pop('lignes', None)
+        # Qui modifie un brouillard en répond : il ne pourra pas le valider lui-même (séparation des fonctions)
+        validated_data['auteur'] = self.context['request'].user
         instance = super().update(instance, validated_data)
         if lignes is not None:
             instance.lignes.all().delete()

@@ -90,6 +90,12 @@ class EcrituresTests(EcrituresBase):
         self.assertEqual(self.agir('de', e1, 'valider').data['numero'], 'ACH-2026-0001')
         self.assertEqual(self.agir('raf', e2, 'valider').data['numero'], 'ACH-2026-0002')
 
+    def test_qui_modifie_un_brouillard_ne_le_valide_pas(self):
+        e = self.saisir().data
+        self.clients['raf'].patch(f"{API}ecritures/{e['id']}/", {'libelle': 'Corrigé par le RAF'}, format='json')
+        self.assertContains(self.agir('raf', e, 'valider'), 'une autre personne', status_code=400)
+        self.assertEqual(self.agir('comptable', e, 'valider').status_code, 200)
+
     def test_controles_avant_validation(self):
         desequilibre = self.saisir(lignes=[(self.c['604'], 500_000, 0), (self.c['4011'], 0, 400_000)]).data
         self.assertContains(self.agir('de', desequilibre, 'valider'), 'déséquilibrée', status_code=400)
