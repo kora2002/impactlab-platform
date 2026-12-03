@@ -1,6 +1,6 @@
 from datetime import date
 
-from django.db.models import ProtectedError
+from django.db.models import ProtectedError, Q
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
@@ -68,11 +68,26 @@ class RequisitionListCreateView(generics.ListCreateAPIView):
     serializer_class, permission_classes = RequisitionSerializer, [IsAuthenticated]
 
     def list(self, request, *args, **kwargs):
+        p = request.query_params
         requisitions = requisitions_visibles(request.user).prefetch_related('besoins')
-        if request.query_params.get('statut'):
-            requisitions = requisitions.filter(statut=request.query_params['statut'])
-        if request.query_params.get('projet'):
-            requisitions = requisitions.filter(projet_id=request.query_params['projet'])
+        statuts = [s for s in (p.get('statut') or '').split(',') if s]
+        if statuts:
+            requisitions = requisitions.filter(statut__in=statuts)
+        if p.get('projet'):
+            requisitions = requisitions.filter(projet_id=p['projet'])
+        if p.get('a_traiter'):
+            # Même file que la cloche : ce sur quoi la personne connectée peut agir
+            ids = [ligne['id'] for ligne in regles.a_traiter(requisitions, request.user)]
+            requisitions = requisitions.filter(id__in=ids)
+        q = (p.get('q') or '').strip()
+        if q:
+            requisitions = requisitions.filter(
+                Q(reference__icontains=q) | Q(objet__icontains=q)
+                | Q(demandeur__first_name__icontains=q) | Q(demandeur__last_name__icontains=q)
+                | Q(demandeur__username__icontains=q)
+            )
+        # Ordre explicite : une liste non ordonnée rend la pagination instable
+        requisitions = requisitions.order_by('updated_at' if p.get('a_traiter') else '-created_at')
         page = self.paginate_queryset(requisitions)
         lignes = page if page is not None else requisitions
         donnees = [{
@@ -92,6 +107,19 @@ class RequisitionListCreateView(generics.ListCreateAPIView):
         reponse = super().create(request, *args, **kwargs)
         reponse.data = fiche(Requisition.objects.get(pk=reponse.data['id']), request.user)
         return reponse
+
+
+class RequisitionCompteursView(APIView):
+    """GET /api/decaissements/requisitions/compteurs/?projet= : effectifs par statut et file à traiter."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        requetes = requisitions_visibles(request.user)
+        if request.query_params.get('projet'):
+            requetes = requetes.filter(projet_id=request.query_params['projet'])
+        statuts = {code: requetes.filter(statut=code).count() for code, _ in Requisition.Statut.choices}
+        return Response({'statuts': statuts, 'a_traiter': len(regles.a_traiter(requetes, request.user))})
 
 
 class RequisitionDetailView(generics.RetrieveUpdateDestroyAPIView):

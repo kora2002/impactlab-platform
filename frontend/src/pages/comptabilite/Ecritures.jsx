@@ -8,6 +8,8 @@ import { Button } from "../../components/ui/Button";
 import { Card, CardContent } from "../../components/ui/Card";
 import { Select } from "../../components/ui/Input";
 import { Onglets } from "../../components/ui/Onglets";
+import Pagination from "../../components/ui/Pagination";
+import useListePaginee, { TAILLE_PAGE } from "../../hooks/useListePaginee";
 import { Etat } from "../conductor/ui";
 import { pluriel, useDonnees } from "../conductor/outils";
 import { fcfa } from "../planification/outils";
@@ -22,13 +24,25 @@ export default function Ecritures() {
   const { utilisateur } = useAuth();
   const [params, setParams] = useSearchParams();
   const journal = params.get("journal") || "";
-  const ressource = useDonnees("comptabilite/ecritures/", journal ? { journal } : undefined);
   const journaux = useDonnees("comptabilite/journaux/");
   const aFaire = useDonnees("comptabilite/a-comptabiliser/");
-  const toutes = ressource.data || [];
-  const comptes = { a_comptabiliser: (aFaire.data || []).length, brouillard: toutes.filter((e) => e.statut === "brouillard").length, validee: toutes.filter((e) => e.statut === "validee").length, toutes: toutes.length };
+
+  // Les compteurs des onglets viennent du total renvoyé par l'API (une ligne suffit à l'obtenir)
+  const filtreJournal = journal ? { journal } : {};
+  const toutes = useListePaginee("comptabilite/ecritures/", { params: filtreJournal, taille: 1 });
+  const brouillards = useListePaginee("comptabilite/ecritures/", { params: { ...filtreJournal, statut: "brouillard" }, taille: 1 });
+  const validees = useListePaginee("comptabilite/ecritures/", { params: { ...filtreJournal, statut: "validee" }, taille: 1 });
+  const comptes = { a_comptabiliser: (aFaire.data || []).length, brouillard: brouillards.total, validee: validees.total, toutes: toutes.total };
   const actif = params.get("onglet") || (comptes.a_comptabiliser ? "a_comptabiliser" : comptes.brouillard ? "brouillard" : "validee");
-  const changer = (cle, valeur) => setParams((p) => { const n = new URLSearchParams(p); if (valeur) n.set(cle, valeur); else n.delete(cle); return n; });
+
+  // Une seule page d'écritures à la fois, filtrée par statut côté serveur
+  const ressource = useListePaginee("comptabilite/ecritures/", {
+    params: actif === "toutes" ? filtreJournal : { ...filtreJournal, statut: actif },
+  });
+  const changer = (cle, valeur) => {
+    setParams((p) => { const n = new URLSearchParams(p); if (valeur) n.set(cle, valeur); else n.delete(cle); return n; });
+    ressource.setPage(1);
+  };
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -55,9 +69,9 @@ export default function Ecritures() {
         </div>
         <CardContent className="p-0">
           {actif === "a_comptabiliser" ? <AComptabiliser ressource={aFaire} peutGenerer={utilisateur?.role === "finances"} /> : (
-          <Etat ressource={ressource}>
+          <Etat ressource={{ chargement: ressource.chargement, erreur: ressource.erreur, data: ressource.lignes, recharger: ressource.recharger }}>
             {() => {
-              const visibles = toutes.filter((e) => actif === "toutes" || e.statut === actif);
+              const visibles = ressource.lignes;
               return visibles.length === 0 ? (
                 <p className="px-6 py-14 text-center text-sm text-muted-foreground">
                   {actif === "brouillard" ? "Aucun brouillard en attente de validation." : "Aucune écriture pour l'instant."}
@@ -91,7 +105,15 @@ export default function Ecritures() {
                       ))}
                     </tbody>
                   </table>
-                  <p className="px-4 py-3 text-xs text-muted-foreground">{pluriel(visibles.length, "écriture")}</p>
+                  <p className="px-4 py-3 text-xs text-muted-foreground">{pluriel(ressource.total, "écriture")}</p>
+                  <Pagination
+                    page={ressource.page}
+                    pages={ressource.pages}
+                    total={ressource.total}
+                    taille={TAILLE_PAGE}
+                    libelle="écriture"
+                    onChange={ressource.setPage}
+                  />
                 </div>
               );
             }}

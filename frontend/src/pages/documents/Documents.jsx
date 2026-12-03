@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../../services/api";
+import Pagination from "../../components/ui/Pagination";
+import useListePaginee, { TAILLE_PAGE } from "../../hooks/useListePaginee";
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
 
@@ -36,27 +38,18 @@ const ACCEPT_PAR_TYPE = {
 // ─── Composant principal ───────────────────────────────────────────────────────
 
 export default function Documents() {
-  const [documents, setDocuments]       = useState([]);
+  const documents = useListePaginee("documents/");
   const [beneficiaires, setBeneficiaires] = useState([]);
-  const [chargement, setChargement]     = useState(true);
   const [showModal, setShowModal]       = useState(false);
   const [form, setForm]                 = useState(FORM_VIDE);
   const [envoi, setEnvoi]               = useState(false);
   const [erreur, setErreur]             = useState("");
   const [succes, setSucces]             = useState("");
 
-  // ── Chargement des données ──
-  const charger = () => {
-    Promise.all([
-      api.get("documents/"),
-      api.get("beneficiaires/"),
-    ]).then(([d, b]) => {
-      setDocuments(d.data);
-      setBeneficiaires(b.data);
-    }).finally(() => setChargement(false));
-  };
-
-  useEffect(() => { charger(); }, []);
+  // ── Bénéficiaires du formulaire (liste complète, sans pagination) ──
+  useEffect(() => {
+    api.get("beneficiaires/").then((b) => setBeneficiaires(b.data)).catch(() => {});
+  }, []);
 
   // ── Soumission du formulaire ──
   const handleSubmit = async (e) => {
@@ -78,7 +71,7 @@ export default function Documents() {
       setSucces("Document uploadé avec succès.");
       setShowModal(false);
       setForm(FORM_VIDE);
-      charger();
+      documents.recharger();
     } catch {
       setErreur("Erreur lors de l'upload. Vérifiez le type de fichier.");
     } finally {
@@ -118,11 +111,13 @@ export default function Documents() {
 
       {/* Tableau des documents */}
       <div style={s.card}>
-        <div style={s.cardTitle}>{documents.length} document(s)</div>
+        <div style={s.cardTitle}>{documents.total} document(s)</div>
 
-        {chargement ? (
+        {documents.chargement ? (
           <div style={s.center}>Chargement...</div>
-        ) : documents.length === 0 ? (
+        ) : documents.erreur ? (
+          <div style={s.center}>{documents.erreur}</div>
+        ) : documents.lignes.length === 0 ? (
           <div style={s.center}>Aucun document enregistré.</div>
         ) : (
           <table style={s.table}>
@@ -134,7 +129,7 @@ export default function Documents() {
               </tr>
             </thead>
             <tbody>
-              {documents.map((doc) => (
+              {documents.lignes.map((doc) => (
                 <tr key={doc.id} style={s.tr}>
                   <td style={s.td}>{doc.nom}</td>
                   <td style={s.td}>
@@ -162,6 +157,15 @@ export default function Documents() {
             </tbody>
           </table>
         )}
+        <Pagination
+          page={documents.page}
+          pages={documents.pages}
+          total={documents.total}
+          taille={TAILLE_PAGE}
+          libelle="document"
+          onChange={documents.setPage}
+          className="mt-3"
+        />
       </div>
 
       {/* Modal upload */}

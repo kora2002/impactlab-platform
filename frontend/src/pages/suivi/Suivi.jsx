@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../../services/api";
+import Pagination from "../../components/ui/Pagination";
+import useListePaginee, { TAILLE_PAGE } from "../../hooks/useListePaginee";
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
 
@@ -22,11 +24,9 @@ const STATUT_COLORS = {
 // ─── Composant principal ───────────────────────────────────────────────────────
 
 export default function Suivi() {
-  const [suivis, setSuivis]               = useState([]);
   const [parite, setParite]               = useState(null);
   const [beneficiaires, setBeneficiaires] = useState([]);
   const [programmes, setProgrammes]       = useState([]);
-  const [chargement, setChargement]       = useState(true);
   const [showModal, setShowModal]         = useState(false);
   const [envoi, setEnvoi]                 = useState(false);
   const [erreur, setErreur]               = useState("");
@@ -34,31 +34,27 @@ export default function Suivi() {
   const [filtreJalon, setFiltreJalon]     = useState("");
   const [form, setForm]                   = useState(FORM_VIDE);
 
-  // ── Chargement ──
-  const charger = (jalon = filtreJalon) => {
-    const params = new URLSearchParams();
-    if (jalon) params.append("jalon", jalon);
+  // ── Liste paginée par le serveur, indicateur de parité et listes de référence ──
+  const ressource = useListePaginee("suivi/", { params: filtreJalon ? { jalon: filtreJalon } : undefined });
+
+  const charger = () => {
     Promise.all([
-      api.get("suivi/?" + params.toString()),
       api.get("suivi/parite/"),
       api.get("beneficiaires/"),
       api.get("programmes/"),
-    ]).then(([s, p, b, pr]) => {
-      setSuivis(s.data);
+    ]).then(([p, b, pr]) => {
       setParite(p.data);
       setBeneficiaires(b.data);
       setProgrammes(pr.data);
-    }).finally(() => setChargement(false));
+    }).catch(() => {});
   };
 
   useEffect(() => { charger(); }, []);
 
   // ── Filtre jalon ──
   const handleFiltreJalon = (e) => {
-    const val = e.target.value;
-    setFiltreJalon(val);
-    setChargement(true);
-    charger(val);
+    setFiltreJalon(e.target.value);
+    ressource.setPage(1);
   };
 
   // ── Formulaire ──
@@ -71,7 +67,7 @@ export default function Suivi() {
       setSucces("Suivi enregistré avec succès.");
       setShowModal(false);
       setForm(FORM_VIDE);
-      charger();
+      ressource.recharger();
     } catch {
       setErreur("Erreur. Ce suivi existe peut-être déjà pour ce bénéficiaire et ce jalon.");
     } finally {
@@ -82,7 +78,7 @@ export default function Suivi() {
   // ── Suppression ──
   const handleSupprimer = (sv) => {
     if (window.confirm(`Supprimer ce suivi de ${sv.beneficiaire_nom} ?`)) {
-      api.delete(`suivi/${sv.id}/`).then(() => charger());
+      api.delete(`suivi/${sv.id}/`).then(ressource.recharger);
     }
   };
 
@@ -143,11 +139,13 @@ export default function Suivi() {
 
       {/* ── TABLEAU ── */}
       <div style={s.card}>
-        <div style={s.cardTitle}>{suivis.length} suivi(s)</div>
+        <div style={s.cardTitle}>{ressource.total} suivi(s)</div>
 
-        {chargement ? (
+        {ressource.chargement ? (
           <div style={s.center}>Chargement...</div>
-        ) : suivis.length === 0 ? (
+        ) : ressource.erreur ? (
+          <div style={s.center}>{ressource.erreur}</div>
+        ) : ressource.lignes.length === 0 ? (
           <div style={s.center}>Aucun suivi enregistré.</div>
         ) : (
           <table style={s.table}>
@@ -159,7 +157,7 @@ export default function Suivi() {
               </tr>
             </thead>
             <tbody>
-              {suivis.map((sv) => (
+              {ressource.lignes.map((sv) => (
                 <tr key={sv.id} style={s.tr}>
                   <td style={{ ...s.td, fontWeight: "500" }}>{sv.beneficiaire_nom}</td>
                   <td style={s.td}>{sv.programme_nom}</td>
@@ -183,6 +181,15 @@ export default function Suivi() {
             </tbody>
           </table>
         )}
+        <Pagination
+          page={ressource.page}
+          pages={ressource.pages}
+          total={ressource.total}
+          taille={TAILLE_PAGE}
+          libelle="suivi"
+          onChange={ressource.setPage}
+          className="mt-3"
+        />
       </div>
 
       {/* ── MODAL NOUVEAU SUIVI ── */}

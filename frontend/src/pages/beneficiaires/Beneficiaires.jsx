@@ -4,10 +4,10 @@ import { Building2, Download, FileSpreadsheet, FileText, Sprout, Upload } from "
 import api from "../../services/api";
 import Fenetre from "../../components/ui/Fenetre";
 import MenuDeroulant from "../../components/ui/MenuDeroulant";
+import Pagination from "../../components/ui/Pagination";
+import useListePaginee, { TAILLE_PAGE } from "../../hooks/useListePaginee";
 import { Etat, Pastille } from "../conductor/ui";
-import { TEINTES, exporterCsv, pluriel, s, telecharger, texte, useDonnees } from "../conductor/outils";
-
-const PAR_PAGE = 15;
+import { TEINTES, exporterCsv, pluriel, s, telecharger, texte } from "../conductor/outils";
 // L'API renvoie le code du statut ; libellés repris du modèle Beneficiaire.StatutPro
 const STATUTS_PRO = {
   etudiant: "Étudiant", demandeur_emploi: "Demandeur d'emploi", entrepreneur: "Entrepreneur",
@@ -22,17 +22,16 @@ const exporter = (liste, nom) => exporterCsv(`beneficiaires_${nom}.csv`, [
 export default function Beneficiaires() {
   const [recherche, setRecherche]       = useState(""); // saisie en cours
   const [filtres, setFiltres]           = useState({}); // filtres appliqués : la liste se recharge quand ils changent
-  const [page, setPage]                 = useState(1);
   const [importOuvert, setImportOuvert] = useState(false);
   const [fichierExcel, setFichierExcel] = useState(null);
   const [resultImport, setResultImport] = useState(null);
   const [envoiImport, setEnvoiImport]   = useState(false);
 
-  const ressource = useDonnees("beneficiaires/", filtres);
-  const beneficiaires = ressource.data || [];
+  const ressource = useListePaginee("beneficiaires/", { params: filtres });
+  const beneficiaires = ressource.lignes;
   const filtresActifs = Boolean(filtres.recherche || filtres.genre);
 
-  const filtrer = (nouveaux) => { setFiltres(nouveaux); setPage(1); };
+  const filtrer = (nouveaux) => { setFiltres(nouveaux); ressource.setPage(1); };
   const reinitialiser = () => { setRecherche(""); filtrer({}); };
 
   const supprimer = (b) => {
@@ -76,17 +75,20 @@ export default function Beneficiaires() {
       .catch(() => alert("L'import depuis IGBS n'a pas abouti."));
   };
 
-  // ── Exports ──
-  const exporterProgramme = (nom, garder) => {
-    const liste = beneficiaires.filter(garder);
-    if (liste.length) exporter(liste, nom);
-    else alert("Aucun bénéficiaire pour ce programme.");
-  };
+  // ── Exports : la liste complète des bénéficiaires filtrés, pas seulement la page affichée ──
+  const chargerTout = () => api.get("beneficiaires/", { params: filtres }).then((res) => res.data);
 
-  // ── Pagination ──
-  const totalPages = Math.ceil(beneficiaires.length / PAR_PAGE) || 1;
-  const pageCourante = Math.min(page, totalPages); // après une suppression, la dernière page peut avoir disparu
-  const debut = (pageCourante - 1) * PAR_PAGE;
+  const exporterTout = (nom) => chargerTout()
+    .then((liste) => (liste.length ? exporter(liste, nom) : alert("Aucun bénéficiaire à exporter.")))
+    .catch(() => alert("L'export n'a pas abouti. Réessayez."));
+
+  const exporterProgramme = (nom, garder) => chargerTout()
+    .then((liste) => {
+      const selection = liste.filter(garder);
+      if (selection.length) exporter(selection, nom);
+      else alert("Aucun bénéficiaire pour ce programme.");
+    })
+    .catch(() => alert("L'export n'a pas abouti. Réessayez."));
 
   return (
     <div>
@@ -97,7 +99,7 @@ export default function Beneficiaires() {
         </div>
         <div className="no-print" style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
           <MenuDeroulant style={s.btnSecondaire} libelle={<><Download size={16} aria-hidden="true" /> Exporter</>}>
-            <button onClick={() => exporter(beneficiaires, "impactlab")}>
+            <button onClick={() => exporterTout("impactlab")}>
               <FileSpreadsheet size={17} aria-hidden="true" /> La liste, pour le tableur
             </button>
             <button onClick={() => window.print()}>
@@ -155,7 +157,7 @@ export default function Beneficiaires() {
 
       {/* ── Liste ── */}
       <div style={s.carte}>
-        <Etat ressource={ressource}>
+        <Etat ressource={{ chargement: ressource.chargement, erreur: ressource.erreur, data: beneficiaires, recharger: ressource.recharger }}>
           {() => (beneficiaires.length === 0 ? (
             <div style={s.centre}>
               {filtresActifs
@@ -165,8 +167,8 @@ export default function Beneficiaires() {
           ) : (
             <>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "1rem" }}>
-                <div style={s.titreCarte}>{pluriel(beneficiaires.length, "bénéficiaire")}</div>
-                <div style={s.note}>Page {pageCourante} sur {totalPages}</div>
+                <div style={s.titreCarte}>{pluriel(ressource.total, "bénéficiaire")}</div>
+                <div style={s.note}>Page {ressource.page} sur {ressource.pages}</div>
               </div>
 
               <div style={{ overflowX: "auto" }}>
@@ -180,7 +182,7 @@ export default function Beneficiaires() {
                     </tr>
                   </thead>
                   <tbody>
-                    {beneficiaires.slice(debut, debut + PAR_PAGE).map((b) => (
+                    {beneficiaires.map((b) => (
                       <tr key={b.id}>
                         <td style={s.td}>
                           <Link to={`/beneficiaires/${b.id}`} style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -204,25 +206,14 @@ export default function Beneficiaires() {
                 </table>
               </div>
 
-              {totalPages > 1 && (
-                <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", flexWrap: "wrap", marginTop: "1rem" }}>
-                  <div style={s.note}>
-                    {debut + 1} à {Math.min(debut + PAR_PAGE, beneficiaires.length)} sur {beneficiaires.length}
-                  </div>
-                  <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
-                    <button onClick={() => setPage(pageCourante - 1)} disabled={pageCourante === 1} style={styles.btnPage(false)}>Précédent</button>
-                    {Array.from({ length: totalPages }, (_, i) => i + 1)
-                      .filter((p) => p === 1 || p === totalPages || Math.abs(p - pageCourante) <= 1)
-                      .map((p, i, visibles) => (
-                        <span key={p} style={{ display: "flex", gap: "6px", alignItems: "center" }}>
-                          {i > 0 && visibles[i - 1] !== p - 1 && <span style={s.note}>…</span>}
-                          <button onClick={() => setPage(p)} aria-current={p === pageCourante ? "page" : undefined} style={styles.btnPage(p === pageCourante)}>{p}</button>
-                        </span>
-                      ))}
-                    <button onClick={() => setPage(pageCourante + 1)} disabled={pageCourante === totalPages} style={styles.btnPage(false)}>Suivant</button>
-                  </div>
-                </div>
-              )}
+              <Pagination
+                page={ressource.page}
+                pages={ressource.pages}
+                total={ressource.total}
+                taille={TAILLE_PAGE}
+                libelle="bénéficiaire"
+                onChange={ressource.setPage}
+              />
             </>
           ))}
         </Etat>
@@ -287,8 +278,4 @@ const styles = {
     width: "30px", height: "30px", borderRadius: "50%", background: "var(--bleu-pale)", color: "var(--bleu-fonce)",
     display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "700", fontSize: "12.5px", flexShrink: 0,
   },
-  btnPage: (actif) => ({
-    ...s.btnSecondaire, padding: "7px 12px",
-    ...(actif && { background: "var(--bleu)", color: "#fff", border: "1px solid var(--bleu)" }),
-  }),
 };

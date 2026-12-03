@@ -7,6 +7,7 @@ urlpatterns = [
     path('lignes/',                            views.LigneListCreateView.as_view(),       name='decaissements_lignes'),
     path('lignes/<int:pk>/',                   views.LigneDetailView.as_view(),           name='decaissements_ligne'),
     path('requisitions/',                      views.RequisitionListCreateView.as_view(), name='decaissements_requisitions'),
+    path('requisitions/compteurs/',            views.RequisitionCompteursView.as_view(),  name='decaissements_requisitions_compteurs'),
     path('requisitions/<int:pk>/',             views.RequisitionDetailView.as_view(),     name='decaissements_requisition'),
     path('requisitions/<int:pk>/offres/',      views.OffreCreateView.as_view(),           name='decaissements_offres'),
     path('requisitions/<int:pk>/<str:action>/', views.RequisitionActionView.as_view(),    name='decaissements_action'),

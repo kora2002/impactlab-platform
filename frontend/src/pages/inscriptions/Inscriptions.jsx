@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import api from "../../services/api";
 import { useNavigate } from "react-router-dom";
+import Pagination from "../../components/ui/Pagination";
+import useListePaginee, { TAILLE_PAGE } from "../../hooks/useListePaginee";
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
 
@@ -14,40 +16,26 @@ const STATUT_COLORS = {
 
 export default function Inscriptions() {
   const navigate = useNavigate(); 
-  const [inscriptions, setInscriptions] = useState([]);
-  const [chargement, setChargement]     = useState(true);
   const [filtreStatut, setFiltreStatut] = useState("");
 
-  // ── Chargement des inscriptions ──
-  const charger = (statut = filtreStatut) => {
-    const params = new URLSearchParams();
-    if (statut) params.append("statut", statut);
-    api.get(`inscriptions/?${params.toString()}`)
-      .then((res) => setInscriptions(res.data))
-      .catch((err) => console.error(err))
-      .finally(() => setChargement(false));
-  };
-
-  useEffect(() => { charger(); }, []);
+  // ── Liste paginée par le serveur ──
+  const ressource = useListePaginee("inscriptions/", { params: filtreStatut ? { statut: filtreStatut } : undefined });
 
   // ── Filtre par statut ──
   const handleFiltreStatut = (e) => {
-    const val = e.target.value;
-    setFiltreStatut(val);
-    setChargement(true);
-    charger(val);
+    setFiltreStatut(e.target.value);
+    ressource.setPage(1);
   };
 
   const handleReinitialiser = () => {
     setFiltreStatut("");
-    setChargement(true);
-    charger("");
+    ressource.setPage(1);
   };
 
   // ── Suppression d'une inscription ──
   const handleSupprimer = (ins) => {
     if (window.confirm(`Supprimer l'inscription de ${ins.beneficiaire_nom} dans ${ins.programme_nom} ?`)) {
-      api.delete(`inscriptions/${ins.id}/`).then(() => charger());
+      api.delete(`inscriptions/${ins.id}/`).then(ressource.recharger);
     }
   };
 
@@ -76,7 +64,7 @@ export default function Inscriptions() {
             <option value="validee">Validée</option>
             <option value="rejetee">Rejetée</option>
           </select>
-          <button onClick={() => charger(filtreStatut)} style={s.btnPrimary}>
+          <button onClick={ressource.recharger} style={s.btnPrimary}>
             Filtrer
           </button>
           <button onClick={handleReinitialiser} style={s.btnSecondary}>
@@ -87,11 +75,13 @@ export default function Inscriptions() {
 
       {/* Tableau */}
       <div style={{ ...s.card, marginTop: "1rem" }}>
-        <div style={s.cardTitle}>{inscriptions.length} inscription(s)</div>
+        <div style={s.cardTitle}>{ressource.total} inscription(s)</div>
 
-        {chargement ? (
+        {ressource.chargement ? (
           <div style={s.center}>Chargement...</div>
-        ) : inscriptions.length === 0 ? (
+        ) : ressource.erreur ? (
+          <div style={s.center}>{ressource.erreur}</div>
+        ) : ressource.lignes.length === 0 ? (
           <div style={s.center}>Aucune inscription trouvée.</div>
         ) : (
           <table style={s.table}>
@@ -103,7 +93,7 @@ export default function Inscriptions() {
               </tr>
             </thead>
             <tbody>
-              {inscriptions.map((ins) => {
+              {ressource.lignes.map((ins) => {
                 const etapeEnCours = ins.progressions?.find((p) => p.statut === "en_cours");
                 return (
                   <tr key={ins.id} style={s.tr}>
@@ -140,6 +130,15 @@ export default function Inscriptions() {
             </tbody>
           </table>
         )}
+        <Pagination
+          page={ressource.page}
+          pages={ressource.pages}
+          total={ressource.total}
+          taille={TAILLE_PAGE}
+          libelle="inscription"
+          onChange={ressource.setPage}
+          className="mt-3"
+        />
       </div>
     </div>
   );
