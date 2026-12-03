@@ -33,20 +33,8 @@ source venv/bin/activate
 pip install -r requirements.txt
 
 # 4. Configurer les variables d'environnement
-# Créer un fichier .env avec le contenu suivant :
-SECRET_KEY=votre_clé_secrète
-DEBUG=True
-DATABASE_NAME=impactlab_db
-DATABASE_USER=impactlab_user
-DATABASE_PASSWORD=impactlab2026
-DATABASE_HOST=localhost
-DATABASE_PORT=5432
-# Connecteurs externes (demander les valeurs à l'équipe)
-ASSO_PRO_USERNAME=
-ASSO_PRO_PASSWORD=
-SAGEO_EMAIL=
-SAGEO_PASSWORD=
-MOODLE_TOKEN=
+cp .env.example .env
+# puis renseigner les valeurs (voir la section « Configuration » ci-dessous)
 
 # 5. Créer la base de données PostgreSQL
 psql -U postgres -c "CREATE DATABASE impactlab_db;"
@@ -62,6 +50,32 @@ python manage.py createsuperuser
 # 8. Lancer le serveur
 python manage.py runserver
 ```
+
+---
+
+## Configuration — variables d'environnement
+
+Le backend lit toute sa configuration dans `backend/.env`, un fichier local jamais versionné. Le modèle à copier est [`backend/.env.example`](backend/.env.example) :
+
+```bash
+cd backend
+cp .env.example .env
+```
+
+| Variable | Requise | Rôle |
+|---|---|---|
+| `SECRET_KEY` | oui | Clé de signature Django (sessions, jetons JWT). Générer une valeur unique par environnement : `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"` |
+| `DEBUG` | non | `True` en développement, `False` en production. Vaut `True` par défaut |
+| `DATABASE_NAME` | oui | Nom de la base PostgreSQL |
+| `DATABASE_USER` | oui | Utilisateur PostgreSQL |
+| `DATABASE_PASSWORD` | oui | Mot de passe PostgreSQL |
+| `DATABASE_HOST` | oui | Hôte PostgreSQL (`127.0.0.1` en local) |
+| `DATABASE_PORT` | oui | Port PostgreSQL (`5432` par défaut) |
+| `ASSO_PRO_USERNAME` / `ASSO_PRO_PASSWORD` | non | Identifiants du connecteur ASSO-PRO (import des organisations) |
+| `SAGEO_EMAIL` / `SAGEO_PASSWORD` | non | Identifiants du connecteur SAGEO (cohortes, reporting) |
+| `MOODLE_TOKEN` | non | Jeton du connecteur Moodle (cours et inscrits de l'Academy) |
+
+Sans `SECRET_KEY` ni variables `DATABASE_*`, le backend ne démarre pas. Les connecteurs externes sont optionnels : tant qu'ils ne sont pas renseignés, les fonctions d'import qui en dépendent restent indisponibles.
 
 ---
 
