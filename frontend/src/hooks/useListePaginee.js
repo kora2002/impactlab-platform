@@ -43,7 +43,7 @@ export default function useListePaginee(chemin, { params, taille = TAILLE_PAGE }
       });
 
     return () => { actif = false; };
-  }, [chemin, filtres, page, taille, version]);
+  }, [chemin, filtres, requete, page, taille, version]);
 
   const recharger = useCallback(() => setVersion((v) => v + 1), []);
 
