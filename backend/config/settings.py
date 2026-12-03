@@ -174,6 +174,8 @@ SIMPLE_JWT = {
     "USER_ID_FIELD": "id",
     "USER_ID_CLAIM": "user_id",
     "ALGORITHM": "HS256",
+    # Jeton refusé dès que le mot de passe change : une réinitialisation ferme les sessions ouvertes
+    "CHECK_REVOKE_TOKEN": True,
 }
 
 # ==========================================================

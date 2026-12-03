@@ -31,7 +31,10 @@ class ModifierUtilisateurSerializer(UtilisateurSerializer):
 
     def validate(self, attrs):
         # La Direction ne peut pas s'enfermer dehors : ni se désactiver, ni se retirer son propre rôle
-        if self.instance == self.context['request'].user and (
+        demandeur = self.context['request'].user
+        if self.instance != demandeur and (self.instance.role == 'direction' or self.instance.is_superuser) and not demandeur.is_superuser:
+            raise serializers.ValidationError("Le compte d'un autre membre de la Direction ne se modifie que par l'administrateur de la plateforme.")
+        if self.instance == demandeur and (
                 attrs.get('is_active') is False or attrs.get('role', 'direction') != 'direction'):
             raise serializers.ValidationError("Vous ne pouvez pas désactiver votre propre compte ni changer votre propre rôle.")
         return attrs

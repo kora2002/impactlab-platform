@@ -34,9 +34,11 @@ class EquipeTests(TestCase):
         cree = de.post(API + 'creer/', {'username': 'raf', 'password': MDP, 'first_name': 'Awa', 'last_name': 'Koné', 'role': 'finances'})
         self.assertEqual(cree.status_code, 201, cree.data)
         raf = Utilisateur.objects.get(username='raf')
-        self.assertEqual(de.patch(f'{API}{raf.id}/', {'role': 'direction'}).status_code, 200)
-        self.assertEqual(de.patch(f'{API}{raf.id}/', {'is_active': False}).status_code, 200)
         self.assertEqual(de.patch(f'{API}{raf.id}/', {'password': 'Nouveau-Provisoire-7'}).status_code, 200)
+        self.assertEqual(de.patch(f'{API}{raf.id}/', {'is_active': False}).status_code, 200)
+        self.assertEqual(de.patch(f'{API}{raf.id}/', {'role': 'direction'}).status_code, 200)
+        # Devenu membre de la Direction, son compte ne se gère plus que par l'administrateur
+        self.assertEqual(de.patch(f'{API}{raf.id}/', {'is_active': True}).status_code, 400)
         raf.refresh_from_db()
         self.assertEqual((raf.role, raf.is_active), ('direction', False))
         self.assertTrue(raf.check_password('Nouveau-Provisoire-7'))
@@ -45,6 +47,21 @@ class EquipeTests(TestCase):
 
     def test_mot_de_passe_trop_faible_refuse(self):
         self.assertEqual(self.clients['de'].patch(f'{API}{self.agent.id}/', {'password': '1234'}).status_code, 400)
+
+    def test_un_compte_direction_ne_se_gere_que_par_l_administrateur(self):
+        pca = Utilisateur.objects.create_user('pca', password=MDP, role='direction')
+        self.assertEqual(self.clients['de'].patch(f'{API}{pca.id}/', {'password': 'Prise-De-Controle-9'}).status_code, 400)
+        admin = APIClient()
+        admin.force_authenticate(Utilisateur.objects.create_superuser('admin', password=MDP, role='direction'))
+        self.assertEqual(admin.patch(f'{API}{pca.id}/', {'password': 'Nouveau-Provisoire-8'}).status_code, 200)
+
+    def test_reinitialiser_le_mot_de_passe_ferme_les_sessions(self):
+        jeton = APIClient().post(API + 'login/', {'username': 'agent', 'password': MDP}).data['access']
+        session = APIClient()
+        session.credentials(HTTP_AUTHORIZATION=f'Bearer {jeton}')
+        self.assertEqual(session.get(API + 'profil/').status_code, 200)
+        self.clients['de'].patch(f'{API}{self.agent.id}/', {'password': 'Nouveau-Provisoire-7'})
+        self.assertEqual(session.get(API + 'profil/').status_code, 401)
 
     def test_la_direction_ne_s_enferme_pas_dehors(self):
         de = self.clients['de']
