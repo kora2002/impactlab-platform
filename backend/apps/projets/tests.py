@@ -241,7 +241,7 @@ class ApiTests(TestCase):
         self.assertEqual((reponse.status_code, reponse.data["code"]), (201, "IL-GDC-IGBS-2026-02"))
 
     def test_portefeuille_et_fiche(self):
-        ligne, = self.client.get("/api/projets/").data
+        ligne, = self.client.get("/api/projets/").data["results"]
         self.assertEqual((ligne["code"], ligne["programme_nom"], ligne["chef_projet_nom"]),
                          ("IL-GDC-IGBS-2026-01", "IGBS", "Awa Koné"))
         self.assertEqual((ligne["avancement"], ligne["acquis"], ligne["recu"]), (65, 10 * M, 6 * M))

@@ -73,12 +73,17 @@ class RequisitionListCreateView(generics.ListCreateAPIView):
             requisitions = requisitions.filter(statut=request.query_params['statut'])
         if request.query_params.get('projet'):
             requisitions = requisitions.filter(projet_id=request.query_params['projet'])
-        return Response([{
+        page = self.paginate_queryset(requisitions)
+        lignes = page if page is not None else requisitions
+        donnees = [{
             'id': r.id, 'reference': r.reference, 'objet': r.objet, 'statut': r.statut,
             'statut_libelle': r.get_statut_display(), 'projet_libelle': f"{r.projet.code} {r.projet.intitule}",
             'demandeur_nom': r.demandeur.get_full_name() or r.demandeur.username,
             'total': regles.montant_total(r.besoins.all()), 'created_at': r.created_at,
-        } for r in requisitions])
+        } for r in lignes]
+        if page is not None:
+            return self.get_paginated_response(donnees)
+        return Response(donnees)
 
     def perform_create(self, serializer):
         serializer.save(demandeur=self.request.user)

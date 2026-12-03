@@ -186,8 +186,8 @@ class MissionsTests(MoteurBase):
 
     def test_chacun_voit_ses_missions(self):
         self.mission()
-        self.assertEqual(len(self.clients['agent'].get(API + 'missions/').data), 1)
-        self.assertEqual(len(self.clients['comptable'].get(API + 'missions/').data), 1)
+        self.assertEqual(len(self.clients['agent'].get(API + 'missions/').data['results']), 1)
+        self.assertEqual(len(self.clients['comptable'].get(API + 'missions/').data['results']), 1)
         self.assertContains(self.action('de', self.mission(), 'rejeter'), 'motif', status_code=400)
 
 
@@ -199,7 +199,7 @@ class TresorerieTests(MoteurBase):
             'journal': Journal.objects.get(code='BQ').id}, format='json').data
         self.assertEqual([(l['compte_numero'], l['debit'], l['credit']) for l in ecriture['lignes']], [('571', 80_000, 0), ('521', 0, 80_000)])
         self.agir('de', ecriture, 'valider')
-        comptes = {c['id']: c for c in self.clients['raf'].get(API + 'tresorerie/').data}
+        comptes = {c['id']: c for c in self.clients['raf'].get(API + 'tresorerie/').data['results']}
         self.assertEqual((comptes[self.banque]['solde']['valide'], comptes[self.caisse]['solde']['valide']), (-80_000, 80_000))
 
         releve = "Date;Libellé;Montant\n07/03/2026;Chèque 9;-80 000\n31/03/2026;Frais de tenue de compte;-2500\n"

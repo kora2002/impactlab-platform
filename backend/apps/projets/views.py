@@ -46,6 +46,9 @@ class ProjetListCreateView(generics.ListCreateAPIView):
                 'nb_activites': len(execution['activites']),
                 'acquis': finances['acquis'], 'recu': finances['recu'],
             })
+        page = self.paginate_queryset(portefeuille)
+        if page is not None:
+            return self.get_paginated_response(page)
         return Response(portefeuille)
 
 

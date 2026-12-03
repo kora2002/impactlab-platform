@@ -22,4 +22,33 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Les listes de l'API sont paginées par 50 : on assemble les pages suivantes
+// pour que les écrans continuent de recevoir un tableau complet.
+const PAGES_MAX = 100;
+
+api.interceptors.response.use(async (response) => {
+  const { data, config } = response;
+  if (config._sansPagination || !Array.isArray(data?.results)) {
+    return response;
+  }
+
+  const lignes = [...data.results];
+  let suivant = data.next;
+  let pages = 1;
+
+  while (suivant && pages < PAGES_MAX) {
+    const page = await api.get(suivant, { _sansPagination: true, params: undefined });
+    lignes.push(...page.data.results);
+    suivant = page.data.next;
+    pages += 1;
+  }
+
+  if (suivant) {
+    console.warn(`Liste tronquée à ${lignes.length} éléments : pagination incomplète.`);
+  }
+
+  response.data = lignes;
+  return response;
+});
+
 export default api;

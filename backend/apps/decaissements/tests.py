@@ -130,8 +130,8 @@ class CircuitTests(CircuitBase):
 
     def test_chacun_voit_ses_demandes_et_ne_modifie_que_son_brouillon(self):
         req = self.demande()
-        self.assertEqual(len(self.clients["autre"].get(API + "requisitions/").data), 0)
-        self.assertEqual(len(self.clients["finance"].get(API + "requisitions/").data), 1)
+        self.assertEqual(len(self.clients["autre"].get(API + "requisitions/").data["results"]), 0)
+        self.assertEqual(len(self.clients["finance"].get(API + "requisitions/").data["results"]), 1)
         self.agir("demandeur", req, "soumettre")
         refus = self.clients["demandeur"].patch(f"{API}requisitions/{req['id']}/", {"objet": "Autre"}, format="json")
         self.assertEqual(refus.status_code, 400)

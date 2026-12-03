@@ -175,6 +175,8 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.IsAuthenticated",
     ),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Les listes sont paginées : 50 éléments par page (voir config/pagination.py)
+    "DEFAULT_PAGINATION_CLASS": "config.pagination.PaginationStandard",
 }
 
 # ==========================================================
