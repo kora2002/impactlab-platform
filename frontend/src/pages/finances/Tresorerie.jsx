@@ -27,7 +27,7 @@ export default function Tresorerie() {
   return (
     <div className="mx-auto max-w-6xl">
       <div className="mb-5">
-        <h1 className="text-2xl font-bold leading-tight">Trésorerie</h1>
+        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.015em]">Trésorerie</h1>
         <p className="mt-1 text-sm text-muted-foreground">Soldes issus des écritures validées de l'exercice en cours. Un transfert entre comptes n'est ni une recette ni une dépense.</p>
       </div>
       {message.texte && (

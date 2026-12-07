@@ -93,8 +93,8 @@ export default function FicheBeneficiaire() {
     }
   };
 
-  if (chargement) return <div style={{ padding: "2rem", color: "#888" }}>Chargement...</div>;
-  if (!beneficiaire) return <div style={{ padding: "2rem", color: "#888" }}>Bénéficiaire introuvable.</div>;
+  if (chargement) return <div style={{ padding: "2rem", color: "#71717A" }}>Chargement...</div>;
+  if (!beneficiaire) return <div style={{ padding: "2rem", color: "#71717A" }}>Bénéficiaire introuvable.</div>;
 
   return (
     <div>
@@ -103,15 +103,15 @@ export default function FicheBeneficiaire() {
         <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
           <button
             onClick={() => navigate("/beneficiaires")}
-            style={{ padding: "8px 14px", background: "#f0f0f0", color: "#333", borderRadius: "8px", fontSize: "13px", border: "none", cursor: "pointer" }}
+            style={{ padding: "8px 14px", background: "#E4E4E7", color: "#3F3F46", borderRadius: "8px", fontSize: "13px", border: "none", cursor: "pointer" }}
           >
             ← Retour
           </button>
           <div>
-            <h1 style={{ fontSize: "22px", fontWeight: "700", color: "#1a1a1a" }}>
+            <h1 style={{ fontSize: "22px", fontWeight: "700", color: "#18181B" }}>
               {beneficiaire.nom} {beneficiaire.prenom}
             </h1>
-            <p style={{ fontSize: "13px", color: "#888" }}>Fiche bénéficiaire</p>
+            <p style={{ fontSize: "13px", color: "#71717A" }}>Fiche bénéficiaire</p>
           </div>
         </div>
         <div style={{ display: "flex", gap: "12px" }}>
@@ -167,13 +167,13 @@ export default function FicheBeneficiaire() {
         <div style={{ ...cardStyle, gridColumn: "1 / -1" }}>
           <h2 style={cardTitleStyle}>Historique des programmes</h2>
           {historique?.inscriptions?.length === 0 ? (
-            <p style={{ color: "#aaa", fontSize: "13px" }}>Aucun programme suivi.</p>
+            <p style={{ color: "#A1A1AA", fontSize: "13px" }}>Aucun programme suivi.</p>
           ) : (
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
                   {["Programme", "Cohorte", "Statut", "Date d'inscription"].map((col) => (
-                    <th key={col} style={{ textAlign: "left", padding: "10px 12px", fontSize: "12px", fontWeight: "600", color: "#888", borderBottom: "2px solid #f0f0f0", textTransform: "uppercase" }}>
+                    <th key={col} style={{ textAlign: "left", padding: "10px 12px", fontSize: "12px", fontWeight: "600", color: "#71717A", borderBottom: "2px solid #E4E4E7", textTransform: "uppercase" }}>
                       {col}
                     </th>
                   ))}
@@ -181,15 +181,15 @@ export default function FicheBeneficiaire() {
               </thead>
               <tbody>
                 {historique?.inscriptions?.map((ins, idx) => (
-                  <tr key={idx} style={{ borderBottom: "1px solid #f5f5f5" }}>
+                  <tr key={idx} style={{ borderBottom: "1px solid #F4F4F5" }}>
                     <td style={{ padding: "12px", fontSize: "13px", fontWeight: "500" }}>{ins.programme}</td>
-                    <td style={{ padding: "12px", fontSize: "13px", color: "#444" }}>{ins.cohorte}</td>
+                    <td style={{ padding: "12px", fontSize: "13px", color: "#3F3F46" }}>{ins.cohorte}</td>
                     <td style={{ padding: "12px", fontSize: "13px" }}>
                       <span style={{ padding: "3px 10px", borderRadius: "20px", fontSize: "12px", fontWeight: "600", background: ins.statut_inscription === "Validée" ? "#ECFDF5" : "#FEF9EC", color: ins.statut_inscription === "Validée" ? "#065F46" : "#92400E" }}>
                         {ins.statut_inscription}
                       </span>
                     </td>
-                    <td style={{ padding: "12px", fontSize: "13px", color: "#444" }}>
+                    <td style={{ padding: "12px", fontSize: "13px", color: "#3F3F46" }}>
                       {new Date(ins.date_inscription).toLocaleDateString("fr-FR")}
                     </td>
                   </tr>
@@ -206,7 +206,7 @@ export default function FicheBeneficiaire() {
           <div style={{ background: "#fff", borderRadius: "16px", padding: "2rem", width: "100%", maxWidth: "480px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
               <h2 style={{ fontSize: "18px", fontWeight: "700" }}>Inscrire à un programme</h2>
-              <button onClick={() => setShowModalInscrire(false)} style={{ background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#888" }}>✕</button>
+              <button onClick={() => setShowModalInscrire(false)} style={{ background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#71717A" }}>✕</button>
             </div>
 
             {erreur && (
@@ -262,7 +262,7 @@ export default function FicheBeneficiaire() {
                 <button
                   type="button"
                   onClick={() => setShowModalInscrire(false)}
-                  style={{ padding: "10px 20px", background: "#f0f0f0", color: "#333", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" }}
+                  style={{ padding: "10px 20px", background: "#E4E4E7", color: "#3F3F46", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" }}
                 >
                   Annuler
                 </button>
@@ -285,7 +285,7 @@ export default function FicheBeneficiaire() {
           <div style={{ background: "#fff", borderRadius: "16px", padding: "2rem", width: "100%", maxWidth: "600px", maxHeight: "90vh", overflowY: "auto" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
               <h2 style={{ fontSize: "18px", fontWeight: "700" }}>Modifier la fiche</h2>
-              <button onClick={() => setShowModalModifier(false)} style={{ background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#888" }}>✕</button>
+              <button onClick={() => setShowModalModifier(false)} style={{ background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#71717A" }}>✕</button>
             </div>
 
             {erreur && (
@@ -332,7 +332,7 @@ export default function FicheBeneficiaire() {
                 <button
                   type="button"
                   onClick={() => setShowModalModifier(false)}
-                  style={{ padding: "10px 20px", background: "#f0f0f0", color: "#333", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" }}
+                  style={{ padding: "10px 20px", background: "#E4E4E7", color: "#3F3F46", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" }}
                 >
                   Annuler
                 </button>
@@ -354,9 +354,9 @@ export default function FicheBeneficiaire() {
 
 function InfoRow({ label, value }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "2px", padding: "8px 0", borderBottom: "1px solid #f5f5f5" }}>
-      <span style={{ fontSize: "11px", color: "#aaa", textTransform: "uppercase", letterSpacing: "0.04em" }}>{label}</span>
-      <span style={{ fontSize: "13px", color: "#1a1a1a", fontWeight: "500" }}>{value}</span>
+    <div style={{ display: "flex", flexDirection: "column", gap: "2px", padding: "8px 0", borderBottom: "1px solid #F4F4F5" }}>
+      <span style={{ fontSize: "11px", color: "#A1A1AA", textTransform: "uppercase", letterSpacing: "0.04em" }}>{label}</span>
+      <span style={{ fontSize: "13px", color: "#18181B", fontWeight: "500" }}>{value}</span>
     </div>
   );
 }
@@ -370,7 +370,7 @@ function Field({ label, name, type = "text", value, onChange, required = false }
   );
 }
 
-const cardStyle = { background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0" };
-const cardTitleStyle = { fontSize: "15px", fontWeight: "700", color: "#1a1a1a", marginBottom: "1rem" };
-const labelStyle = { display: "block", fontSize: "13px", fontWeight: "500", color: "#444", marginBottom: "6px" };
-const inputStyle = { width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1.5px solid #e0e0e0", fontSize: "14px", background: "#fafafa" };
+const cardStyle = { background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #E4E4E7" };
+const cardTitleStyle = { fontSize: "15px", fontWeight: "700", color: "#18181B", marginBottom: "1rem" };
+const labelStyle = { display: "block", fontSize: "13px", fontWeight: "500", color: "#3F3F46", marginBottom: "6px" };
+const inputStyle = { width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1.5px solid #E4E4E7", fontSize: "14px", background: "#fafafa" };

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Check, CircleCheck, Plus, Save, Send, Trash2, TriangleAlert, Undo2, X } from "lucide-react";
+import { ArrowLeft, Check, CircleCheck, ClipboardCheck, Plus, Printer, Save, Send, Trash2, TriangleAlert, Undo2, X } from "lucide-react";
 import api from "../../services/api";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -9,11 +9,12 @@ import { Input, Label, Select, Textarea } from "../../components/ui/Input";
 import { Etat } from "../conductor/ui";
 import { dateFr, useDonnees } from "../conductor/outils";
 import { fcfa } from "../planification/outils";
-import { ACTIONS_ACHAT, ETAPES, STATUTS, etapeCourante, echeancier, messageErreur, moisCourant, moisFr, montantBesoin } from "./outils";
+import { ACTIONS_ACHAT, ETAPES, MODELES, STATUTS, etapeCourante, echeancier, messageErreur, moisCourant, moisFr, montantBesoin } from "./outils";
 import { cn } from "../../lib/utils";
 import { PanneauAchat, SuiviAchat } from "./Achat";
 import { Initiales } from "./Frise";
 import { Onglets } from "../../components/ui/Onglets";
+import MenuDeroulant from "../../components/ui/MenuDeroulant";
 
 const BESOIN_VIDE = () => ({ designation: "", quantite: 1, prix_unitaire: "", premier_mois: moisCourant(), nb_mois: 1 });
 
@@ -233,6 +234,7 @@ function Vue({ req, recharger }) {
       <Entete
         titre={<>{req.reference} <Badge variant={STATUTS[req.statut]?.variant} className="ml-2 align-middle">{req.statut_libelle}</Badge></>}
         sousTitre={`${req.objet} · ${req.projet_libelle}${req.activite_libelle ? ` · ${req.activite_libelle}` : ""} · demandée par ${req.demandeur_nom} le ${dateFr(req.created_at)}`}
+        actions={<MenuImpression id={req.id} />}
       />
 
       {etape >= 0 ? <Etapes courante={etape} /> : (
@@ -397,15 +399,33 @@ function Imputations({ req, envoi, valider }) {
 
 // ─── Morceaux d'écran ─────────────────────────────────────────────────────────
 
-function Entete({ titre, sousTitre }) {
+function Entete({ titre, sousTitre, actions }) {
   return (
     <div className="mb-5">
       <Link to="/finances/requisitions" className="mb-2 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
         <ArrowLeft className="size-4" aria-hidden="true" /> Réquisitions
       </Link>
-      <h1 className="text-2xl font-bold leading-tight">{titre}</h1>
-      <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{sousTitre}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.015em]">{titre}</h1>
+          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{sousTitre}</p>
+        </div>
+        {actions}
+      </div>
     </div>
+  );
+}
+
+/** Les documents de décaissement aux modèles de l'organisation, prêts à imprimer et à signer. */
+function MenuImpression({ id }) {
+  const naviguer = useNavigate();
+  return (
+    <MenuDeroulant libelle={<><Printer className="size-4" aria-hidden="true" /> Imprimer</>}
+      className="h-9 rounded-md border border-border bg-card px-3 text-[13.5px] font-medium text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-muted">
+      {Object.entries(MODELES).map(([code, libelle]) => (
+        <button key={code} onClick={() => naviguer(`/finances/requisitions/${id}/imprimer/${code}`)}>{libelle}</button>
+      ))}
+    </MenuDeroulant>
   );
 }
 
@@ -562,6 +582,7 @@ function OngletPaiement({ req }) {
   }
   const qualites = { direction: "Direction", finances: "Finances" };
   return (
+    <>
     <Card>
       <CardHeader>
         <CardTitle>Ordre de paiement</CardTitle>
@@ -586,6 +607,51 @@ function OngletPaiement({ req }) {
             );
           })}
         </ul>
+      </CardContent>
+    </Card>
+    <FicheDepenses req={req} />
+    </>
+  );
+}
+
+// Fiche de suivi et de justification des dépenses (CDC trésorerie §8.5) : ouverte après le paiement
+function FicheDepenses({ req }) {
+  const navigate = useNavigate();
+  const [erreur, setErreur] = useState("");
+  const [envoi, setEnvoi] = useState(false);
+
+  const ouvrir = () => {
+    setErreur("");
+    setEnvoi(true);
+    api.post(`decaissements/requisitions/${req.id}/fiche/`)
+      .then(({ data }) => navigate(`/finances/justifications/${data.id}`))
+      .catch((err) => { setErreur(messageErreur(err)); setEnvoi(false); });
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Fiche de suivi des dépenses</CardTitle>
+        <CardDescription>Le bénéficiaire y justifie ses dépenses, demande un complément et déclare le retour du reliquat.</CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-3">
+        {req.fiche ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <Badge variant="primary">{req.fiche.reference}</Badge>
+            <span className="text-sm text-muted-foreground">{req.fiche.statut_libelle}</span>
+            <Button size="sm" onClick={() => navigate(`/finances/justifications/${req.fiche.id}`)}>
+              <ClipboardCheck aria-hidden="true" /> Ouvrir la fiche
+            </Button>
+          </div>
+        ) : (
+          <div className="grid gap-2">
+            <p className="text-sm text-muted-foreground">Le paiement est exécuté : ouvrez la fiche pour justifier les dépenses.</p>
+            <Button size="sm" disabled={envoi} onClick={ouvrir} className="justify-self-start">
+              <ClipboardCheck aria-hidden="true" /> Ouvrir la fiche de dépenses
+            </Button>
+          </div>
+        )}
+        {erreur && <p role="alert" className="text-sm font-semibold text-destructive">{erreur}</p>}
       </CardContent>
     </Card>
   );

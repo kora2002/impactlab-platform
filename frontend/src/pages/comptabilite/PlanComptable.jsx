@@ -32,7 +32,7 @@ export default function PlanComptable() {
   return (
     <div className="mx-auto max-w-6xl">
       <div className="mb-5">
-        <h1 className="text-2xl font-bold leading-tight">Plan comptable</h1>
+        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.015em]">Plan comptable</h1>
         <p className="mt-1 text-sm text-muted-foreground">Le référentiel SYCEBNL transmis par Impact'Lab, importé sans modification. Seuls les comptes sans sous-compte reçoivent des écritures.</p>
       </div>
 

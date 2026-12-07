@@ -28,7 +28,7 @@ export default function Editions() {
   return (
     <div className="mx-auto max-w-6xl">
       <div className="mb-5">
-        <h1 className="text-2xl font-bold leading-tight">Balance et grand livre</h1>
+        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.015em]">Balance et grand livre</h1>
         <p className="mt-1 text-sm text-muted-foreground">Écritures validées seulement. Les à-nouveaux reprennent le journal AN et les mouvements de l'exercice antérieurs à la période.</p>
       </div>
 

@@ -2,6 +2,7 @@ from datetime import date
 
 from django.db.models import ProtectedError, Q
 from django.shortcuts import get_object_or_404
+from django.utils.dateparse import parse_date
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
@@ -9,11 +10,12 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.projets.models import Projet
+from apps.comptabilite.models import CompteTresorerie
 from apps.users.permissions import EstFinancesOuDirection, LecturePilotageEcritureFinances
 
-from . import regles
-from .models import BonCommande, Fournisseur, LigneBudgetaire, MouvementCaisse, Offre, Paiement, Requisition
-from .serializers import FournisseurSerializer, LigneBudgetaireSerializer, RequisitionSerializer, fiche
+from . import fiches, regles
+from .models import BonCommande, FicheDepense, Fournisseur, LigneBudgetaire, LigneDepense, MouvementCaisse, Offre, Paiement, Requisition, RetourMonnaie
+from .serializers import FournisseurSerializer, LigneBudgetaireSerializer, RequisitionSerializer, fiche, fiche_depense, fiche_depense_liste, impression
 
 VOIENT_TOUT = ['direction', 'finances']
 
@@ -239,7 +241,7 @@ class CockpitView(APIView):
     def get(self, request):
         projet = request.query_params.get('projet')
         lignes = LigneBudgetaire.objects.all()
-        payees = Paiement.objects.filter(date_execution__isnull=False).select_related('requisition')
+        payees = Paiement.objects.filter(date_execution__isnull=False).select_related('requisition').prefetch_related('requisition__decisions')
         if projet:
             lignes, payees = lignes.filter(projet_id=projet), payees.filter(requisition__projet_id=projet)
 
@@ -253,7 +255,10 @@ class CockpitView(APIView):
         paye_par_mois = [{'mois': f"{a}-{m:02d}",
                           'montant': sum(p.montant for p in payees if (p.date_execution.year, p.date_execution.month) == (a, m))}
                          for a, m in mois]
-        delais = [(p.date_execution - p.requisition.created_at.date()).days for p in payees]
+        delais = [regles.delai_traitement(p) for p in payees]
+        # Un paiement antérieur à sa demande est impossible (import ou jeu de démonstration) :
+        # il tirerait la moyenne vers le bas. On la calcule sur les délais cohérents et on signale l'écart.
+        coherents = [delai for delai in delais if delai >= 0]
 
         requisitions = requisitions_visibles(request.user)
         if projet:
@@ -261,10 +266,180 @@ class CockpitView(APIView):
         solde = regles.solde_caisse()
         return Response({
             'totaux': totaux, 'par_ligne': par_ligne, 'paye_par_mois': paye_par_mois,
-            'delai_moyen': round(sum(delais) / len(delais), 1) if delais else None,
+            'delai_moyen': round(sum(coherents) / len(coherents), 1) if coherents else None,
             'nb_payees': len(delais),
+            'delais_incoherents': len(delais) - len(coherents),
             'nb_bons': BonCommande.objects.filter(requisition__in=requisitions).count(),
             'a_traiter': regles.a_traiter(requisitions.select_related('demandeur'), request.user),
             'caisse': {'solde': solde, 'alertes': regles.alertes_caisse(solde),
                        'fonds': regles.FONDS_DE_CAISSE, 'plafond': regles.PLAFOND_CAISSE},
         })
+
+
+# ─── Lot D4 : fiche de suivi et de justification des dépenses (CDC §8.5) ──────
+
+def fiches_visibles(utilisateur):
+    """La Direction et les Finances voient tout ; les autres leur fiche et celles de leurs demandes."""
+    fiches = FicheDepense.objects.select_related('requisition__projet', 'requisition__activite', 'beneficiaire', 'paiement',
+                                                 'cloturee_par')
+    if utilisateur.role in VOIENT_TOUT:
+        return fiches
+    return fiches.filter(Q(beneficiaire=utilisateur) | Q(requisition__demandeur=utilisateur))
+
+
+def _fiche_visible(utilisateur, pk):
+    return get_object_or_404(fiches_visibles(utilisateur), pk=pk)
+
+
+class RequisitionImpressionView(APIView):
+    """GET /api/decaissements/requisitions/<id>/impression/ : données des documents de décaissement à imprimer."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        return Response(impression(get_object_or_404(requisitions_visibles(request.user), pk=pk)))
+
+
+class RequisitionFicheView(APIView):
+    """POST /api/decaissements/requisitions/<id>/fiche/ : ouvre la fiche d'un décaissement payé."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        requisition = get_object_or_404(requisitions_visibles(request.user), pk=pk)
+        fiche = fiches.creer(requisition, request.user, request.data)
+        return Response(fiche_depense(fiche, request.user), status=status.HTTP_201_CREATED)
+
+
+class FicheListView(APIView):
+    """GET /api/decaissements/fiches/?statut=&projet=&requisition= : les fiches visibles."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        p = request.query_params
+        requetes = fiches_visibles(request.user).prefetch_related('lignes', 'retours', 'complements__requisition__besoins')
+        if p.get('statut'):
+            requetes = requetes.filter(statut__in=[s for s in p['statut'].split(',') if s])
+        if p.get('projet'):
+            requetes = requetes.filter(requisition__projet_id=p['projet'])
+        if p.get('requisition'):
+            requetes = requetes.filter(requisition_id=p['requisition'])
+        return Response([fiche_depense_liste(fiche) for fiche in requetes])
+
+
+class ComptesTresorerieView(APIView):
+    """GET /api/decaissements/tresorerie/ : comptes actifs où déclarer un retour de monnaie (tout utilisateur)."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response([{'id': compte.id, 'libelle': compte.libelle, 'type': compte.type}
+                         for compte in CompteTresorerie.objects.filter(actif=True)])
+
+
+class EtatJustificationsView(APIView):
+    """GET /api/decaissements/etats/justifications/?projet=&beneficiaire=&du=&au= : état CDC §14."""
+    permission_classes = [EstFinancesOuDirection]
+
+    def get(self, request):
+        p = request.query_params
+        requetes = FicheDepense.objects.select_related('requisition__projet', 'beneficiaire', 'paiement').prefetch_related(
+            'lignes', 'retours', 'complements__requisition__paiement')
+        if p.get('projet'):
+            requetes = requetes.filter(requisition__projet_id=p['projet'])
+        if p.get('beneficiaire'):
+            requetes = requetes.filter(beneficiaire_id=p['beneficiaire'])
+        du, au = parse_date(p.get('du') or ''), parse_date(p.get('au') or '')
+        if du:
+            requetes = requetes.filter(requisition__paiement__date_execution__gte=du)
+        if au:
+            requetes = requetes.filter(requisition__paiement__date_execution__lte=au)
+        return Response({
+            **fiches.etat_justifications(requetes.order_by('reference')),
+            'filtres': {'projet': p.get('projet') or '', 'beneficiaire': p.get('beneficiaire') or '',
+                        'du': du and du.isoformat(), 'au': au and au.isoformat()},
+        })
+
+
+class FicheDetailView(APIView):
+    """GET /api/decaissements/fiches/<id>/"""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        return Response(fiche_depense(_fiche_visible(request.user, pk), request.user))
+
+
+class FicheLigneView(APIView):
+    """POST /api/decaissements/fiches/<id>/lignes/ : ajoute une dépense justifiée."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        fiche = _fiche_visible(request.user, pk)
+        fiches.ajouter_ligne(fiche, request.user, request.data)
+        return Response(fiche_depense(fiche, request.user), status=status.HTTP_201_CREATED)
+
+
+class LigneDepenseDeleteView(APIView):
+    """DELETE /api/decaissements/lignes-depense/<id>/"""
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, pk):
+        ligne = get_object_or_404(LigneDepense, pk=pk)
+        fiche = ligne.fiche
+        if not fiches.peut_voir(fiche, request.user):
+            return Response({'detail': "Cette dépense ne vous est pas accessible."}, status=status.HTTP_404_NOT_FOUND)
+        fiches.supprimer_ligne(ligne, request.user)
+        return Response(fiche_depense(fiche, request.user))
+
+
+class FicheActionView(APIView):
+    """POST /api/decaissements/fiches/<id>/<action>/ : soumettre, verifier, cloturer."""
+    permission_classes = [IsAuthenticated]
+    ACTIONS = {'soumettre': fiches.soumettre, 'verifier': fiches.verifier}
+
+    def post(self, request, pk, action):
+        if action not in self.ACTIONS and action != 'cloturer':
+            return Response({'detail': "Action inconnue."}, status=status.HTTP_404_NOT_FOUND)
+        fiche = _fiche_visible(request.user, pk)
+        if action == 'cloturer':
+            fiches.cloturer(fiche, request.user, derogation=bool(request.data.get('derogation')),
+                            motif=request.data.get('motif', ''))
+        else:
+            self.ACTIONS[action](fiche, request.user)
+        fiche.refresh_from_db()
+        return Response(fiche_depense(fiche, request.user))
+
+
+class FicheComplementView(APIView):
+    """POST /api/decaissements/fiches/<id>/complements/ : nouvelle demande de décaissement complémentaire."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        fiche = _fiche_visible(request.user, pk)
+        fiches.demander_complement(fiche, request.user, request.data)
+        fiche.refresh_from_db()
+        return Response(fiche_depense(fiche, request.user), status=status.HTTP_201_CREATED)
+
+
+class FicheRetourView(APIView):
+    """POST /api/decaissements/fiches/<id>/retours/ : déclare un retour de monnaie (fichier facultatif)."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        fiche = _fiche_visible(request.user, pk)
+        # Un formulaire multipart arrive en QueryDict : on reprend les valeurs une à une, fichier compris
+        donnees = request.data.dict() if hasattr(request.data, 'dict') else dict(request.data)
+        donnees['preuve'] = request.FILES.get('preuve') or ''
+        fiches.declarer_retour(fiche, request.user, donnees)
+        return Response(fiche_depense(fiche, request.user), status=status.HTTP_201_CREATED)
+
+
+class RetourConfirmerView(APIView):
+    """POST /api/decaissements/retours/<id>/confirmer/ : encaisse le retour et propose son écriture."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        retour = get_object_or_404(RetourMonnaie.objects.select_related('fiche'), pk=pk)
+        if not fiches.peut_voir(retour.fiche, request.user):
+            return Response({'detail': "Ce retour ne vous est pas accessible."}, status=status.HTTP_404_NOT_FOUND)
+        fiches.confirmer_retour(retour, request.user)
+        fiche = retour.fiche
+        fiche.refresh_from_db()
+        return Response(fiche_depense(fiche, request.user))

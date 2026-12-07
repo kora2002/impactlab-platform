@@ -69,3 +69,10 @@ export function messageErreur(err) {
   parcourir(data);
   return textes.join(" ") || "L'opération n'a pas abouti.";
 }
+
+// Documents de décaissement imprimables (page Impression), d'après les modèles Word de l'organisation
+export const MODELES = {
+  requisition: "Formulaire de réquisition",
+  demande: "Demande et autorisation de décaissement",
+  autorisation: "Autorisation de décaissement",
+};

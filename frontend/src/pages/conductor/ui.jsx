@@ -5,7 +5,7 @@ const NIVEAU_STATUT = { "Terminé": "vert", "En cours": "orange", "Non démarré
 
 export function Pastille({ niveau = "", children }) {
   return (
-    <span style={{ ...TEINTES[niveau] || TEINTES[""], padding: "3px 10px", borderRadius: "20px", fontSize: "12px", fontWeight: "600", whiteSpace: "nowrap" }}>
+    <span style={{ ...TEINTES[niveau] || TEINTES[""], display: "inline-flex", alignItems: "center", padding: "2px 8px", borderRadius: "6px", fontSize: "11.5px", fontWeight: "600", lineHeight: "18px", whiteSpace: "nowrap" }}>
       {children}
     </span>
   );
@@ -39,8 +39,8 @@ export function Etat({ ressource, children }) {
 export function Barre({ taux, repere, couleur = BLEU_BARRE, hauteur = 10 }) {
   const largeur = Math.max(0, Math.min(1, taux || 0)) * 100;
   return (
-    <div style={{ position: "relative", background: "#EEF1F4", borderRadius: "6px", height: hauteur, minWidth: "60px" }}>
-      <div style={{ width: `${largeur}%`, background: couleur, height: "100%", borderRadius: "6px" }} />
+    <div style={{ position: "relative", background: "var(--muted)", borderRadius: "999px", height: hauteur, minWidth: "60px" }}>
+      <div style={{ width: `${largeur}%`, background: couleur, height: "100%", borderRadius: "999px" }} />
       {repere !== undefined && (
         <div style={{ position: "absolute", left: `${repere * 100}%`, top: -3, bottom: -3, width: "2px", background: "#A3261B" }} />
       )}
@@ -54,12 +54,12 @@ export function BarreEmpilee({ segments }) {
   if (!total) return <div style={s.note}>Pas encore de données à afficher.</div>;
   return (
     <div>
-      <div style={{ display: "flex", height: "18px", borderRadius: "6px", overflow: "hidden" }}>
+      <div style={{ display: "flex", height: "14px", borderRadius: "999px", overflow: "hidden", gap: "2px" }}>
         {segments.filter((segment) => segment.valeur > 0).map((segment) => (
           <div key={segment.libelle} style={{ width: `${(segment.valeur / total) * 100}%`, background: segment.couleur }} />
         ))}
       </div>
-      <div style={{ display: "flex", gap: "14px", flexWrap: "wrap", marginTop: "8px", fontSize: "12px", color: "#555" }}>
+      <div style={{ display: "flex", gap: "14px", flexWrap: "wrap", marginTop: "8px", fontSize: "12px", color: "var(--texte-doux)" }}>
         {segments.map((segment) => (
           <span key={segment.libelle}>
             <span style={{ display: "inline-block", width: 10, height: 10, borderRadius: 2, background: segment.couleur, marginRight: 5 }} />
@@ -74,9 +74,9 @@ export function BarreEmpilee({ segments }) {
 /** Ligne « libellé : valeur » des fiches. */
 export function Ligne({ libelle, children }) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", gap: "12px", padding: "5px 0", borderBottom: "1px solid #f5f5f5", fontSize: "13px" }}>
-      <span style={{ color: "#666" }}>{libelle}</span>
-      <span style={{ fontWeight: "600", color: "#1a1a1a", textAlign: "right", minWidth: 0, overflowWrap: "anywhere" }}>{children}</span>
+    <div style={{ display: "flex", justifyContent: "space-between", gap: "12px", padding: "7px 0", borderBottom: "1px solid var(--bordure-legere)", fontSize: "13.5px" }}>
+      <span style={{ color: "var(--texte-doux)" }}>{libelle}</span>
+      <span style={{ fontWeight: "500", color: "var(--texte)", textAlign: "right", minWidth: 0, overflowWrap: "anywhere" }}>{children}</span>
     </div>
   );
 }
@@ -101,7 +101,7 @@ export function TableJP({ jps, avecJL = false }) {
       </thead>
       <tbody>
         {jps.map((jp) => (
-          <tr key={jp.id} style={jp.doublon ? { background: "#EEEEEE" } : undefined}>
+          <tr key={jp.id} style={jp.doublon ? { background: "var(--muted)" } : undefined}>
             <td style={s.td}><Link to={`/conductor/jp/${jp.id}`} style={s.lien}>{jp.nom}</Link></td>
             <td style={s.td}>{texte(jp.genre)}</td>
             <td style={s.td}>{texte(jp.age)}</td>

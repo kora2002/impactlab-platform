@@ -33,7 +33,7 @@ export default function Recettes() {
   return (
     <div className="mx-auto max-w-6xl">
       <div className="mb-5">
-        <h1 className="text-2xl font-bold leading-tight">Recettes</h1>
+        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.015em]">Recettes</h1>
         <p className="mt-1 text-sm text-muted-foreground">Subventions, cotisations et prestations : ce qui est accordé ou facturé, ce qui est réellement encaissé, et le reste à recevoir.</p>
       </div>
       {succes && <p role="status" className="mb-4 rounded-md border border-success/30 bg-success-soft px-4 py-3 text-sm text-success">{succes}</p>}
@@ -70,7 +70,7 @@ export default function Recettes() {
                                   <td className="px-4 py-3">
                                     <span className="font-semibold">{r.reference}</span> <Badge variant={variante}>{etat}</Badge>
                                     <span className="block">{r.tiers} · {r.libelle}</span>
-                                    <span className="block text-xs text-muted-foreground">{NATURES[r.nature]}{r.projet_code && ` · ${r.projet_code}`}{r.tranche_libelle && ` · ${r.tranche_libelle}`}</span>
+                                    <span className="block text-xs text-muted-foreground">{NATURES[r.nature] || r.nature_libelle}{r.projet_code && ` · ${r.projet_code}`}{r.tranche_libelle && ` · ${r.tranche_libelle}`}</span>
                                     {r.encaissements.map((e) => (
                                       <span key={e.id} className="block text-xs text-muted-foreground">
                                         Encaissé le {new Date(e.date).toLocaleDateString("fr-FR")} : {fcfa(e.montant)} sur {e.compte} (réf. {e.reference})

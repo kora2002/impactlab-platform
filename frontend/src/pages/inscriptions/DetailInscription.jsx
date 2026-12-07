@@ -55,8 +55,8 @@ export default function DetailInscription() {
       .catch(() => setErreur("Erreur lors de l'abandon."));
   };
 
-  if (chargement) return <div style={{ padding: "2rem", color: "#888" }}>Chargement...</div>;
-  if (!inscription) return <div style={{ padding: "2rem", color: "#888" }}>Inscription introuvable.</div>;
+  if (chargement) return <div style={{ padding: "2rem", color: "#71717A" }}>Chargement...</div>;
+  if (!inscription) return <div style={{ padding: "2rem", color: "#71717A" }}>Inscription introuvable.</div>;
 
   const statutColors = {
     en_attente: { background: "#FEF9EC", color: "#92400E" },
@@ -166,7 +166,7 @@ export default function DetailInscription() {
         <div style={{ ...s.card, gridColumn: "1 / -1" }}>
           <div style={s.cardTitle}>Parcours ({inscription.progressions?.length} étape(s))</div>
           {inscription.progressions?.length === 0 ? (
-            <p style={{ color: "#aaa", fontSize: "13px" }}>Aucune progression enregistrée.</p>
+            <p style={{ color: "#A1A1AA", fontSize: "13px" }}>Aucune progression enregistrée.</p>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
               {inscription.progressions?.map((p) => (
@@ -176,11 +176,11 @@ export default function DetailInscription() {
                   </div>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: "13px", fontWeight: "500" }}>{p.etape_nom}</div>
-                    <div style={{ fontSize: "12px", color: "#888" }}>
+                    <div style={{ fontSize: "12px", color: "#71717A" }}>
                       Entrée : {new Date(p.date_entree).toLocaleDateString("fr-FR")}
                       {p.date_sortie && ` — Sortie : ${new Date(p.date_sortie).toLocaleDateString("fr-FR")}`}
                     </div>
-                    {p.commentaire && <div style={{ fontSize: "12px", color: "#666", marginTop: "2px" }}>{p.commentaire}</div>}
+                    {p.commentaire && <div style={{ fontSize: "12px", color: "#71717A", marginTop: "2px" }}>{p.commentaire}</div>}
                   </div>
                   <span style={{ ...s.badge, ...(progressionColors[p.statut] || {}) }}>
                     {p.statut_display}
@@ -197,26 +197,26 @@ export default function DetailInscription() {
 
 function InfoRow({ label, value }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "2px", padding: "8px 0", borderBottom: "1px solid #f5f5f5" }}>
-      <span style={{ fontSize: "11px", color: "#aaa", textTransform: "uppercase", letterSpacing: "0.04em" }}>{label}</span>
-      <span style={{ fontSize: "13px", color: "#1a1a1a", fontWeight: "500" }}>{value}</span>
+    <div style={{ display: "flex", flexDirection: "column", gap: "2px", padding: "8px 0", borderBottom: "1px solid #F4F4F5" }}>
+      <span style={{ fontSize: "11px", color: "#A1A1AA", textTransform: "uppercase", letterSpacing: "0.04em" }}>{label}</span>
+      <span style={{ fontSize: "13px", color: "#18181B", fontWeight: "500" }}>{value}</span>
     </div>
   );
 }
 
 const s = {
   header:           { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" },
-  titre:            { fontSize: "22px", fontWeight: "700", color: "#1a1a1a" },
-  sousTitre:        { fontSize: "13px", color: "#888" },
+  titre:            { fontSize: "22px", fontWeight: "700", color: "#18181B" },
+  sousTitre:        { fontSize: "13px", color: "#71717A" },
   grid2:            { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" },
-  card:             { background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0" },
-  cardTitle:        { fontWeight: "600", fontSize: "14px", color: "#1a1a1a", marginBottom: "1rem" },
+  card:             { background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #E4E4E7" },
+  cardTitle:        { fontWeight: "600", fontSize: "14px", color: "#18181B", marginBottom: "1rem" },
   badge:            { padding: "6px 14px", borderRadius: "20px", fontSize: "13px", fontWeight: "600" },
   btnPrimary:       { padding: "10px 18px", background: "#1F75BE", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
-  btnSecondary:     { padding: "8px 14px", background: "#f0f0f0", color: "#333", borderRadius: "8px", fontSize: "13px", border: "none", cursor: "pointer" },
+  btnSecondary:     { padding: "8px 14px", background: "#E4E4E7", color: "#3F3F46", borderRadius: "8px", fontSize: "13px", border: "none", cursor: "pointer" },
   btnAction:        { width: "100%", padding: "12px", borderRadius: "8px", fontWeight: "600", fontSize: "14px", cursor: "pointer", textAlign: "left" },
   alertSuccess:     { background: "#ECFDF5", color: "#065F46", padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },
   alertError:       { background: "#FEF2F2", color: "#B91C1C", padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },
-  progressionItem:  { display: "flex", alignItems: "center", gap: "12px", padding: "12px", background: "#f8f9fa", borderRadius: "8px" },
+  progressionItem:  { display: "flex", alignItems: "center", gap: "12px", padding: "12px", background: "#FAFAFA", borderRadius: "8px" },
   progressionNumero:{ width: "32px", height: "32px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "700", fontSize: "13px", flexShrink: 0 },
 };

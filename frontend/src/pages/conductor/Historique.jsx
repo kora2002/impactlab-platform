@@ -25,7 +25,7 @@ export default function Historique({ round }) {
         const points = releves.map((r) => ({ date: dateFr(r.date), valeur: r[code] ?? null }));
         return (
           <Carte titre="Évolution d'un indicateur, relevé après relevé">
-            <label style={{ fontSize: "13px", color: "#555" }}>
+            <label style={{ fontSize: "13px", color: "#71717A" }}>
               Indicateur{" "}
               <select value={code} onChange={(e) => setCode(e.target.value)} style={s.champ}>
                 {Object.entries(INDICATEURS).map(([c, libelle]) => <option key={c} value={c}>{libelle}</option>)}
@@ -34,7 +34,7 @@ export default function Historique({ round }) {
             <div style={{ height: "300px", marginTop: "1rem" }}>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={points} margin={{ top: 10, right: 20, bottom: 0, left: 0 }}>
-                  <CartesianGrid stroke="#eee" />
+                  <CartesianGrid stroke="#E4E4E7" />
                   <XAxis dataKey="date" fontSize={12} />
                   <YAxis fontSize={12} tickFormatter={(v) => (EN_POURCENT.has(code) ? pct(v, 0) : v)} />
                   <Tooltip formatter={(v) => [afficher(v), INDICATEURS[code]]} />

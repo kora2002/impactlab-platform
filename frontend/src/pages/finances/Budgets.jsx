@@ -42,7 +42,7 @@ export default function Budgets() {
   return (
     <div className="mx-auto max-w-6xl">
       <div className="mb-5">
-        <h1 className="text-2xl font-bold leading-tight">Budgets des projets</h1>
+        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.015em]">Budgets des projets</h1>
         <p className="mt-1 text-sm text-muted-foreground">Les lignes budgétaires sur lesquelles l'équipe finance impute chaque réquisition.</p>
       </div>
 

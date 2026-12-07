@@ -133,6 +133,8 @@ class RecetteSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if attrs['montant'] <= 0:
             raise serializers.ValidationError({'montant': "Le montant attendu doit être positif."})
+        if attrs.get('nature') == Recette.Nature.DON:
+            raise serializers.ValidationError({'nature': "Un don s'enregistre dans le registre des dons, qui crée sa recette."})
         tranche, projet = attrs.get('tranche'), attrs.get('projet')
         if tranche and tranche.financement.projet_id and projet and tranche.financement.projet_id != projet.id:
             raise serializers.ValidationError({'tranche': "Cette tranche appartient à la convention d'un autre projet."})

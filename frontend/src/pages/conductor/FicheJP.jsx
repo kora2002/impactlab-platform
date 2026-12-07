@@ -96,7 +96,7 @@ function Fiche({ f }) {
           {f.doublons.length === 0
             ? <div style={s.note}>Aucun doublon.</div>
             : f.doublons.map((d, i) => (
-              <div key={i} style={{ fontSize: "13px", padding: "6px 0", borderBottom: "1px solid #f5f5f5" }}>
+              <div key={i} style={{ fontSize: "13px", padding: "6px 0", borderBottom: "1px solid #F4F4F5" }}>
                 <Pastille niveau={d.probabilite >= 0.99 ? "rouge" : "orange"}>{pct(d.probabilite, 0)}</Pastille>{" "}
                 <strong>{d.nom}</strong> — JL : {texte(d.jeune_leader)}, {texte(d.organisation)}, présence {pct(d.pct_presence, 0)}
                 <div style={s.note}>Groupe {d.groupe} · {texte(d.type_correspondance)}</div>

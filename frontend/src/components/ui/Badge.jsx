@@ -12,7 +12,7 @@ const VARIANTES = {
 export function Badge({ className, variant = "default", ...props }) {
   return (
     <span
-      className={cn("inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", VARIANTES[variant], className)}
+      className={cn("inline-flex items-center whitespace-nowrap rounded-md border border-transparent px-2 py-0.5 text-[11.5px] font-semibold", VARIANTES[variant], className)}
       {...props}
     />
   );

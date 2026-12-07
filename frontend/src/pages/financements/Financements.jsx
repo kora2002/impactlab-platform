@@ -106,20 +106,20 @@ export default function Financements() {
     suspendu: { background: "#FEF2F2", color: "#B91C1C" },
   };
 
-  if (chargement) return <div style={{ padding: "2rem", color: "#888" }}>Chargement...</div>;
+  if (chargement) return <div style={{ padding: "2rem", color: "#71717A" }}>Chargement...</div>;
 
   return (
     <div>
       {/* En-tête */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
         <div>
-          <h1 style={{ fontSize: "22px", fontWeight: "700", color: "#1a1a1a" }}>Financements</h1>
-          <p style={{ fontSize: "13px", color: "#888", marginTop: "4px" }}>Gestion des financements et bailleurs</p>
+          <h1 style={{ fontSize: "22px", fontWeight: "700", color: "#18181B" }}>Financements</h1>
+          <p style={{ fontSize: "13px", color: "#71717A", marginTop: "4px" }}>Gestion des financements et bailleurs</p>
         </div>
         <div style={{ display: "flex", gap: "12px" }}>
           <button
             onClick={() => { setShowModalBailleur(true); setErreur(""); }}
-            style={{ padding: "10px 18px", background: "#f0f0f0", color: "#333", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" }}
+            style={{ padding: "10px 18px", background: "#E4E4E7", color: "#3F3F46", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" }}
           >
             + Nouveau bailleur
           </button>
@@ -147,34 +147,34 @@ export default function Financements() {
       {/* Indicateurs globaux */}
       {total && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "1rem", marginBottom: "1rem" }}>
-          <div style={{ background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0", borderTop: "3px solid #1F75BE" }}>
+          <div style={{ background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #E4E4E7", borderTop: "3px solid #1F75BE" }}>
             <div style={{ fontSize: "24px", fontWeight: "700", color: "#1F75BE" }}>{formatMontant(total.total_prevu)}</div>
-            <div style={{ fontSize: "13px", color: "#555", marginTop: "4px" }}>Total prévu</div>
+            <div style={{ fontSize: "13px", color: "#71717A", marginTop: "4px" }}>Total prévu</div>
           </div>
-          <div style={{ background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0", borderTop: "3px solid #2A7A22" }}>
+          <div style={{ background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #E4E4E7", borderTop: "3px solid #2A7A22" }}>
             <div style={{ fontSize: "24px", fontWeight: "700", color: "#2A7A22" }}>{formatMontant(total.total_realise)}</div>
-            <div style={{ fontSize: "13px", color: "#555", marginTop: "4px" }}>Total réalisé</div>
+            <div style={{ fontSize: "13px", color: "#71717A", marginTop: "4px" }}>Total réalisé</div>
           </div>
-          <div style={{ background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0", borderTop: "3px solid #BA7517" }}>
+          <div style={{ background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #E4E4E7", borderTop: "3px solid #BA7517" }}>
             <div style={{ fontSize: "24px", fontWeight: "700", color: "#BA7517" }}>{total.taux_global}%</div>
-            <div style={{ fontSize: "13px", color: "#555", marginTop: "4px" }}>Taux d'exécution global</div>
+            <div style={{ fontSize: "13px", color: "#71717A", marginTop: "4px" }}>Taux d'exécution global</div>
           </div>
         </div>
       )}
 
       {/* Tableau financements */}
-      <div style={{ background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0", marginBottom: "1rem" }}>
+      <div style={{ background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #E4E4E7", marginBottom: "1rem" }}>
         <div style={{ fontWeight: "600", fontSize: "14px", marginBottom: "1rem" }}>
           {financements.length} financement(s)
         </div>
         {financements.length === 0 ? (
-          <div style={{ padding: "2rem", textAlign: "center", color: "#aaa" }}>Aucun financement enregistré.</div>
+          <div style={{ padding: "2rem", textAlign: "center", color: "#A1A1AA" }}>Aucun financement enregistré.</div>
         ) : (
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
               <tr>
                 {["Programme", "Bailleur", "Montant prévu", "Montant réalisé", "Taux", "Échéance", "Statut", "Actions"].map((col) => (
-                  <th key={col} style={{ textAlign: "left", padding: "10px 12px", fontSize: "12px", fontWeight: "600", color: "#888", borderBottom: "2px solid #f0f0f0", textTransform: "uppercase" }}>
+                  <th key={col} style={{ textAlign: "left", padding: "10px 12px", fontSize: "12px", fontWeight: "600", color: "#71717A", borderBottom: "2px solid #E4E4E7", textTransform: "uppercase" }}>
                     {col}
                   </th>
                 ))}
@@ -182,20 +182,20 @@ export default function Financements() {
             </thead>
             <tbody>
               {financements.map((f) => (
-                <tr key={f.id} style={{ borderBottom: "1px solid #f5f5f5" }}>
+                <tr key={f.id} style={{ borderBottom: "1px solid #F4F4F5" }}>
                   <td style={{ padding: "12px", fontSize: "13px", fontWeight: "500" }}>{f.programme_nom}</td>
-                  <td style={{ padding: "12px", fontSize: "13px", color: "#444" }}>{f.bailleur_nom}</td>
-                  <td style={{ padding: "12px", fontSize: "13px", color: "#444" }}>{formatMontant(f.montant_prevu)}</td>
-                  <td style={{ padding: "12px", fontSize: "13px", color: "#444" }}>{formatMontant(f.montant_realise)}</td>
+                  <td style={{ padding: "12px", fontSize: "13px", color: "#3F3F46" }}>{f.bailleur_nom}</td>
+                  <td style={{ padding: "12px", fontSize: "13px", color: "#3F3F46" }}>{formatMontant(f.montant_prevu)}</td>
+                  <td style={{ padding: "12px", fontSize: "13px", color: "#3F3F46" }}>{formatMontant(f.montant_realise)}</td>
                   <td style={{ padding: "12px", fontSize: "13px" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <div style={{ flex: 1, height: "6px", background: "#f0f0f0", borderRadius: "99px", overflow: "hidden" }}>
+                      <div style={{ flex: 1, height: "6px", background: "#E4E4E7", borderRadius: "99px", overflow: "hidden" }}>
                         <div style={{ width: `${Math.min(f.taux_execution, 100)}%`, height: "100%", background: f.taux_execution >= 100 ? "#2A7A22" : "#1F75BE", borderRadius: "99px" }} />
                       </div>
-                      <span style={{ fontSize: "12px", fontWeight: "600", color: "#444", minWidth: "36px" }}>{f.taux_execution}%</span>
+                      <span style={{ fontSize: "12px", fontWeight: "600", color: "#3F3F46", minWidth: "36px" }}>{f.taux_execution}%</span>
                     </div>
                   </td>
-                  <td style={{ padding: "12px", fontSize: "13px", color: "#444" }}>
+                  <td style={{ padding: "12px", fontSize: "13px", color: "#3F3F46" }}>
                     {f.echeance ? new Date(f.echeance).toLocaleDateString("fr-FR") : "—"}
                   </td>
                   <td style={{ padding: "12px" }}>
@@ -221,7 +221,7 @@ export default function Financements() {
                         setShowModalFinancement(true);
                         setErreur("");
                       }}
-                      style={{ padding: "6px 12px", background: "#f0f0f0", color: "#333", borderRadius: "8px", fontSize: "12px", border: "none", cursor: "pointer" }}
+                      style={{ padding: "6px 12px", background: "#E4E4E7", color: "#3F3F46", borderRadius: "8px", fontSize: "12px", border: "none", cursor: "pointer" }}
                     >
                       Modifier
                     </button>
@@ -234,18 +234,18 @@ export default function Financements() {
       </div>
 
       {/* Tableau bailleurs */}
-      <div style={{ background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0" }}>
+      <div style={{ background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #E4E4E7" }}>
         <div style={{ fontWeight: "600", fontSize: "14px", marginBottom: "1rem" }}>
           {bailleurs.length} bailleur(s)
         </div>
         {bailleurs.length === 0 ? (
-          <div style={{ padding: "2rem", textAlign: "center", color: "#aaa" }}>Aucun bailleur enregistré.</div>
+          <div style={{ padding: "2rem", textAlign: "center", color: "#A1A1AA" }}>Aucun bailleur enregistré.</div>
         ) : (
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
               <tr>
                 {["Nom", "Type", "Pays", "Contact", "Email"].map((col) => (
-                  <th key={col} style={{ textAlign: "left", padding: "10px 12px", fontSize: "12px", fontWeight: "600", color: "#888", borderBottom: "2px solid #f0f0f0", textTransform: "uppercase" }}>
+                  <th key={col} style={{ textAlign: "left", padding: "10px 12px", fontSize: "12px", fontWeight: "600", color: "#71717A", borderBottom: "2px solid #E4E4E7", textTransform: "uppercase" }}>
                     {col}
                   </th>
                 ))}
@@ -253,12 +253,12 @@ export default function Financements() {
             </thead>
             <tbody>
               {bailleurs.map((b) => (
-                <tr key={b.id} style={{ borderBottom: "1px solid #f5f5f5" }}>
+                <tr key={b.id} style={{ borderBottom: "1px solid #F4F4F5" }}>
                   <td style={{ padding: "12px", fontSize: "13px", fontWeight: "500" }}>{b.nom}</td>
-                  <td style={{ padding: "12px", fontSize: "13px", color: "#444" }}>{b.type_display}</td>
-                  <td style={{ padding: "12px", fontSize: "13px", color: "#444" }}>{b.pays || "—"}</td>
-                  <td style={{ padding: "12px", fontSize: "13px", color: "#444" }}>{b.contact || "—"}</td>
-                  <td style={{ padding: "12px", fontSize: "13px", color: "#444" }}>{b.email || "—"}</td>
+                  <td style={{ padding: "12px", fontSize: "13px", color: "#3F3F46" }}>{b.type_display}</td>
+                  <td style={{ padding: "12px", fontSize: "13px", color: "#3F3F46" }}>{b.pays || "—"}</td>
+                  <td style={{ padding: "12px", fontSize: "13px", color: "#3F3F46" }}>{b.contact || "—"}</td>
+                  <td style={{ padding: "12px", fontSize: "13px", color: "#3F3F46" }}>{b.email || "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -274,7 +274,7 @@ export default function Financements() {
               <h2 style={{ fontSize: "18px", fontWeight: "700" }}>
                 {financementEnCoursId ? "Modifier le financement" : "Nouveau financement"}
               </h2>
-              <button onClick={() => setShowModalFinancement(false)} style={{ background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#888" }}>✕</button>
+              <button onClick={() => setShowModalFinancement(false)} style={{ background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#71717A" }}>✕</button>
             </div>
 
             {erreur && (
@@ -365,7 +365,7 @@ export default function Financements() {
                 <button
                   type="button"
                   onClick={() => setShowModalFinancement(false)}
-                  style={{ padding: "10px 20px", background: "#f0f0f0", color: "#333", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" }}
+                  style={{ padding: "10px 20px", background: "#E4E4E7", color: "#3F3F46", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" }}
                 >
                   Annuler
                 </button>
@@ -388,7 +388,7 @@ export default function Financements() {
           <div style={{ background: "#fff", borderRadius: "16px", padding: "2rem", width: "100%", maxWidth: "480px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
               <h2 style={{ fontSize: "18px", fontWeight: "700" }}>Nouveau bailleur</h2>
-              <button onClick={() => setShowModalBailleur(false)} style={{ background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#888" }}>✕</button>
+              <button onClick={() => setShowModalBailleur(false)} style={{ background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#71717A" }}>✕</button>
             </div>
 
             {erreur && (
@@ -424,7 +424,7 @@ export default function Financements() {
                 <button
                   type="button"
                   onClick={() => setShowModalBailleur(false)}
-                  style={{ padding: "10px 20px", background: "#f0f0f0", color: "#333", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" }}
+                  style={{ padding: "10px 20px", background: "#E4E4E7", color: "#3F3F46", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" }}
                 >
                   Annuler
                 </button>
@@ -464,7 +464,7 @@ const labelStyle = {
   display: "block",
   fontSize: "13px",
   fontWeight: "500",
-  color: "#444",
+  color: "#3F3F46",
   marginBottom: "6px",
 };
 
@@ -472,7 +472,7 @@ const inputStyle = {
   width: "100%",
   padding: "10px 14px",
   borderRadius: "8px",
-  border: "1.5px solid #e0e0e0",
+  border: "1.5px solid #E4E4E7",
   fontSize: "14px",
   background: "#fafafa",
 };

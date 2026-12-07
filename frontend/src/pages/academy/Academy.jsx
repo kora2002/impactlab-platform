@@ -86,7 +86,7 @@ export default function Academy() {
             <div style={s.modalHeader}>
               <div>
                 <h2 style={s.modalTitre}>{coursSelectionne.nom}</h2>
-                <p style={{ fontSize: "13px", color: "#888", margin: 0 }}>
+                <p style={{ fontSize: "13px", color: "#71717A", margin: 0 }}>
                   {coursSelectionne.nb_inscrits} inscrit(s)
                 </p>
               </div>
@@ -140,15 +140,15 @@ export default function Academy() {
 
 const s = {
   header:         { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" },
-  titre:          { fontSize: "22px", fontWeight: "700", color: "#1a1a1a" },
-  sousTitre:      { fontSize: "13px", color: "#888", marginTop: "4px" },
-  center:         { padding: "2rem", textAlign: "center", color: "#888" },
+  titre:          { fontSize: "22px", fontWeight: "700", color: "#18181B" },
+  sousTitre:      { fontSize: "13px", color: "#71717A", marginTop: "4px" },
+  center:         { padding: "2rem", textAlign: "center", color: "#71717A" },
   grid:           { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "1rem" },
-  card:           { background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0", display: "flex", flexDirection: "column", gap: "10px" },
+  card:           { background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #E4E4E7", display: "flex", flexDirection: "column", gap: "10px" },
   cardHeader:     { display: "flex", justifyContent: "space-between", alignItems: "center" },
   code:           { fontSize: "11px", fontWeight: "600", color: "#2A7A22", background: "#ECFDF5", padding: "3px 8px", borderRadius: "20px" },
-  cardTitle:      { fontSize: "14px", fontWeight: "700", color: "#1a1a1a", lineHeight: "1.4" },
-  resume:         { fontSize: "12px", color: "#666", lineHeight: "1.5", flex: 1 },
+  cardTitle:      { fontSize: "14px", fontWeight: "700", color: "#18181B", lineHeight: "1.4" },
+  resume:         { fontSize: "12px", color: "#71717A", lineHeight: "1.5", flex: 1 },
   cardFooter:     { display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "auto" },
   badgeCategorie: { fontSize: "11px", fontWeight: "600", color: "#1F75BE", background: "#EEF5F7", padding: "3px 8px", borderRadius: "20px" },
   badgeInvisible: { fontSize: "11px", fontWeight: "600", color: "#92400E", background: "#FEF9EC", padding: "3px 8px", borderRadius: "20px" },
@@ -159,9 +159,9 @@ const s = {
   modal:          { background: "#fff", borderRadius: "16px", padding: "2rem", width: "100%", maxWidth: "700px", maxHeight: "90vh", overflowY: "auto" },
   modalHeader:    { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" },
   modalTitre:     { fontSize: "18px", fontWeight: "700", margin: 0 },
-  btnClose:       { background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#888" },
+  btnClose:       { background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#71717A" },
   table:          { width: "100%", borderCollapse: "collapse" },
-  th:             { textAlign: "left", padding: "10px 12px", fontSize: "12px", fontWeight: "600", color: "#888", borderBottom: "2px solid #f0f0f0", textTransform: "uppercase" },
-  tr:             { borderBottom: "1px solid #f5f5f5" },
-  td:             { padding: "12px", fontSize: "13px", color: "#444", verticalAlign: "middle" },
+  th:             { textAlign: "left", padding: "10px 12px", fontSize: "12px", fontWeight: "600", color: "#71717A", borderBottom: "2px solid #E4E4E7", textTransform: "uppercase" },
+  tr:             { borderBottom: "1px solid #F4F4F5" },
+  td:             { padding: "12px", fontSize: "13px", color: "#3F3F46", verticalAlign: "middle" },
 };

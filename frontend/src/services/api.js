@@ -51,4 +51,37 @@ api.interceptors.response.use(async (response) => {
   return response;
 });
 
+// Session expirée (jeton d'accès de 8 h) : on le renouvelle une fois avec le jeton de rafraîchissement et on rejoue
+// la requête ; si c'est impossible, retour à la connexion au lieu de laisser chaque écran échouer en 401.
+let renouvellement = null;
+
+async function renouvelerAcces() {
+  const refresh = localStorage.getItem("refresh");
+  if (!refresh) throw new Error("Aucun jeton de rafraîchissement.");
+  // axios nu : la demande de renouvellement ne doit pas repasser par ces intercepteurs
+  const { data } = await axios.post(`${baseURL}users/token/refresh/`, { refresh });
+  localStorage.setItem("access", data.access);
+  if (data.refresh) localStorage.setItem("refresh", data.refresh);
+}
+
+function finDeSession() {
+  ["access", "refresh", "utilisateur"].forEach((cle) => localStorage.removeItem(cle));
+  if (window.location.pathname !== "/login") window.location.assign("/login");
+}
+
+api.interceptors.response.use(undefined, async (erreur) => {
+  const { config, response } = erreur;
+  const connexion = config?.url?.startsWith("users/login"); // un 401 y signale de mauvais identifiants
+  if (response?.status !== 401 || !config || config._dejaRenouvele || connexion) throw erreur;
+  try {
+    // plusieurs requêtes refusées en même temps partagent un seul renouvellement
+    renouvellement = renouvellement || renouvelerAcces().finally(() => { renouvellement = null; });
+    await renouvellement;
+  } catch {
+    finDeSession();
+    throw erreur;
+  }
+  return api({ ...config, _dejaRenouvele: true });
+});
+
 export default api;

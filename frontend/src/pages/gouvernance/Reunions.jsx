@@ -27,7 +27,7 @@ export default function Reunions() {
     <div>
       <Carte titre="Planifier une réunion" style={{ marginBottom: "1rem" }}>
         {erreur && <div style={s.erreur}>{erreur}</div>}
-        <form onSubmit={creer} style={{ display: "flex", gap: "14px", flexWrap: "wrap", alignItems: "end", fontSize: "13px", color: "#555" }}>
+        <form onSubmit={creer} style={{ display: "flex", gap: "14px", flexWrap: "wrap", alignItems: "end", fontSize: "13px", color: "#71717A" }}>
           <label>Organe<br />
             <select required {...champ("organe")} style={s.champ}>
               <option value="">Choisir…</option>

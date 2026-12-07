@@ -252,11 +252,13 @@ E = Schema.Evenement
 COMPTES_DU_SCHEMA = {
     E.FACTURE: (None, 'requis'), E.PAIEMENT_ESPECES: ('requis', 'requis'), E.PAIEMENT_CHEQUE: ('requis', 'requis'),
     E.PAIEMENT_VIREMENT: ('requis', 'requis'), E.AVANCE_MISSION: ('requis', None), E.A_NOUVEAUX: ('requis', 'requis'),
+    E.RETOUR_MONNAIE: (None, 'requis'),
     **{e: (None, 'requis') for e in E.values if e.startswith('recette_')},
 }
 AIDE_SCHEMA = {
     E.FACTURE: "Débit : compte de charge de chaque ligne budgétaire. Crédit : dette fournisseur.",
     E.AVANCE_MISSION: "Débit : compte d'avance à justifier. Crédit : compte de trésorerie choisi au versement.",
+    E.RETOUR_MONNAIE: "Débit : compte de trésorerie qui reçoit le retour. Crédit : compte d'avance ou de tiers à solder.",
     E.A_NOUVEAUX: "Débit : report du déficit. Crédit : report de l'excédent.",
     **{e: "Débit : compte de trésorerie de l'encaissement. Crédit : compte de produit ou de créance." for e in E.values if e.startswith('recette_')},
 }

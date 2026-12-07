@@ -118,8 +118,10 @@ class Schema(models.Model):
         RECETTE_ADHESION   = 'recette_adhesion',   "Encaissement : frais d'adhésion"
         RECETTE_PRESTATION = 'recette_prestation', 'Encaissement : prestation ou service'
         RECETTE_FORMATION  = 'recette_formation',  'Encaissement : formation ou atelier'
+        RECETTE_DON        = 'recette_don',        'Encaissement : don'
         RECETTE_AUTRE      = 'recette_autre',      'Encaissement : autre recette'
         AVANCE_MISSION     = 'avance_mission',     'Avance de mission à justifier'
+        RETOUR_MONNAIE     = 'retour_monnaie',     'Retour de monnaie non utilisée'
         A_NOUVEAUX         = 'a_nouveaux',         'À-nouveaux : affectation du résultat'
 
     evenement     = models.CharField(max_length=24, choices=Evenement.choices, unique=True)
@@ -193,6 +195,7 @@ class Recette(models.Model):
         ADHESION   = 'adhesion',   "Frais d'adhésion"
         PRESTATION = 'prestation', 'Prestation ou vente de services'
         FORMATION  = 'formation',  'Formation ou atelier payant'
+        DON        = 'don',        'Don (registre des dons)'
         AUTRE      = 'autre',      'Autre recette'
 
     reference  = models.CharField(max_length=20, unique=True, blank=True)  # REC-AAAA-NNN

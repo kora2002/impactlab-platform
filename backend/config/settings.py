@@ -53,6 +53,7 @@ INSTALLED_APPS = [
 
     # Applications du projet
     "apps.users",
+    "apps.notifications",
     "apps.programmes",
     "apps.beneficiaires",
     "apps.inscriptions",
@@ -64,6 +65,19 @@ INSTALLED_APPS = [
     "apps.planification",
     "apps.gouvernance",
     "apps.projets",
+    "apps.risques",
+    "apps.suivi_evaluation",
+    "apps.inclusion",
+    "apps.membres",
+    "apps.dons",
+    "apps.benevoles",
+    "apps.personnel",
+    "apps.consultants",
+    "apps.propositions",
+    "apps.opportunites",
+    "apps.partenariats",
+    "apps.mesure_impact",
+    "apps.ethique",
     "apps.decaissements",
     "apps.comptabilite",
 ]
@@ -177,6 +191,9 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     # Les listes sont paginées : 50 éléments par page (voir config/pagination.py)
     "DEFAULT_PAGINATION_CLASS": "config.pagination.PaginationStandard",
+    # Connexion : dix tentatives par minute et par adresse, pour arrêter un essai de mots de passe en série
+    # Canal d'alerte public (M21) : cinq signalements et trente consultations de suivi par heure et par adresse
+    "DEFAULT_THROTTLE_RATES": {"login": os.getenv("LOGIN_THROTTLE_RATE", "10/min"), "signalement": "5/hour", "suivi_alerte": "30/hour"},
 }
 
 # ==========================================================

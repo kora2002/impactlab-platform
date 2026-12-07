@@ -48,7 +48,7 @@ function Contenu({ d }) {
               { libelle: "Terminés",     valeur: jp.termines.total, couleur: "#1E6B34" },
               { libelle: "En cours",     valeur: jp.en_cours,       couleur: "#E0A030" },
               { libelle: "Non démarrés", valeur: jp.non_demarres,   couleur: "#A3261B" },
-              { libelle: "Abandons",     valeur: jp.abandons,       couleur: "#9AA5B1" },
+              { libelle: "Abandons",     valeur: jp.abandons,       couleur: "#A1A1AA" },
             ]} />
           </Carte>
           <Carte titre="Genre et inclusion">
@@ -85,7 +85,7 @@ function Contenu({ d }) {
           {jp.motifs_abandon.map((ligne) => (
             <div key={ligne.motif} style={styles.ligneBarre}>
               <span>{ligne.motif}</span>
-              <Barre taux={jp.abandons ? ligne.nb / jp.abandons : 0} couleur="#9AA5B1" />
+              <Barre taux={jp.abandons ? ligne.nb / jp.abandons : 0} couleur="#A1A1AA" />
               <strong style={{ textAlign: "right" }}>{ligne.nb}</strong>
             </div>
           ))}
@@ -120,7 +120,7 @@ function Contenu({ d }) {
             </table>
           )}
         {Object.entries(controles.qualite).map(([code, controle]) => (
-          <div key={code} style={{ fontSize: "13px", padding: "5px 0", borderBottom: "1px solid #f5f5f5" }}>
+          <div key={code} style={{ fontSize: "13px", padding: "5px 0", borderBottom: "1px solid #F4F4F5" }}>
             <Pastille niveau={controle.nb ? "orange" : "vert"}>{controle.nb}</Pastille>{" "}
             {LIBELLES_QUALITE[code]}
             {controle.nb > 0 && (
@@ -144,10 +144,10 @@ function CarteKpi({ k }) {
   const teinte = TEINTES[k.couleur];
   return (
     <div style={{ ...s.carte, padding: "1rem", background: k.couleur ? teinte.background : "#fff" }}>
-      <div style={{ fontSize: "11px", fontWeight: "700", color: k.couleur ? teinte.color : "#666" }}>{k.code}</div>
+      <div style={{ fontSize: "11px", fontWeight: "700", color: k.couleur ? teinte.color : "#71717A" }}>{k.code}</div>
       <div style={{ fontSize: "24px", fontWeight: "700", margin: "2px 0", color: k.couleur ? teinte.color : "#1F75BE" }}>{valeurKpi(k)}</div>
-      <div style={{ fontSize: "13px", fontWeight: "600", color: "#333" }}>{k.libelle}</div>
-      <div style={{ fontSize: "12px", color: "#555", marginTop: "4px" }}>
+      <div style={{ fontSize: "13px", fontWeight: "600", color: "#3F3F46" }}>{k.libelle}</div>
+      <div style={{ fontSize: "12px", color: "#71717A", marginTop: "4px" }}>
         Cible : {k.cible}{k.detail ? ` · ${k.detail}` : ""}
       </div>
     </div>
@@ -156,7 +156,7 @@ function CarteKpi({ k }) {
 
 function Cohorte({ c }) {
   const echelle = Math.max(c.cible, c.traites, 1);
-  const lignes = [["Réalisé", c.traites, BLEU_BARRE], ["Attendu à ce jour", c.attendu, "#9AA5B1"], ["Cible", c.cible, "#D5DBE1"]];
+  const lignes = [["Réalisé", c.traites, BLEU_BARRE], ["Attendu à ce jour", c.attendu, "#A1A1AA"], ["Cible", c.cible, "#E4E4E7"]];
   return (
     <div style={{ marginBottom: "1rem" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
@@ -180,5 +180,5 @@ function Cohorte({ c }) {
 
 const styles = {
   // libellé en proportion de la carte : en colonnes étroites, une largeur fixe poussait le chiffre hors de la carte
-  ligneBarre: { display: "grid", gridTemplateColumns: "minmax(0, 42%) minmax(0, 1fr) 36px", alignItems: "center", gap: "8px", fontSize: "12px", color: "#555", marginTop: "6px" },
+  ligneBarre: { display: "grid", gridTemplateColumns: "minmax(0, 42%) minmax(0, 1fr) 36px", alignItems: "center", gap: "8px", fontSize: "12px", color: "#71717A", marginTop: "6px" },
 };

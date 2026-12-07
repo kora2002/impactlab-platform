@@ -21,7 +21,7 @@ const TYPE_DOC_COLORS = {
   livrable:       { background: "#FEF9EC", color: "#92400E" },
   rapport:        { background: "#FEF2F2", color: "#B91C1C" },
   convention:     { background: "#E6F1FB", color: "#1F75BE" },
-  autre:          { background: "#f0f0f0", color: "#555" },
+  autre:          { background: "#E4E4E7", color: "#71717A" },
 };
 
 const ACCEPT_PAR_TYPE = {
@@ -258,7 +258,7 @@ export default function Documents() {
                     style={{ ...s.input, padding: "8px", opacity: !form.type_doc ? 0.5 : 1 }}
                   />
                   {infoType && (
-                    <p style={{ fontSize: "11px", color: "#888", marginTop: "4px" }}>
+                    <p style={{ fontSize: "11px", color: "#71717A", marginTop: "4px" }}>
                       Formats acceptés : {infoType.label}
                     </p>
                   )}
@@ -299,20 +299,20 @@ export default function Documents() {
 
 const s = {
   header:       { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" },
-  titre:        { fontSize: "22px", fontWeight: "700", color: "#1a1a1a" },
-  sousTitre:    { fontSize: "13px", color: "#888", marginTop: "4px" },
-  card:         { background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0" },
+  titre:        { fontSize: "22px", fontWeight: "700", color: "#18181B" },
+  sousTitre:    { fontSize: "13px", color: "#71717A", marginTop: "4px" },
+  card:         { background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #E4E4E7" },
   cardTitle:    { fontWeight: "600", fontSize: "14px", marginBottom: "1rem" },
-  center:       { padding: "2rem", textAlign: "center", color: "#888" },
+  center:       { padding: "2rem", textAlign: "center", color: "#71717A" },
   table:        { width: "100%", borderCollapse: "collapse" },
-  th:           { textAlign: "left", padding: "10px 12px", fontSize: "12px", fontWeight: "600", color: "#888", borderBottom: "2px solid #f0f0f0", textTransform: "uppercase" },
-  tr:           { borderBottom: "1px solid #f5f5f5" },
-  td:           { padding: "12px", fontSize: "13px", color: "#444", verticalAlign: "middle" },
+  th:           { textAlign: "left", padding: "10px 12px", fontSize: "12px", fontWeight: "600", color: "#71717A", borderBottom: "2px solid #E4E4E7", textTransform: "uppercase" },
+  tr:           { borderBottom: "1px solid #F4F4F5" },
+  td:           { padding: "12px", fontSize: "13px", color: "#3F3F46", verticalAlign: "middle" },
   badge:        { padding: "3px 10px", borderRadius: "20px", fontSize: "12px", fontWeight: "600" },
   btnPrimary:   { padding: "10px 18px", background: "#1F75BE", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
-  btnSecondary: { padding: "10px 20px", background: "#f0f0f0", color: "#333", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
+  btnSecondary: { padding: "10px 20px", background: "#E4E4E7", color: "#3F3F46", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
   btnVoir:      { padding: "6px 12px", background: "#EEF5F7", color: "#1F75BE", borderRadius: "8px", fontSize: "12px", fontWeight: "500", border: "none", cursor: "pointer" },
-  btnClose:     { background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#888" },
+  btnClose:     { background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#71717A" },
   alertSuccess: { background: "#ECFDF5", color: "#065F46", padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },
   alertError:   { background: "#FEF2F2", color: "#B91C1C", padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },
   overlay:      { position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 },
@@ -321,6 +321,6 @@ const s = {
   modalTitre:   { fontSize: "18px", fontWeight: "700" },
   modalFooter:  { display: "flex", gap: "12px", justifyContent: "flex-end", marginTop: "1.5rem" },
   formGrid:     { display: "flex", flexDirection: "column", gap: "1rem" },
-  label:        { display: "block", fontSize: "13px", fontWeight: "500", color: "#444", marginBottom: "6px" },
-  input:        { width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1.5px solid #e0e0e0", fontSize: "14px", background: "#fafafa" },
+  label:        { display: "block", fontSize: "13px", fontWeight: "500", color: "#3F3F46", marginBottom: "6px" },
+  input:        { width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1.5px solid #E4E4E7", fontSize: "14px", background: "#fafafa" },
 };

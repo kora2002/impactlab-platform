@@ -29,7 +29,7 @@ export default function Ptba({ plan, peutEcrire }) {
         const courant = ptbas.find((ptba) => ptba.annee === annee);
         return (
           <div>
-            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "1rem", alignItems: "center", fontSize: "13px", color: "#555" }}>
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "1rem", alignItems: "center", fontSize: "13px", color: "#71717A" }}>
               Année
               {plan.annees.map((a) => (
                 <button key={a} onClick={() => setAnnee(a)} aria-pressed={a === annee}
@@ -90,7 +90,7 @@ function Matrice({ ptbaId, plan, peutEcrire, onSupprime }) {
               note={`Plafond : ${pct(d.plafond_fonctionnement, 0)} du budget`} />
             <Chiffre titre="Financement extérieur" valeur={`${fcfa(d.totaux.financement_exterieur)} FCFA`}
               note={`${pct(d.totaux.budget ? d.totaux.financement_exterieur / d.totaux.budget : null, 0)} du budget`} />
-            <div style={{ ...s.carte, padding: "1rem", fontSize: "13px", color: "#555" }}>
+            <div style={{ ...s.carte, padding: "1rem", fontSize: "13px", color: "#71717A" }}>
               <label>Statut<br />
                 <select value={d.statut} disabled={!peutEcrire} style={{ ...s.champ, width: "100%" }}
                   onChange={(e) => envoyer(api.patch(url, { statut: e.target.value }))}>
@@ -224,9 +224,9 @@ function Montant({ valeur, peutEcrire, libelle, onSauve }) {
 function Chiffre({ titre, valeur, note }) {
   return (
     <div style={{ ...s.carte, padding: "1rem" }}>
-      <div style={{ fontSize: "12px", color: "#666", fontWeight: "600" }}>{titre}</div>
+      <div style={{ fontSize: "12px", color: "#71717A", fontWeight: "600" }}>{titre}</div>
       <div style={{ fontSize: "20px", fontWeight: "700", color: "#1F75BE", margin: "6px 0" }}>{valeur}</div>
-      <div style={{ fontSize: "11px", color: "#666" }}>{note}</div>
+      <div style={{ fontSize: "11px", color: "#71717A" }}>{note}</div>
     </div>
   );
 }
@@ -234,7 +234,7 @@ function Chiffre({ titre, valeur, note }) {
 const styles = {
   thNombre:      { ...s.th, textAlign: "right" },
   tdNombre:      { ...s.td, textAlign: "right", whiteSpace: "nowrap" },
-  ligneObjectif: { background: "#E5E9EE", fontWeight: "700" },
-  ligneAxe:      { background: "#F3F5F7", fontWeight: "600" },
+  ligneObjectif: { background: "#E4E4E7", fontWeight: "700" },
+  ligneAxe:      { background: "#FAFAFA", fontWeight: "600" },
   ligneTotal:    { background: "#1F75BE", color: "#fff", fontWeight: "700" },
 };

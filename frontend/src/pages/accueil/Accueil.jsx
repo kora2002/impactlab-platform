@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { CalendarClock, ChevronRight, CircleCheck, ClipboardCheck, Landmark, Receipt, TriangleAlert } from "lucide-react";
+import { CalendarClock, ChevronRight, CircleCheck, ClipboardCheck, ClipboardList, Landmark, Receipt, TrendingUp, TriangleAlert, Users } from "lucide-react";
 import api from "../../services/api";
 import { useAuth } from "../../contexts/useAuth";
 import { raccourcisPour } from "../../components/layout/menu";
@@ -91,9 +91,11 @@ export default function Accueil() {
   const impact = ["direction", "merl"].includes(role) ? etat?.impact : null;
 
   return (
-    <div style={{ maxWidth: "980px" }}>
-      <p style={s.sousTitre}>{date.charAt(0).toUpperCase() + date.slice(1)}</p>
-      <h1 style={{ ...s.titre, fontSize: "27px", marginBottom: "4px" }}>
+    <div style={{ maxWidth: "1040px" }}>
+      <p style={{ ...s.sousTitre, fontSize: "12px", fontWeight: "600", letterSpacing: "0.06em", textTransform: "uppercase" }}>
+        {date.charAt(0).toUpperCase() + date.slice(1)}
+      </p>
+      <h1 style={{ ...s.titre, marginBottom: "2px" }}>
         {maintenant.getHours() < 18 ? "Bonjour" : "Bonsoir"} {prenom}
       </h1>
 
@@ -141,9 +143,9 @@ export default function Accueil() {
         <>
           <h2 style={styles.section}>En un coup d'œil</h2>
           <div style={styles.grille}>
-            <Chiffre libelle="Bénéficiaires accompagnés" valeur={impact.beneficiaires.total} />
-            <Chiffre libelle="Programmes actifs" valeur={impact.programmes.actifs} />
-            <Chiffre libelle="Taux d'insertion" valeur={`${impact.insertion.taux_insertion} %`} jauge={impact.insertion.taux_insertion} />
+            <Chiffre icone={Users} libelle="Bénéficiaires accompagnés" valeur={impact.beneficiaires.total} />
+            <Chiffre icone={ClipboardList} libelle="Programmes actifs" valeur={impact.programmes.actifs} />
+            <Chiffre icone={TrendingUp} libelle="Taux d'insertion" valeur={`${impact.insertion.taux_insertion} %`} jauge={impact.insertion.taux_insertion} />
           </div>
           <p style={{ marginTop: "12px" }}>
             <Link to="/impact" style={s.lien}>Voir le tableau de bord d'impact</Link>
@@ -154,14 +156,17 @@ export default function Accueil() {
   );
 }
 
-function Chiffre({ libelle, valeur, jauge }) {
+// Indicateur façon tableau de bord : icône et libellé discrets, le chiffre en grand
+function Chiffre({ icone: Icone, libelle, valeur, jauge }) {
   return (
     <div style={s.carte}>
-      <div style={{ fontSize: "13px", color: "var(--texte-doux)" }}>{libelle}</div>
-      <div style={{ fontSize: "26px", fontWeight: "700", color: "var(--texte)", lineHeight: 1.3 }}>{valeur}</div>
+      <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "13px", fontWeight: "500", color: "var(--texte-doux)", lineHeight: 1.3 }}>
+        <Icone size={15} strokeWidth={1.75} aria-hidden="true" style={{ flexShrink: 0 }} />{libelle}
+      </div>
+      <div style={{ fontSize: "26px", fontWeight: "600", letterSpacing: "-0.025em", color: "var(--texte)", lineHeight: 1.35, marginTop: "8px", fontVariantNumeric: "tabular-nums" }}>{valeur}</div>
       {jauge !== undefined && (
-        <div style={{ height: "6px", borderRadius: "3px", background: "var(--bordure)", marginTop: "6px" }}>
-          <div style={{ width: `${Math.max(0, Math.min(100, jauge))}%`, height: "100%", borderRadius: "3px", background: "var(--vert)" }} />
+        <div style={{ height: "6px", borderRadius: "999px", background: "var(--muted)", marginTop: "6px" }}>
+          <div style={{ width: `${Math.max(0, Math.min(100, jauge))}%`, height: "100%", borderRadius: "999px", background: "var(--vert)" }} />
         </div>
       )}
     </div>
@@ -169,7 +174,7 @@ function Chiffre({ libelle, valeur, jauge }) {
 }
 
 const styles = {
-  phrase: { display: "flex", alignItems: "center", gap: "8px", color: "var(--texte-doux)", fontSize: "15.5px", marginBottom: "1rem" },
-  section: { fontSize: "15px", fontWeight: "700", color: "var(--texte)", margin: "1.75rem 0 0.75rem" },
+  phrase: { display: "flex", alignItems: "center", gap: "8px", color: "var(--texte-doux)", fontSize: "14px", marginTop: "4px", marginBottom: "1.25rem" },
+  section: { fontSize: "15px", fontWeight: "600", letterSpacing: "-0.01em", color: "var(--texte)", margin: "2rem 0 0.75rem" },
   grille: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "12px" }, // 150px : deux colonnes sur téléphone
 };

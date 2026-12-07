@@ -8,7 +8,7 @@ from apps.projets.models import Projet
 from apps.users.models import Utilisateur
 
 from . import regles
-from .models import LigneBesoin, LigneBudgetaire, Requisition
+from .models import LigneBesoin, LigneBudgetaire, Paiement, Requisition
 
 API = "/api/decaissements/"
 
@@ -25,6 +25,16 @@ class CalculsTests(SimpleTestCase):
 
     def test_approbation_renforcee_au_dela_de_50_000(self):
         self.assertEqual([regles.approbations_requises(m) for m in (50_000, 50_001)], [1, 2])
+
+    def test_montant_en_lettres(self):
+        attendus = {
+            905_000: "Neuf cent cinq mille francs CFA", 1: "Un franc CFA", 71: "Soixante et onze francs CFA",
+            80: "Quatre-vingts francs CFA", 80_000: "Quatre-vingt mille francs CFA", 200_000: "Deux cent mille francs CFA",
+            1_080: "Mille quatre-vingts francs CFA", 21_300: "Vingt et un mille trois cents francs CFA",
+            99: "Quatre-vingt-dix-neuf francs CFA", 1_000_000: "Un million de francs CFA",
+            2_350_017: "Deux millions trois cent cinquante mille dix-sept francs CFA",
+        }
+        self.assertEqual({n: regles.montant_en_lettres(n) for n in attendus}, attendus)
 
 
 class CircuitBase(TestCase):
@@ -273,6 +283,27 @@ class PaiementTests(AchatBase):
         self.assertEqual((payee["statut"], len(payee["paiement"]["signatures"])), ("payee", 2))
         self.assertEqual(self.clients["finance"].get(API + "caisse/").data["solde"], 0)  # pas de sortie de caisse
 
+    def test_documents_a_imprimer(self):
+        brouillon = self.demande()
+        doc = self.clients["demandeur"].get(f"{API}requisitions/{brouillon['id']}/impression/").data
+        self.assertEqual((doc["signataires"]["demande"]["nom"], doc["signataires"]["demande"]["fonction"]), ("demandeur", "Équipe terrain"))
+        self.assertEqual((doc["signataires"]["verification"], doc["signataires"]["approbation"], doc["approuvee"]), (None, None, False))
+        self.assertEqual(self.clients["autre"].get(f"{API}requisitions/{brouillon['id']}/impression/").status_code, 404)
+
+        req = self.facturee(prix_unitaire=50_000, nb_mois=2)  # 100 000 FCFA demandés, approbation renforcée
+        self.approvisionner(150_000)
+        self.agir("finance", req, "preparer_paiement", mode="especes")
+        self.agir("de", req, "signer")
+        doc = self.clients["demandeur"].get(f"{API}requisitions/{req['id']}/impression/").data
+        numero = int(req["reference"].rsplit("-", 1)[1])
+        self.assertRegex(doc["autorisation"], rf"^AD-BE/{numero:05d}/\d{{2}}-\d{{4}}$")
+        self.assertEqual((doc["total"], doc["total_lettres"], doc["mode_paiement"], doc["approuvee"]),
+                         (100_000, "Cent mille francs CFA", "especes", True))
+        signataires = {role: (s or {}).get("nom") for role, s in doc["signataires"].items()}
+        self.assertEqual(signataires, {"demande": "demandeur", "verification": "finance", "approbation": "de et pca", "decaissement": "finance"})
+        self.assertEqual(doc["signataires"]["approbation"]["fonction"], "Direction")
+        self.assertEqual(doc["lignes"][0]["montant"], 100_000)
+
     def test_approvisionnement_reserve_aux_finances(self):
         self.assertEqual(self.clients["de"].post(API + "caisse/", {"montant": 1000, "libelle": "x"}, format="json").status_code, 403)
         self.assertEqual(self.clients["demandeur"].get(API + "caisse/").status_code, 403)
@@ -305,6 +336,27 @@ class CockpitTests(AchatBase):
         self.assertEqual(len(cockpit["paye_par_mois"]), 6)
         self.assertIsNone(cockpit["delai_moyen"])  # rien de payé encore
         self.assertEqual(self.clients["demandeur"].get(API + "cockpit/").status_code, 403)
+
+    def test_delai_moyen_ignore_un_paiement_anterieur_a_la_demande(self):
+        req = self.verifiee(prix_unitaire=45_000, nb_mois=1)
+        self.consulter(req, 45_000)
+        self.approuver(req)
+        self.agir("de", req, "commander")
+        self.agir("demandeur", req, "receptionner", commission="Commission")
+        self.agir("finance", req, "facturer", numero="F-1", date="2026-12-01", montant=45_000)
+        self.agir("finance", req, "preparer_paiement", mode="virement", reference="VIR-1")
+        self.agir("de", req, "signer")
+        self.agir("finance", req, "signer")
+
+        cockpit = self.clients["finance"].get(API + "cockpit/").data
+        self.assertEqual((cockpit["delai_moyen"], cockpit["nb_payees"], cockpit["delais_incoherents"]),
+                         (0.0, 1, 0))  # tout le circuit aujourd'hui
+
+        # Daté avant la demande (import, ancien jeu de démonstration) : hors moyenne, mais signalé.
+        Paiement.objects.filter(requisition_id=req["id"]).update(date_execution=date(2020, 1, 1))
+        cockpit = self.clients["finance"].get(API + "cockpit/").data
+        self.assertIsNone(cockpit["delai_moyen"])
+        self.assertEqual((cockpit["nb_payees"], cockpit["delais_incoherents"]), (1, 1))
 
 
 class RechercheTests(CircuitBase):

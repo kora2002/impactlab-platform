@@ -23,7 +23,7 @@ export default function JeunesPairs({ round }) {
           <option value="">Tous les statuts</option>
           {STATUTS.map((statut) => <option key={statut}>{statut}</option>)}
         </select>
-        <label style={{ fontSize: "13px", color: "#555" }}>
+        <label style={{ fontSize: "13px", color: "#71717A" }}>
           <input type="checkbox" checked={filtres.alerte === "1"}
             onChange={(e) => filtrer({ alerte: e.target.checked ? "1" : "" })} />{" "}
           Avec alerte ou doublon

@@ -21,7 +21,7 @@ export default function Decisions() {
 
   return (
     <div>
-      <label style={{ display: "block", marginBottom: "1rem", fontSize: "13px", color: "#555" }}>
+      <label style={{ display: "block", marginBottom: "1rem", fontSize: "13px", color: "#71717A" }}>
         <input type="checkbox" checked={ouvertes} onChange={(e) => setOuvertes(e.target.checked)} />{" "}
         Seulement les actions ouvertes
       </label>

@@ -48,7 +48,7 @@ export default function Ecritures() {
     <div className="mx-auto max-w-6xl">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold leading-tight">Écritures comptables</h1>
+          <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.015em]">Écritures comptables</h1>
           <p className="mt-1 text-sm text-muted-foreground">Comptabilité générale SYCEBNL. Une écriture validée ne se modifie plus : elle se corrige par contrepassation.</p>
         </div>
         {utilisateur?.role === "finances" && (

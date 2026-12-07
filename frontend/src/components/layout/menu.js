@@ -1,6 +1,6 @@
 import {
-  Banknote, BookOpen, Building2, FileBarChart, HandCoins, Landmark as Banque, Plane, Settings2, ClipboardList, Gauge, Compass, FilePenLine, Folder, FolderKanban, GraduationCap, Landmark,
-  LayoutDashboard, ListTree, NotebookPen, Map as IconePlan, PiggyBank, Plug, Receipt, Scale, Store, TrendingUp, UserCog, Users, Wallet,
+  Accessibility, Banknote, BookOpen, Briefcase, Building2, FileBarChart, FileSignature, Gift, HandCoins, HandHeart, Handshake, Landmark as Banque, Plane, Settings2, ClipboardCheck, ClipboardList, Gauge, Compass, FilePenLine, Folder, FolderKanban, GraduationCap, IdCard, Landmark,
+  LayoutDashboard, ListTree, NotebookPen, Map as IconePlan, PiggyBank, Plug, Radar, Receipt, Scale, ShieldAlert, ShieldCheck, Sprout, Store, Target, TrendingUp, UserCheck, UserCog, Users, Wallet,
 } from "lucide-react";
 
 // Le rôle tel qu'on le dirait à un collègue, pas son code technique
@@ -16,6 +16,8 @@ const PILOTAGE = ["direction", "merl", "responsable", "finances"];
 const RUBRIQUES = [
   { label: "Gouvernance", icon: Landmark, liens: [
     { path: "/gouvernance", label: "Gouvernance", icon: Landmark, roles: ["direction"] },
+    { path: "/membres", label: "Membres", icon: IdCard, roles: ["direction", "finances"] },
+    { path: "/ethique", label: "Éthique et alertes", icon: ShieldCheck, roles: [...EQUIPES, "finances"] },
   ] },
   { label: "Planification", icon: IconePlan, liens: [
     { path: "/planification", label: "Plan stratégique", icon: IconePlan, roles: PILOTAGE },
@@ -25,9 +27,12 @@ const RUBRIQUES = [
   { label: "Finances", icon: Wallet, liens: [
     { path: "/finances/cockpit", label: "Cockpit", icon: Gauge, roles: ["direction", "finances"] },
     { path: "/finances/requisitions", label: "Réquisitions", icon: Receipt, roles: [...EQUIPES, "finances"] },
+    { path: "/finances/justifications", label: "Justifications", icon: ClipboardCheck, roles: [...EQUIPES, "finances"] },
+    { path: "/finances/etat-justifications", label: "État des justifications", icon: FileBarChart, roles: ["direction", "finances"] },
     { path: "/finances/budgets", label: "Budgets des projets", icon: PiggyBank, roles: PILOTAGE },
     { path: "/finances/fournisseurs", label: "Fournisseurs", icon: Store, roles: ["direction", "finances"] },
     { path: "/finances/recettes", label: "Recettes", icon: HandCoins, roles: ["direction", "finances"] },
+    { path: "/dons", label: "Dons", icon: Gift, roles: ["direction", "finances"] },
     { path: "/finances/missions", label: "Missions", icon: Plane, roles: [...EQUIPES, "finances"] },
     { path: "/finances/tresorerie", label: "Trésorerie", icon: Banque, roles: ["direction", "finances"] },
     { path: "/finances/caisse", label: "Caisse", icon: Banknote, roles: ["direction", "finances"] },
@@ -50,8 +55,20 @@ const RUBRIQUES = [
     { path: "/impact", label: "Tableau de bord", icon: LayoutDashboard, roles: ["direction", "merl"] },
     { path: "/suivi", label: "Suivi d'insertion", icon: TrendingUp, roles: ["direction", "merl"] },
     { path: "/conductor", label: "Suivi Conductor", icon: Compass, roles: ["direction", "merl", "responsable"] },
+    { path: "/suivi-evaluation", label: "Suivi-évaluation", icon: Target, roles: PILOTAGE },
+    { path: "/inclusion", label: "Genre et inclusion", icon: Accessibility, roles: ["direction", "merl", "responsable"] },
+    { path: "/risques", label: "Risques", icon: ShieldAlert, roles: PILOTAGE },
+    { path: "/mesure-impact", label: "Impact et ROI", icon: Sprout, roles: PILOTAGE },
+  ] },
+  { label: "Mobilisation des ressources", icon: FileSignature, liens: [
+    { path: "/opportunites", label: "Appels et opportunités", icon: Radar, roles: PILOTAGE },
+    { path: "/propositions", label: "Propositions", icon: FileSignature, roles: PILOTAGE },
+    { path: "/partenariats", label: "Partenariats et conventions", icon: Handshake, roles: PILOTAGE },
   ] },
   { label: "Ressources", icon: Folder, liens: [
+    { path: "/benevoles", label: "Bénévoles", icon: HandHeart, roles: PILOTAGE },
+    { path: "/personnel", label: "Personnel", icon: Briefcase, roles: [...EQUIPES, "finances"] },
+    { path: "/consultants", label: "Consultants", icon: UserCheck, roles: PILOTAGE },
     { path: "/documents", label: "Documents", icon: Folder, roles: [...EQUIPES, "finances"] },
   ] },
   { label: "Administration", icon: Plug, liens: [

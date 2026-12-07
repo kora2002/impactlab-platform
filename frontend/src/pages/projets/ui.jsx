@@ -8,7 +8,7 @@ export function Choix({ valeur, options, onChange, libelle, peutEcrire = true, v
   if (!peutEcrire) return <span>{texte(options.find(([code]) => String(code) === String(actuelle))?.[1])}</span>;
   return (
     <select value={actuelle} aria-label={libelle} onChange={(e) => onChange(e.target.value)}
-      style={{ ...s.champ, padding: "4px 6px", fontSize: "12px", maxWidth: "200px" }}>
+      style={{ ...s.champ, padding: "4px 6px", fontSize: "12.5px", maxWidth: "200px", boxShadow: "none" }}>
       {vide !== undefined && <option value="">{vide}</option>}
       {options.map(([code, nom]) => <option key={code} value={code}>{nom}</option>)}
     </select>
@@ -19,8 +19,8 @@ export function Choix({ valeur, options, onChange, libelle, peutEcrire = true, v
 export function Chiffre({ libelle, children, note }) {
   return (
     <div style={s.carte}>
-      <div style={s.note}>{libelle}</div>
-      <div style={{ fontSize: "20px", fontWeight: "700", color: "#1a1a1a", margin: "4px 0" }}>{children}</div>
+      <div style={{ fontSize: "13px", fontWeight: "500", color: "var(--texte-doux)" }}>{libelle}</div>
+      <div style={{ fontSize: "24px", fontWeight: "600", letterSpacing: "-0.025em", color: "var(--texte)", margin: "6px 0 2px", fontVariantNumeric: "tabular-nums", lineHeight: 1.2 }}>{children}</div>
       {note && <div style={s.note}>{note}</div>}
     </div>
   );

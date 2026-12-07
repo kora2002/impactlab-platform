@@ -27,7 +27,7 @@ export default function Etats() {
   return (
     <div className="mx-auto max-w-6xl">
       <div className="mb-5">
-        <h1 className="text-2xl font-bold leading-tight">États financiers</h1>
+        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.015em]">États financiers</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Présentation par rubrique du plan SYCEBNL. Le modèle officiel (système normal ou minimal de trésorerie) sera appliqué une fois le régime de l'association validé par le RAF et le professionnel comptable.
         </p>

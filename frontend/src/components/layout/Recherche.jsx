@@ -22,7 +22,7 @@ export default function Recherche() {
   return (
     <>
       <button type="button" onClick={() => setOuvert(true)} aria-keyshortcuts="Control+K"
-        className="inline-flex h-9 items-center gap-2 rounded-md border border-input bg-card px-2.5 text-sm text-muted-foreground hover:text-foreground sm:w-56">
+        className="inline-flex h-8 items-center gap-2 rounded-lg border border-border bg-card px-2.5 text-[13px] text-muted-foreground shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-muted hover:text-foreground sm:w-60">
         <Search className="size-4" aria-hidden="true" />
         <span className="hidden flex-1 text-left sm:inline">Rechercher…</span>
         <kbd className="hidden rounded border border-border bg-muted px-1.5 text-[11px] font-semibold sm:inline">Ctrl K</kbd>

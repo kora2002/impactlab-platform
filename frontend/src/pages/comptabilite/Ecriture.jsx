@@ -57,7 +57,7 @@ function Entete({ ecriture: e }) {
   return (
     <div className="mb-5">
       <p className="text-sm text-muted-foreground"><Link to="/comptabilite/ecritures" className="hover:underline">Écritures</Link></p>
-      <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold leading-tight">
+      <h1 className="flex flex-wrap items-center gap-2 text-[24px] font-semibold leading-tight tracking-[-0.015em]">
         {e ? e.numero || `Brouillard ${e.id}` : "Nouvelle écriture"}
         {e && <Badge variant={e.statut === "validee" ? "success" : "warning"}>{e.statut === "validee" ? "Validée" : "Brouillard"}</Badge>}
       </h1>

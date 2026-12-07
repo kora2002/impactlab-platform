@@ -58,7 +58,7 @@ export default function ImportConductor({ round, peutEcrire }) {
 
       <Carte titre="Rapports Conductor du Round" style={{ marginBottom: "1rem" }}>
         {peutEcrire ? (
-          <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginBottom: "1rem", fontSize: "13px", color: "#555" }}>
+          <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginBottom: "1rem", fontSize: "13px", color: "#71717A" }}>
             <label>Round{" "}
               <input value={roundSaisi} onChange={(e) => setRoundSaisi(e.target.value)} style={s.champ} />
             </label>

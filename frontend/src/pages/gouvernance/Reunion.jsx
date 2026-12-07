@@ -174,7 +174,7 @@ function Resolution({ resolution, r, cloturee, envoyer }) {
   }));
 
   return (
-    <div style={{ borderBottom: "1px solid #eee", padding: "12px 0" }}>
+    <div style={{ borderBottom: "1px solid #E4E4E7", padding: "12px 0" }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
         <div style={{ fontSize: "14px" }}>
           <strong>{resolution.numero}</strong> · {resolution.libelle} <span style={s.note}>({resolution.type_libelle})</span>

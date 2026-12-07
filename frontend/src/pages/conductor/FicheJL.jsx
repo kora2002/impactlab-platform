@@ -95,7 +95,7 @@ function Fiche({ f }) {
             { libelle: "Terminés",     valeur: r.termines,     couleur: "#1E6B34" },
             { libelle: "En cours",     valeur: r.en_cours,     couleur: "#E0A030" },
             { libelle: "Non démarrés", valeur: r.non_demarres, couleur: "#A3261B" },
-            { libelle: "Abandons",     valeur: r.abandons,     couleur: "#9AA5B1" },
+            { libelle: "Abandons",     valeur: r.abandons,     couleur: "#A1A1AA" },
           ]} />
           <div style={{ marginTop: "12px" }}>
             {[["Femmes", profil.femmes], ["PDH", profil.pdh], ["Rural", profil.rural], ["Réfugiés", profil.refugies],
@@ -114,7 +114,7 @@ function Fiche({ f }) {
               <div style={{ height: "230px" }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={f.presence_semaine} margin={{ top: 10, right: 20, bottom: 0, left: 0 }}>
-                    <CartesianGrid stroke="#eee" />
+                    <CartesianGrid stroke="#E4E4E7" />
                     <XAxis dataKey="semaine" fontSize={11} />
                     <YAxis domain={[0, 1]} fontSize={11} tickFormatter={(v) => pct(v, 0)} />
                     <Tooltip formatter={(v) => [pct(v), "Présence"]} />
@@ -157,13 +157,13 @@ function Fiche({ f }) {
 function Chiffre({ titre, valeur, note }) {
   return (
     <div style={{ ...s.carte, padding: "1rem", textAlign: "center" }}>
-      <div style={{ fontSize: "12px", color: "#666", fontWeight: "600" }}>{titre}</div>
+      <div style={{ fontSize: "12px", color: "#71717A", fontWeight: "600" }}>{titre}</div>
       <div style={{ fontSize: "24px", fontWeight: "700", color: "#1F75BE", margin: "4px 0" }}>{valeur}</div>
-      {note && <div style={{ fontSize: "11px", color: "#666" }}>{note}</div>}
+      {note && <div style={{ fontSize: "11px", color: "#71717A" }}>{note}</div>}
     </div>
   );
 }
 
 const styles = {
-  ligneBarre: { display: "grid", gridTemplateColumns: "90px 1fr 40px", alignItems: "center", gap: "8px", fontSize: "12px", color: "#555", marginTop: "6px" },
+  ligneBarre: { display: "grid", gridTemplateColumns: "90px 1fr 40px", alignItems: "center", gap: "8px", fontSize: "12px", color: "#71717A", marginTop: "6px" },
 };

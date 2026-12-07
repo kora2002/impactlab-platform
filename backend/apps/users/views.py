@@ -1,6 +1,7 @@
 from rest_framework import generics, status, permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import Utilisateur
@@ -42,6 +43,9 @@ class LoginView(TokenObtainPairView):
     Réponse : { "access": "...", "refresh": "...", "utilisateur": {...} }
     """
     serializer_class = CustomTokenObtainPairSerializer
+    # Limite les essais de mots de passe en série sur une même adresse (voir DEFAULT_THROTTLE_RATES)
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'login'
 
 
 class ProfilView(APIView):

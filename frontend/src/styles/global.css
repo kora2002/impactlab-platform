@@ -13,12 +13,14 @@
   --color-card-foreground: var(--texte);
   --color-primary: var(--bleu);
   --color-primary-foreground: #ffffff;
-  --color-secondary: var(--bleu-pale);
-  --color-secondary-foreground: var(--bleu-fonce);
-  --color-muted: #F1EEE9;
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--texte);
+  --color-muted: var(--muted);
   --color-muted-foreground: var(--texte-doux);
-  --color-accent: var(--bleu-pale);
-  --color-accent-foreground: var(--bleu-fonce);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--texte);
+  --color-primary-soft: var(--bleu-pale);
+  --color-sidebar: var(--fond);
   --color-success: var(--vert-texte);
   --color-success-soft: #E3F1E6;
   --color-warning: #8A5300;
@@ -26,12 +28,13 @@
   --color-destructive: #A3261B;
   --color-destructive-soft: #FBE3E1;
   --color-border: var(--bordure);
-  --color-input: #CFD6DD;
+  --color-input: var(--bordure);
   --color-ring: var(--bleu);
-  --radius-lg: var(--rayon);
-  --radius-md: 10px;
-  --radius-sm: 8px;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --radius-xl: 12px;
+  --radius-lg: 10px;
+  --radius-md: 8px;
+  --radius-sm: 6px;
+  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 /* ─── Jetons de design : une seule source pour les couleurs, les rayons et les durées ─── */
@@ -41,16 +44,19 @@
   --bleu-pale: #E8F1FA;     /* survol et sélection légère */
   --vert: #3CA330;          /* charte : progressions et repères ; trop clair pour du petit texte blanc (3,2:1) */
   --vert-texte: #2A7A22;    /* le vert de la charte assombri : lisible en texte et sous du texte blanc (5,4:1) */
-  --fond: #F7F6F3;          /* blanc cassé chaud plutôt que gris froid */
+  --fond: #FAFAFA;          /* fond du menu et autour du panneau de contenu (gris neutre, façon shadcn/ui) */
   --surface: #FFFFFF;
-  --texte: #1F2933;
-  --texte-doux: #5B6672;    /* 5,9:1 sur blanc : lisible pour les notes et les en-têtes */
-  --bordure: #E6E2DB;
+  --texte: #18181B;
+  --texte-doux: #71717A;    /* 4,8:1 sur blanc : lisible pour les notes et les en-têtes */
+  --bordure: #E4E4E7;
+  --bordure-legere: #F1F1F3; /* séparateurs des lignes de tableau */
+  --muted: #F4F4F5;         /* survol, pistes des barres, fonds discrets */
   --rayon: 12px;
-  --ombre: 0 1px 2px rgba(31, 41, 51, 0.04), 0 4px 14px rgba(31, 41, 51, 0.05);
+  --ombre: 0 1px 2px rgba(0, 0, 0, 0.05);
   --anneau: 0 0 0 3px rgba(31, 117, 190, 0.3);
   --duree: 180ms;
-  --menu: 248px;            /* largeur du menu latéral, reprise par la marge du contenu */
+  --menu: 256px;            /* largeur du menu latéral, reprise par la marge du contenu */
+  --entete: 56px;           /* hauteur de la barre du haut */
 }
 
 /* Règles de base (éléments HTML), dans la couche « base » pour que les utilitaires Tailwind les remplacent */
@@ -63,11 +69,12 @@
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background: var(--fond);
   color: var(--texte);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.5;
+  font-feature-settings: "cv11", "ss01";
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -136,7 +143,7 @@ tbody tr {
 }
 
 tbody tr:hover {
-  background-color: rgba(31, 117, 190, 0.05);
+  background-color: rgba(244, 244, 245, 0.6);
 }
 
 #root {
@@ -145,12 +152,28 @@ tbody tr:hover {
 
 }  /* fin de @layer base */
 
-/* ─── Zone de travail : barre supérieure puis contenu de page ─── */
+/* ─── Cadre façon tableau de bord shadcn/ui (variante « inset ») :
+   le menu sur le fond gris, le contenu dans un panneau blanc arrondi ─── */
+.cadre {
+  display: flex;
+  min-height: 100vh;
+  background: var(--fond);
+}
+
 .zone {
   flex: 1;
   min-width: 0; /* sans cela un tableau large élargit toute la page, que « overflow-x: hidden » du body rogne */
-  min-height: 100vh;
   margin-left: var(--menu);
+  padding: 8px 8px 8px 0;
+  transition: margin-left var(--duree) ease-out;
+}
+
+.panneau {
+  min-height: calc(100vh - 16px);
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
 }
 
 .topbar {
@@ -159,35 +182,34 @@ tbody tr:hover {
   z-index: 15;
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 56px;
-  padding: 0 1.75rem;
+  gap: 8px;
+  height: var(--entete);
+  padding: 0 1rem;
   background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--bordure);
+  border-radius: var(--rayon) var(--rayon) 0 0;
 }
 
 .contenu {
   min-width: 0;
-  padding: 1.5rem 1.75rem 2rem;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 3rem;
 }
 
 /* Nombre d'actions qui attendent la personne, à droite d'une entrée du menu */
 .menu-compteur {
   min-width: 20px;
   padding: 0 6px;
-  border-radius: 999px;
-  background: #FDF0DC;
-  color: #8A5300;
-  font-size: 11.5px;
-  font-weight: 700;
+  border-radius: 6px;
+  background: var(--bleu);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
   line-height: 20px;
   text-align: center;
-}
-
-.menu-entree.active .menu-compteur {
-  background: #fff;
-  color: var(--bleu-fonce);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Voyant d'état (caisse) : vert dans les règles, orange sinon */
@@ -204,7 +226,7 @@ tbody tr:hover {
   box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25);
 }
 
-/* ─── Menu latéral : rubriques repliables, écran actif en bleu ─── */
+/* ─── Menu latéral : en-tête de l'organisation, rubriques repliables, compte en pied ─── */
 .menu {
   position: fixed;
   top: 0;
@@ -214,20 +236,61 @@ tbody tr:hover {
   flex-direction: column;
   width: var(--menu);
   height: 100vh;
-  background: var(--surface);
-  border-right: 1px solid var(--bordure);
+  background: var(--fond);
+  transition: width var(--duree) ease-out;
+}
+
+.menu-tete {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px;
+  padding: 8px;
+  border-radius: 10px;
+}
+
+.menu-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--bleu);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.menu-groupe {
+  padding: 4px 10px 6px;
+  color: var(--texte-doux);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.menu-nav {
+  flex: 1;
+  padding: 4px 8px 12px;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .menu-entree,
 .menu summary {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
   margin-bottom: 2px;
-  border-radius: 10px;
+  border-radius: 8px;
   color: var(--texte);
-  font-size: 14px;
+  font-size: 13.5px;
+  font-weight: 400;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color var(--duree) ease-out, color var(--duree) ease-out;
 }
@@ -242,27 +305,25 @@ tbody tr:hover {
 
 .menu svg {
   flex-shrink: 0;
-  color: var(--bleu);
+  color: var(--texte-doux);
 }
 
 .menu-entree:hover,
 .menu summary:hover {
-  background: var(--bleu-pale);
+  background: #F0F0F2;
 }
 
 .menu-entree.active {
-  background: var(--bleu);
-  color: #fff;
-  font-weight: 600;
+  background: #EBEBEE;
+  font-weight: 500;
 }
 
 .menu-entree.active svg {
-  color: #fff;
+  color: var(--bleu);
 }
 
 .menu .menu-chevron {
   margin-left: auto;
-  color: var(--texte-doux);
   transition: transform var(--duree) ease-out;
 }
 
@@ -271,24 +332,114 @@ tbody tr:hover {
 }
 
 .menu-sous {
-  margin: 0 0 4px 21px;
-  padding-left: 10px;
+  margin: 2px 0 6px 15px;
+  padding-left: 9px;
   border-left: 1px solid var(--bordure);
 }
 
 .menu-sous .menu-entree {
-  padding: 7px 10px;
-  font-size: 13.5px;
+  height: 30px;
   color: var(--texte-doux);
+  font-size: 13px;
 }
 
+.menu-sous .menu-entree:hover,
 .menu-sous .menu-entree.active {
-  color: #fff;
+  color: var(--texte);
+}
+
+/* Projet actif : un sélecteur compact sous l'en-tête */
+.menu-encart {
+  margin: 0 8px 8px;
+}
+
+/* Pied du menu : la personne connectée et son menu (déconnexion) */
+.menu-pied {
+  margin: 8px;
+}
+
+.menu-pied > div > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 10px;
+  background: none;
+  color: var(--texte);
+  text-align: left;
+}
+
+.menu-pied > div > button:hover {
+  background: #F0F0F2;
+  filter: none;
+}
+
+.initiales {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--bleu-pale);
+  color: var(--bleu-fonce);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+/* Menu replié (Ctrl B ou le bouton de la barre du haut) : seules les icônes restent, centrées.
+   Sur téléphone le menu s'ouvre en plein écran et garde toujours ses libellés. */
+@media (min-width: 901px) {
+  .cadre.replie {
+    --menu: 56px;
+  }
+
+  .replie .menu-masque,
+  .replie .menu-sous,
+  .replie .menu-chevron,
+  .replie .menu-compteur,
+  .replie .menu-groupe,
+  .replie .menu-encart {
+    display: none;
+  }
+
+  .replie .menu-tete,
+  .replie .menu-entree,
+  .replie .menu summary,
+  .replie .menu-pied > div > button {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .replie .menu-tete {
+    margin: 8px 6px;
+  }
+
+  .replie .menu-nav {
+    padding: 4px 6px 12px;
+  }
+
+  .replie .menu-pied {
+    margin: 8px 6px;
+  }
 }
 
 /* ─── Téléphone : le menu passe derrière une barre en bas d'écran ─── */
 .barre-bas {
   display: none;
+}
+
+/* Sur téléphone, des cellules plus serrées gardent les tableaux lisibles sans défilement inutile.
+   Les paddings sont posés en style en ligne par les pages historiques : la règle doit primer. */
+@media (max-width: 640px) {
+  .contenu table th,
+  .contenu table td {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
 }
 
 @media (max-width: 900px) {
@@ -301,8 +452,24 @@ tbody tr:hover {
     overflow-x: auto; /* un tableau trop large défile ici, au lieu d'élargir l'écran et d'emporter la barre du bas */
   }
 
+  /* Pas de panneau sur téléphone : le contenu occupe tout l'écran */
+  .zone {
+    padding: 0;
+  }
+
+  .panneau {
+    min-height: 100vh;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
   .topbar {
-    padding: 0 1rem;
+    border-radius: 0;
+  }
+
+  .bascule-menu {
+    display: none !important;
   }
 
   .menu {
@@ -311,6 +478,7 @@ tbody tr:hover {
     width: 100%;
     height: auto;
     border-right: none;
+    background: var(--surface);
   }
 
   .menu.ouvert {
@@ -357,7 +525,7 @@ tbody tr:hover {
   gap: 12px;
   padding: 14px 16px;
   border-bottom: 1px solid var(--bordure);
-  font-size: 14.5px;
+  font-size: 14px;
   transition: background-color var(--duree) ease-out;
 }
 
@@ -366,29 +534,34 @@ tbody tr:hover {
 }
 
 .ligne-action:hover {
-  background: var(--bleu-pale);
+  background: var(--muted);
 }
 
 .raccourci {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 14px 16px;
+  gap: 12px;
+  padding: 12px 14px;
   background: var(--surface);
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
-  font-size: 14px;
-  font-weight: 600;
-  transition: border-color var(--duree) ease-out, box-shadow var(--duree) ease-out;
+  box-shadow: var(--ombre);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: background-color var(--duree) ease-out, border-color var(--duree) ease-out, box-shadow var(--duree) ease-out, transform var(--duree) ease-out;
 }
 
 .raccourci:hover {
-  border-color: var(--bleu);
-  box-shadow: var(--ombre);
+  background: #FCFCFD;
+  border-color: #D4D4D8;
 }
 
 .raccourci svg {
   color: var(--bleu);
+  background: var(--bleu-pale);
+  border-radius: 8px;
+  padding: 6px;
+  box-sizing: content-box;
 }
 
 /* ─── Fenêtre modale (<dialog>) ─── */
@@ -399,14 +572,15 @@ tbody tr:hover {
   padding: 1.5rem;
   overflow-y: auto;
   border: none;
-  border-radius: 16px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
   background: var(--surface);
   color: var(--texte);
-  box-shadow: 0 20px 60px rgba(31, 41, 51, 0.25);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
 }
 
 .fenetre::backdrop {
-  background: rgba(31, 41, 51, 0.45);
+  background: rgba(0, 0, 0, 0.5);
 }
 
 /* ─── Menu déroulant d'un bouton (importer, exporter) ─── */
@@ -420,7 +594,7 @@ tbody tr:hover {
   background: var(--surface);
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
-  box-shadow: 0 8px 24px rgba(31, 41, 51, 0.12);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
 }
 
 .deroulant button {
@@ -428,22 +602,30 @@ tbody tr:hover {
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 10px 12px;
+  padding: 8px 10px;
   background: none;
-  border-radius: 8px;
+  border-radius: 6px;
   color: var(--texte);
   font-size: 13.5px;
   text-align: left;
 }
 
 .deroulant button:hover {
-  background: var(--bleu-pale);
+  background: var(--muted);
   filter: none;
 }
 
 .deroulant svg {
   flex-shrink: 0;
-  color: var(--bleu);
+  color: var(--texte-doux);
+}
+
+/* Menu qui s'ouvre vers le haut (compte, en pied du menu latéral) */
+.deroulant.vers-le-haut {
+  top: auto;
+  bottom: calc(100% + 4px);
+  left: 0;
+  right: auto;
 }
 
 .deroulant-titre {
@@ -493,7 +675,7 @@ tbody tr:hover {
 
 .squelette {
   border-radius: var(--rayon);
-  background: linear-gradient(90deg, #ECE9E3 25%, #F5F3EF 37%, #ECE9E3 63%);
+  background: linear-gradient(90deg, #F1F1F3 25%, #F8F8F9 37%, #F1F1F3 63%);
   background-size: 400% 100%;
   animation: miroitement 1.4s ease infinite;
 }
@@ -523,5 +705,15 @@ tbody tr:hover {
     margin-left: 0 !important;
     padding: 0 !important;
     background: #fff !important;
+  }
+
+  .zone {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+
+  .panneau {
+    border: none !important;
+    box-shadow: none !important;
   }
 }

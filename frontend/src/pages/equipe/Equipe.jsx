@@ -55,7 +55,7 @@ export default function Equipe() {
   return (
     <div className="mx-auto max-w-6xl">
       <div className="mb-5">
-        <h1 className="text-2xl font-bold leading-tight">Équipe</h1>
+        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.015em]">Équipe</h1>
         <p className="mt-1 text-sm text-muted-foreground">Un compte personnel par membre : chaque étape d'une demande porte le nom de celui qui l'a faite. Le rôle décide de ce que chacun voit et valide.</p>
       </div>
 

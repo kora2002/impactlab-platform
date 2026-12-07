@@ -6,7 +6,7 @@ export const TEINTES = {
   vert:   { background: "#E3F1E6", color: "#1E6B34" },
   orange: { background: "#FDF0DC", color: "#8A5300" },
   rouge:  { background: "#FBE3E1", color: "#A3261B" },
-  "":     { background: "#F3F4F6", color: "#444" },
+  "":     { background: "#F4F4F5", color: "#3F3F46" },
 };
 export const BLEU_BANDEAU = "#1F75BE";
 export const BLEU_BARRE = "#1F75BE";
@@ -81,26 +81,28 @@ export function telecharger(url, nomFichier) {
 }
 
 export const s = {
-  entete:        { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", gap: "1rem", flexWrap: "wrap" },
-  titre:         { fontSize: "23px", fontWeight: "700", color: "var(--texte)", lineHeight: 1.25 },
-  sousTitre:     { fontSize: "13.5px", color: "var(--texte-doux)", marginTop: "4px" },
+  entete:        { display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "1.5rem", gap: "1rem", flexWrap: "wrap" },
+  // Échelle de l'en-tête, identique à l'accueil : le titre d'écran garde la même voix partout
+  titre:         { fontSize: "24px", fontWeight: "600", color: "var(--texte)", lineHeight: 1.25, letterSpacing: "-0.025em" },
+  sousTitre:     { fontSize: "14px", color: "var(--texte-doux)", marginTop: "4px" },
   carte:         { background: "var(--surface)", borderRadius: "var(--rayon)", padding: "1.25rem", border: "1px solid var(--bordure)", boxShadow: "var(--ombre)" },
-  titreCarte:    { fontWeight: "600", fontSize: "14.5px", color: "var(--texte)", marginBottom: "0.75rem" },
+  titreCarte:    { fontWeight: "600", fontSize: "15px", color: "var(--texte)", marginBottom: "0.875rem", letterSpacing: "-0.01em" },
   centre:        { padding: "2rem", textAlign: "center", color: "var(--texte-doux)" },
-  erreur:        { ...TEINTES.rouge, padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },
-  succes:        { ...TEINTES.vert, padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },
-  avertissement: { ...TEINTES.orange, padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },
+  erreur:        { ...TEINTES.rouge, padding: "10px 14px", borderRadius: "10px", border: "1px solid #F5C9C5", marginBottom: "1rem", fontSize: "13px" },
+  succes:        { ...TEINTES.vert, padding: "10px 14px", borderRadius: "10px", border: "1px solid #C3E2CB", marginBottom: "1rem", fontSize: "13px" },
+  avertissement: { ...TEINTES.orange, padding: "10px 14px", borderRadius: "10px", border: "1px solid #F5DDB5", marginBottom: "1rem", fontSize: "13px" },
   table:         { width: "100%", borderCollapse: "collapse" },
-  th:            { textAlign: "left", padding: "9px 10px", fontSize: "11.5px", fontWeight: "600", color: "var(--texte-doux)", borderBottom: "2px solid var(--bordure)", textTransform: "uppercase", letterSpacing: "0.03em", whiteSpace: "nowrap" },
-  td:            { padding: "9px 10px", fontSize: "13.5px", color: "var(--texte)", borderBottom: "1px solid #F1EEE9", verticalAlign: "middle" },
-  lien:          { color: BLEU_BANDEAU, fontWeight: "600", textDecoration: "underline", textUnderlineOffset: "2px" },
-  btnPrimaire:   { padding: "10px 18px", background: "var(--bleu)", color: "#fff", borderRadius: "10px", fontWeight: "600", fontSize: "13.5px", border: "none", cursor: "pointer", boxShadow: "0 2px 6px rgba(4,44,83,0.18)" },
-  btnSecondaire: { padding: "9px 16px", background: "var(--surface)", color: "var(--bleu)", borderRadius: "10px", fontWeight: "600", fontSize: "13.5px", border: "1px solid #CFD6DD", cursor: "pointer" },
-  champ:         { padding: "9px 11px", border: "1px solid #CFD6DD", borderRadius: "10px", fontSize: "13.5px", background: "var(--surface)" },
+  // Tableaux façon shadcn/ui : en-têtes en casse normale, lignes séparées d'un filet léger
+  th:            { textAlign: "left", height: "40px", padding: "0 12px", fontSize: "13px", fontWeight: "500", color: "var(--texte-doux)", borderBottom: "1px solid var(--bordure)", whiteSpace: "nowrap" },
+  td:            { padding: "10px 12px", fontSize: "13.5px", color: "var(--texte)", borderBottom: "1px solid var(--bordure-legere)", verticalAlign: "middle" },
+  lien:          { color: BLEU_BANDEAU, fontWeight: "500", textDecoration: "underline", textDecorationColor: "rgba(31, 117, 190, 0.35)", textUnderlineOffset: "3px" },
+  btnPrimaire:   { padding: "8px 14px", background: "var(--bleu)", color: "#fff", borderRadius: "8px", fontWeight: "500", fontSize: "13.5px", lineHeight: "20px", border: "1px solid transparent", boxShadow: "var(--ombre)", cursor: "pointer" },
+  btnSecondaire: { padding: "8px 14px", background: "var(--surface)", color: "var(--texte)", borderRadius: "8px", fontWeight: "500", fontSize: "13.5px", lineHeight: "20px", border: "1px solid var(--bordure)", boxShadow: "var(--ombre)", cursor: "pointer" },
+  champ:         { padding: "7px 10px", border: "1px solid var(--bordure)", borderRadius: "8px", fontSize: "13.5px", background: "var(--surface)", boxShadow: "var(--ombre)" },
   grille:        (colonnes) => ({ display: "grid", gridTemplateColumns: `repeat(${colonnes}, minmax(0, 1fr))`, gap: "1rem", marginBottom: "1rem" }),
-  bandeau:       { background: BLEU_BANDEAU, color: "#fff", borderRadius: "12px", padding: "1rem 1.25rem", display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", gap: "1rem", flexWrap: "wrap" },
+  bandeau:       { background: BLEU_BANDEAU, color: "#fff", borderRadius: "var(--rayon)", padding: "1rem 1.25rem", display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", gap: "1rem", flexWrap: "wrap" },
   note:          { fontSize: "12.5px", color: "var(--texte-doux)" },
-  label:         { display: "block", fontSize: "13.5px", fontWeight: "600", color: "var(--texte)", marginBottom: "6px" },
+  label:         { display: "block", fontSize: "13.5px", fontWeight: "500", color: "var(--texte)", marginBottom: "6px" },
   // Petit bouton d'une ligne de liste (ajouter, supprimer)
-  btnAction:     { padding: "4px 9px", background: "var(--surface)", color: "var(--bleu)", borderRadius: "6px", fontWeight: "600", fontSize: "12px", border: "1px solid #CFD6DD", cursor: "pointer" },
+  btnAction:     { padding: "4px 9px", background: "var(--surface)", color: "var(--bleu)", borderRadius: "6px", fontWeight: "500", fontSize: "12px", border: "1px solid var(--bordure)", boxShadow: "var(--ombre)", cursor: "pointer" },
 };

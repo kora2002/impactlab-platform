@@ -107,8 +107,8 @@ export default function Connecteurs() {
         {["1. Configurer l'API", "2. Mapper les champs", "3. Résultat"].map((label, i) => (
           <div key={i} style={{
             ...s.etape,
-            background: etape === i + 1 ? "#1F75BE" : etape > i + 1 ? "#2A7A22" : "#f0f0f0",
-            color: etape >= i + 1 ? "#fff" : "#888",
+            background: etape === i + 1 ? "#1F75BE" : etape > i + 1 ? "#2A7A22" : "#E4E4E7",
+            color: etape >= i + 1 ? "#fff" : "#71717A",
           }}>
             {label}
           </div>
@@ -200,7 +200,7 @@ export default function Connecteurs() {
           <div style={s.cardTitle}>
             Mapper les champs — {donnees.length} enregistrement(s) trouvé(s)
           </div>
-          <p style={{ fontSize: "13px", color: "#888", marginBottom: "1rem" }}>
+          <p style={{ fontSize: "13px", color: "#71717A", marginBottom: "1rem" }}>
             Pour chaque champ de votre destination, sélectionnez le champ correspondant dans l'API.
           </p>
 
@@ -262,7 +262,7 @@ export default function Connecteurs() {
             <div style={{ fontSize: "18px", fontWeight: "700", color: "#1F75BE", marginBottom: "0.5rem" }}>
               Import réussi !
             </div>
-            <div style={{ fontSize: "14px", color: "#888", marginBottom: "2rem" }}>{succes}</div>
+            <div style={{ fontSize: "14px", color: "#71717A", marginBottom: "2rem" }}>{succes}</div>
             <button
               onClick={() => { setEtape(1); setForm(FORM_VIDE); setSucces(""); setErreur(""); setDonnees([]); setMapping({}); }}
               style={s.btnPrimary}
@@ -278,20 +278,20 @@ export default function Connecteurs() {
 
 const s = {
   header:       { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" },
-  titre:        { fontSize: "22px", fontWeight: "700", color: "#1a1a1a" },
-  sousTitre:    { fontSize: "13px", color: "#888", marginTop: "4px" },
+  titre:        { fontSize: "22px", fontWeight: "700", color: "#18181B" },
+  sousTitre:    { fontSize: "13px", color: "#71717A", marginTop: "4px" },
   etapesBar:    { display: "flex", gap: "8px", marginBottom: "1.5rem" },
   etape:        { flex: 1, padding: "10px", borderRadius: "8px", textAlign: "center", fontSize: "13px", fontWeight: "600" },
-  card:         { background: "#fff", borderRadius: "12px", padding: "1.5rem", border: "1px solid #f0f0f0", marginBottom: "1rem" },
-  cardTitle:    { fontWeight: "700", fontSize: "15px", color: "#1a1a1a", marginBottom: "1rem" },
+  card:         { background: "#fff", borderRadius: "12px", padding: "1.5rem", border: "1px solid #E4E4E7", marginBottom: "1rem" },
+  cardTitle:    { fontWeight: "700", fontSize: "15px", color: "#18181B", marginBottom: "1rem" },
   table:        { width: "100%", borderCollapse: "collapse" },
-  th:           { textAlign: "left", padding: "10px 12px", fontSize: "12px", fontWeight: "600", color: "#888", borderBottom: "2px solid #f0f0f0", textTransform: "uppercase" },
-  tr:           { borderBottom: "1px solid #f5f5f5" },
-  td:           { padding: "12px", fontSize: "13px", color: "#444" },
+  th:           { textAlign: "left", padding: "10px 12px", fontSize: "12px", fontWeight: "600", color: "#71717A", borderBottom: "2px solid #E4E4E7", textTransform: "uppercase" },
+  tr:           { borderBottom: "1px solid #F4F4F5" },
+  td:           { padding: "12px", fontSize: "13px", color: "#3F3F46" },
   btnPrimary:   { padding: "10px 20px", background: "#1F75BE", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
-  btnSecondary: { padding: "10px 20px", background: "#f0f0f0", color: "#333", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
+  btnSecondary: { padding: "10px 20px", background: "#E4E4E7", color: "#3F3F46", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
   alertSuccess: { background: "#ECFDF5", color: "#065F46", padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },
   alertError:   { background: "#FEF2F2", color: "#B91C1C", padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },
-  label:        { display: "block", fontSize: "13px", fontWeight: "500", color: "#444", marginBottom: "6px" },
-  input:        { width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1.5px solid #e0e0e0", fontSize: "14px", background: "#fafafa" },
+  label:        { display: "block", fontSize: "13px", fontWeight: "500", color: "#3F3F46", marginBottom: "6px" },
+  input:        { width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1.5px solid #E4E4E7", fontSize: "14px", background: "#fafafa" },
 };

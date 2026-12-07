@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { login } from "../../services/authService";
 import { useAuth } from "../../contexts/useAuth";
@@ -50,17 +50,16 @@ export default function Login() {
   return (
     <div className="login-page">
 
-      <main className="login-card">
-
+      <div className="login-colonne">
         <div className="logo">
           <div className="logo-circle" aria-hidden="true">IL</div>
-
           <div>
             <h2>Impact'Lab GDC</h2>
             <p>IMPACT'LAB 360</p>
           </div>
         </div>
 
+      <main className="login-card">
         <h1>Bon retour parmi nous</h1>
         <p className="login-intro">
           Connectez-vous pour retrouver vos programmes et les personnes que vous accompagnez.
@@ -131,9 +130,19 @@ export default function Login() {
         <p className="login-aide">
           Un souci pour vous connecter ? Parlez-en à la personne qui gère vos accès.
         </p>
+        <p className="login-aide">
+          <Link to="/signaler">Signaler un manquement en toute confidentialité</Link>, sans compte.
+        </p>
 
       </main>
+      </div>
 
+      {/* Panneau de marque, sur grand écran seulement : un aplat aux couleurs de la charte, aucune image à télécharger */}
+      <aside className="login-visuel" aria-hidden="true">
+        <span className="login-filet" />
+        <p className="login-phrase">Suivre chaque programme, chaque personne accompagnée et chaque franc engagé, au même endroit.</p>
+        <p className="login-signature">Impact'Lab · IMPACT'LAB 360</p>
+      </aside>
     </div>
   );
 }

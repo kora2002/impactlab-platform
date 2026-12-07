@@ -1,5 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../../contexts/useAuth";
+import { Onglets } from "../../components/ui/Onglets";
 import { s, useDonnees } from "./outils";
 import Synthese from "./Synthese";
 import ClassementJL from "./ClassementJL";
@@ -41,7 +42,7 @@ export default function Conductor() {
           <h1 style={s.titre}>Suivi DOT Conductor</h1>
           <p style={s.sousTitre}>Suivi-évaluation du Round : indicateurs, fiches par personne, alertes</p>
         </div>
-        <label style={{ fontSize: "13px", color: "#555" }}>
+        <label style={{ fontSize: "13px", color: "#71717A" }}>
           Round{" "}
           <select value={round} onChange={(e) => changer("round", e.target.value)} style={s.champ}>
             {(rounds.data?.rounds || []).map((nom) => <option key={nom}>{nom}</option>)}
@@ -49,13 +50,9 @@ export default function Conductor() {
         </label>
       </div>
 
-      <div style={styles.onglets} className="no-print" role="tablist">
-        {ONGLETS.map(([code, libelle]) => (
-          <button key={code} role="tab" aria-selected={code === onglet}
-            onClick={() => changer("onglet", code)} style={styles.onglet(code === onglet)}>
-            {libelle}
-          </button>
-        ))}
+      <div className="no-print" style={{ marginBottom: "1rem" }}>
+        <Onglets label="Rubriques du suivi Conductor" actif={onglet} onChange={(code) => changer("onglet", code)}
+          onglets={ONGLETS.map(([id, libelle]) => ({ id, libelle }))} />
       </div>
 
       {rounds.chargement ? <div style={s.centre}>Chargement…</div>
@@ -64,13 +61,3 @@ export default function Conductor() {
     </div>
   );
 }
-
-const styles = {
-  onglets: { display: "flex", gap: "4px", borderBottom: "2px solid #e5e7eb", marginBottom: "1rem", flexWrap: "wrap" },
-  onglet: (actif) => ({
-    width: "auto", borderRadius: 0,
-    padding: "9px 16px", fontSize: "13px", fontWeight: "600", background: "none", cursor: "pointer",
-    color: actif ? "#1F75BE" : "#666", border: "none",
-    borderBottom: actif ? "3px solid #2A7A22" : "3px solid transparent", marginBottom: "-2px",
-  }),
-};

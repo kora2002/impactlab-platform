@@ -37,7 +37,7 @@ export default function Plans() {
       {peutEcrire && (
         <Carte titre="Nouveau plan stratégique" style={{ marginBottom: "1rem" }}>
           {erreur && <div style={s.erreur}>{erreur}</div>}
-          <form onSubmit={creer} style={{ display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "end", fontSize: "13px", color: "#555" }}>
+          <form onSubmit={creer} style={{ display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "end", fontSize: "13px", color: "#71717A" }}>
             <label>Intitulé<br /><input {...champ("intitule")} placeholder="Plan stratégique 2026-2030" style={{ ...s.champ, minWidth: "260px" }} /></label>
             <label>Code<br /><input {...champ("code")} placeholder="PS-2026-2030" style={{ ...s.champ, width: "140px" }} /></label>
             <label>Année de début<br /><input {...champ("annee_debut")} type="number" min="2000" max="2100" style={{ ...s.champ, width: "120px" }} /></label>

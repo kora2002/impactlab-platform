@@ -10,7 +10,7 @@ import { Chiffre, Choix } from "./ui";
 const TRANCHE_VIDE = { libelle: "", condition: "", date_prevue: "", montant_prevu: "" };
 const CONVENTION_VIDE = { bailleur: "", convention_ref: "", devise: "XOF", montant: "", taux_change: "", date_debut: "" };
 const COLONNES_TRANCHES = ["Tranche", "Condition", "Prévue le", "Montant prévu", "Reçue le", "Montant reçu", ""];
-const separateur = { borderTop: "1px solid #f0f0f0", padding: "12px 0" };
+const separateur = { borderTop: "1px solid #E4E4E7", padding: "12px 0" };
 
 // Onglet « Fiche et financement » : champs du projet (M09-02), actions du plan (M09-01), conventions et tranches (M09-06).
 export default function Fiche({ projet, personnes, peutEcrire, peutFinancer, envoyer }) {
@@ -89,7 +89,7 @@ function ActionsDuPlan({ projet, peutEcrire, envoyer }) {
           return (
             <div style={{ maxHeight: "300px", overflowY: "auto" }}>
               {visibles.map((action) => (
-                <label key={action.id} style={{ display: "block", fontSize: "13px", padding: "4px 0", color: "#444" }}>
+                <label key={action.id} style={{ display: "block", fontSize: "13px", padding: "4px 0", color: "#3F3F46" }}>
                   {peutEcrire && (
                     <input type="checkbox" checked={projet.actions.includes(action.id)} onChange={() => basculer(action.id)}
                       style={{ marginRight: "8px" }} />
@@ -131,7 +131,7 @@ function Convention({ convention, peutFinancer, envoyer }) {
 
   return (
     <div style={separateur}>
-      <div style={{ fontWeight: "600", fontSize: "13px", color: "#1a1a1a", marginBottom: "6px" }}>
+      <div style={{ fontWeight: "600", fontSize: "13px", color: "#18181B", marginBottom: "6px" }}>
         {convention.bailleur}{convention.convention_ref && ` · convention ${convention.convention_ref}`} · {fcfa(convention.montant)} FCFA
         {convention.devise !== "XOF" && (
           <span style={s.note}> (≈ {fcfa(convention.montant / convention.taux_change)} {convention.devise} au taux de {convention.taux_change})</span>

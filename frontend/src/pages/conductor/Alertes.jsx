@@ -141,6 +141,6 @@ function Doublons({ round, peutEcrire }) {
 const styles = {
   filtre: (actif) => ({
     width: "auto", padding: "6px 12px", borderRadius: "20px", fontSize: "12px", fontWeight: "600", cursor: "pointer",
-    background: actif ? "#EEF5F7" : "#fff", color: "#333", border: actif ? "1px solid #1F75BE" : "1px solid #d0d7de",
+    background: actif ? "#EEF5F7" : "#fff", color: "#3F3F46", border: actif ? "1px solid #1F75BE" : "1px solid #E4E4E7",
   }),
 };

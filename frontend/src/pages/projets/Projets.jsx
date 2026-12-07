@@ -127,7 +127,7 @@ function Intervenants({ ressource }) {
   return (
     <Carte titre="Intervenants : chefs de projet et responsables" style={{ marginTop: "1rem" }}>
       {erreur && <div style={s.erreur}>{erreur}</div>}
-      <div style={{ fontSize: "13px", color: "#444", marginBottom: "10px" }}>
+      <div style={{ fontSize: "13px", color: "#3F3F46", marginBottom: "10px" }}>
         {noms.join(" · ") || "Aucun intervenant pour l'instant."}
       </div>
       <form onSubmit={ajouter} style={formLigne}>

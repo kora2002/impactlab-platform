@@ -30,7 +30,7 @@ export default function Caisse() {
   return (
     <div className="mx-auto max-w-6xl">
       <div className="mb-5">
-        <h1 className="text-2xl font-bold leading-tight">Caisse</h1>
+        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.015em]">Caisse</h1>
         <p className="mt-1 text-sm text-muted-foreground">Le brouillard de caisse : approvisionnements et paiements en espèces.</p>
       </div>
 

@@ -3,6 +3,7 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.ethique.regles import conflit
 from apps.users.permissions import EstDirection
 
 from . import regles
@@ -149,6 +150,9 @@ class VoteView(APIView):
         if participation is None or not regles.a_une_voix(participation):
             return _erreur("Ce participant n'est ni présent ni valablement représenté.")
         choix = request.data.get('choix') or ''
+        if choix and conflit(mandat=participation.mandat, resolution=resolution):
+            return _erreur(f"{participation.mandat.personne} a déclaré un conflit d'intérêts sur cette résolution : "
+                           "sa voix n'est pas recueillie.")
         if choix == '':
             Vote.objects.filter(resolution=resolution, participation=participation).delete()
         elif choix in Vote.Choix.values:

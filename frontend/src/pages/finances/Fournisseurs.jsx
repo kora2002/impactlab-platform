@@ -43,7 +43,7 @@ export default function Fournisseurs() {
   return (
     <div className="mx-auto max-w-6xl">
       <div className="mb-5">
-        <h1 className="text-2xl font-bold leading-tight">Fournisseurs</h1>
+        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.015em]">Fournisseurs</h1>
         <p className="mt-1 text-sm text-muted-foreground">Les entreprises consultées lors des mises en concurrence. Un fournisseur sur liste noire ne peut plus être retenu.</p>
       </div>
 

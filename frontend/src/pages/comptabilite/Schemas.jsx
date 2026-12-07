@@ -32,7 +32,7 @@ export default function Schemas() {
   return (
     <div className="mx-auto max-w-6xl">
       <div className="mb-5">
-        <h1 className="text-2xl font-bold leading-tight">Schémas comptables</h1>
+        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.015em]">Schémas comptables</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           La correspondance entre chaque opération et les comptes SYCEBNL. Elle est fixée et validée par le RAF : tant qu'un schéma manque, l'écriture correspondante n'est pas générée.
         </p>

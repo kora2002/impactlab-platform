@@ -9,8 +9,8 @@ export default function Pagination({ page, pages, total, taille, libelle = "Ã©lÃ
   const numeros = Array.from({ length: pages }, (_, i) => i + 1)
     .filter((p) => p === 1 || p === pages || Math.abs(p - page) <= 1);
 
-  const bouton = "inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-input px-2 text-sm hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40";
-  const courant = "inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-primary bg-primary px-2 text-sm font-semibold text-primary-foreground";
+  const bouton = "inline-flex h-8 min-w-8 items-center justify-center rounded-md bg-transparent px-2 text-[13px] font-medium text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40";
+  const courant = "inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-border bg-card px-2 text-[13px] font-medium text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.05)]";
 
   return (
     <nav

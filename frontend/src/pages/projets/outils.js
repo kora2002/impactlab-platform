@@ -18,5 +18,5 @@ export const pourcent = (v) => (v === null || v === undefined ? "—" : `${Math.
 
 // Les cartes de chiffres passent à la ligne sur un écran étroit au lieu de tronquer les montants
 export const grilleChiffres = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "1rem", marginBottom: "1rem" };
-export const etiquette = { fontSize: "13px", color: "#555" };
+export const etiquette = { fontSize: "13px", color: "var(--texte-doux)" };
 export const formLigne = { display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "end", ...etiquette };

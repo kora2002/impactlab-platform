@@ -141,7 +141,7 @@ export default function DetailProgramme() {
         <div style={s.card}>
           <div style={s.cardTitle}>🪜 Étapes du programme ({programme.etapes?.length})</div>
           {programme.etapes?.length === 0 ? (
-            <p style={{ color: "#aaa", fontSize: "13px" }}>Aucune étape définie.</p>
+            <p style={{ color: "#A1A1AA", fontSize: "13px" }}>Aucune étape définie.</p>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
               {programme.etapes?.map((etape) => (
@@ -149,7 +149,7 @@ export default function DetailProgramme() {
                   <div style={s.etapeNumero}>{etape.ordre}</div>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: "13px", fontWeight: "500" }}>{etape.nom}</div>
-                    {etape.description && <div style={{ fontSize: "12px", color: "#888" }}>{etape.description}</div>}
+                    {etape.description && <div style={{ fontSize: "12px", color: "#71717A" }}>{etape.description}</div>}
                   </div>
                   {etape.validation_requise && (
                     <span style={s.badgeValidation}>Validation requise</span>
@@ -173,7 +173,7 @@ export default function DetailProgramme() {
           </div>
 
           {programme.cohortes?.length === 0 ? (
-            <p style={{ color: "#aaa", fontSize: "13px" }}>Aucune cohorte définie.</p>
+            <p style={{ color: "#A1A1AA", fontSize: "13px" }}>Aucune cohorte définie.</p>
           ) : (
             <table style={s.table}>
               <thead>
@@ -302,11 +302,11 @@ export default function DetailProgramme() {
 
 function MetricCard({ icon, label, value, color, sub, alert, alertColor, alertBg }) {
   return (
-    <div style={{ background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0", borderTop: `3px solid ${color}` }}>
+    <div style={{ background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #E4E4E7", borderTop: `3px solid ${color}` }}>
       <div style={{ fontSize: "24px", marginBottom: "8px" }}>{icon}</div>
       <div style={{ fontSize: "28px", fontWeight: "700", color, marginBottom: "4px" }}>{value}</div>
-      <div style={{ fontSize: "13px", color: "#555", fontWeight: "500" }}>{label}</div>
-      {sub && <div style={{ fontSize: "12px", color: "#999", marginTop: "4px" }}>{sub}</div>}
+      <div style={{ fontSize: "13px", color: "#71717A", fontWeight: "500" }}>{label}</div>
+      {sub && <div style={{ fontSize: "12px", color: "#71717A", marginTop: "4px" }}>{sub}</div>}
       {alert && (
         <div style={{ marginTop: "8px", padding: "4px 10px", borderRadius: "20px", fontSize: "11px", fontWeight: "600", background: alertBg, color: alertColor, display: "inline-block" }}>
           {alert}
@@ -318,9 +318,9 @@ function MetricCard({ icon, label, value, color, sub, alert, alertColor, alertBg
 
 function InfoRow({ label, value }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "2px", padding: "8px 0", borderBottom: "1px solid #f5f5f5" }}>
-      <span style={{ fontSize: "11px", color: "#aaa", textTransform: "uppercase", letterSpacing: "0.04em" }}>{label}</span>
-      <span style={{ fontSize: "13px", color: "#1a1a1a", fontWeight: "500" }}>{value}</span>
+    <div style={{ display: "flex", flexDirection: "column", gap: "2px", padding: "8px 0", borderBottom: "1px solid #F4F4F5" }}>
+      <span style={{ fontSize: "11px", color: "#A1A1AA", textTransform: "uppercase", letterSpacing: "0.04em" }}>{label}</span>
+      <span style={{ fontSize: "13px", color: "#18181B", fontWeight: "500" }}>{value}</span>
     </div>
   );
 }
@@ -337,24 +337,24 @@ function Field({ label, name, type = "text", value, onChange, required = false }
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const s = {
-  center:          { padding: "2rem", color: "#888", textAlign: "center" },
+  center:          { padding: "2rem", color: "#71717A", textAlign: "center" },
   header:          { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.5rem" },
-  titre:           { fontSize: "22px", fontWeight: "700", color: "#1a1a1a" },
-  sousTitre:       { fontSize: "13px", color: "#888" },
+  titre:           { fontSize: "22px", fontWeight: "700", color: "#18181B" },
+  sousTitre:       { fontSize: "13px", color: "#71717A" },
   metricsGrid:     { display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "1rem", marginBottom: "1rem" },
   grid2:           { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" },
-  card:            { background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0" },
-  cardTitle:       { fontSize: "15px", fontWeight: "700", color: "#1a1a1a" },
-  etapeItem:       { display: "flex", alignItems: "center", gap: "12px", padding: "10px", background: "#f8f9fa", borderRadius: "8px" },
+  card:            { background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #E4E4E7" },
+  cardTitle:       { fontSize: "15px", fontWeight: "700", color: "#18181B" },
+  etapeItem:       { display: "flex", alignItems: "center", gap: "12px", padding: "10px", background: "#FAFAFA", borderRadius: "8px" },
   etapeNumero:     { width: "28px", height: "28px", borderRadius: "50%", background: "#1F75BE", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", fontWeight: "700", flexShrink: 0 },
   badgeValidation: { fontSize: "11px", padding: "2px 8px", borderRadius: "20px", background: "#FEF9EC", color: "#92400E" },
   table:           { width: "100%", borderCollapse: "collapse" },
-  th:              { textAlign: "left", padding: "10px 12px", fontSize: "12px", fontWeight: "600", color: "#888", borderBottom: "2px solid #f0f0f0", textTransform: "uppercase" },
-  tr:              { borderBottom: "1px solid #f5f5f5" },
-  td:              { padding: "12px", fontSize: "13px", color: "#444", verticalAlign: "middle" },
+  th:              { textAlign: "left", padding: "10px 12px", fontSize: "12px", fontWeight: "600", color: "#71717A", borderBottom: "2px solid #E4E4E7", textTransform: "uppercase" },
+  tr:              { borderBottom: "1px solid #F4F4F5" },
+  td:              { padding: "12px", fontSize: "13px", color: "#3F3F46", verticalAlign: "middle" },
   btnPrimary:      { padding: "10px 18px", background: "#1F75BE", color: "#fff", borderRadius: "8px", fontWeight: "600", fontSize: "14px", border: "none", cursor: "pointer" },
-  btnSecondary:    { padding: "8px 14px", background: "#f0f0f0", color: "#333", borderRadius: "8px", fontSize: "13px", border: "none", cursor: "pointer" },
-  btnClose:        { background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#888" },
+  btnSecondary:    { padding: "8px 14px", background: "#E4E4E7", color: "#3F3F46", borderRadius: "8px", fontSize: "13px", border: "none", cursor: "pointer" },
+  btnClose:        { background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#71717A" },
   alertSuccess:    { background: "#ECFDF5", color: "#065F46", padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },
   alertError:      { background: "#FEF2F2", color: "#B91C1C", padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px" },
   overlay:         { position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 },
@@ -362,6 +362,6 @@ const s = {
   modalHeader:     { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" },
   modalTitre:      { fontSize: "18px", fontWeight: "700" },
   modalFooter:     { display: "flex", gap: "12px", justifyContent: "flex-end", marginTop: "1.5rem" },
-  label:           { display: "block", fontSize: "13px", fontWeight: "500", color: "#444", marginBottom: "6px" },
-  input:           { width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1.5px solid #e0e0e0", fontSize: "14px", background: "#fafafa" },
+  label:           { display: "block", fontSize: "13px", fontWeight: "500", color: "#3F3F46", marginBottom: "6px" },
+  input:           { width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1.5px solid #E4E4E7", fontSize: "14px", background: "#fafafa" },
 };

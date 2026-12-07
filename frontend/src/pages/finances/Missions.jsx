@@ -26,7 +26,7 @@ function ListeMissions() {
   return (
     <div className="mx-auto max-w-6xl">
       <div className="mb-5">
-        <h1 className="text-2xl font-bold leading-tight">Missions</h1>
+        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.015em]">Missions</h1>
         <p className="mt-1 text-sm text-muted-foreground">Une avance de mission est une avance à justifier : elle devient une charge du projet seulement à la régularisation, sur pièces.</p>
       </div>
       <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_380px]">
@@ -146,7 +146,7 @@ function FicheMission({ id }) {
         return (
           <div className="mx-auto max-w-6xl">
             <p className="text-sm text-muted-foreground"><Link to="/finances/missions" className="hover:underline">Missions</Link></p>
-            <h1 className="mb-1 flex flex-wrap items-center gap-2 text-2xl font-bold leading-tight">{m.reference} <Badge variant={STATUTS[m.statut]}>{m.statut_libelle}</Badge></h1>
+            <h1 className="mb-1 flex flex-wrap items-center gap-2 text-[24px] font-semibold leading-tight tracking-[-0.015em]">{m.reference} <Badge variant={STATUTS[m.statut]}>{m.statut_libelle}</Badge></h1>
             <p className="mb-5 text-sm text-muted-foreground">{m.missionnaire_nom} · {m.destination} · {dateFr(m.debut)} au {dateFr(m.fin)} ({m.duree} jours)</p>
             <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_360px]">
               <Card>

@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
+import { Onglets } from "../../components/ui/Onglets";
 import { Carte, Etat, Pastille } from "../conductor/ui";
 import { dateFr, s, texte, useDonnees } from "../conductor/outils";
 import { NIVEAU_ALERTE } from "./outils";
@@ -27,13 +28,9 @@ export default function Gouvernance() {
           <p style={s.sousTitre}>Organes, mandats, réunions statutaires, procès-verbaux et suivi des décisions</p>
         </div>
       </div>
-      <div style={styles.onglets} role="tablist">
-        {ONGLETS.map(([code, libelle]) => (
-          <button key={code} role="tab" aria-selected={code === onglet}
-            onClick={() => setParams({ onglet: code })} style={styles.onglet(code === onglet)}>
-            {libelle}
-          </button>
-        ))}
+      <div style={{ marginBottom: "1rem" }}>
+        <Onglets label="Rubriques de la gouvernance" actif={onglet} onChange={(code) => setParams({ onglet: code })}
+          onglets={ONGLETS.map(([id, libelle]) => ({ id, libelle }))} />
       </div>
       <Contenu />
     </div>
@@ -52,8 +49,8 @@ function TableauDeBord() {
               const attendues = organe.reunions_attendues;
               return (
                 <div key={organe.id} style={{ ...s.carte, padding: "1rem" }}>
-                  <div style={{ fontSize: "12px", fontWeight: "700", color: "#666" }}>{organe.code}</div>
-                  <div style={{ fontSize: "14px", fontWeight: "600", color: "#1a1a1a", marginBottom: "8px" }}>{organe.nom}</div>
+                  <div style={{ fontSize: "12px", fontWeight: "700", color: "#71717A" }}>{organe.code}</div>
+                  <div style={{ fontSize: "14px", fontWeight: "600", color: "#18181B", marginBottom: "8px" }}>{organe.nom}</div>
                   {attendues ? (
                     <Pastille niveau={organe.reunions_tenues >= attendues ? "vert" : "orange"}>
                       {organe.reunions_tenues} / {attendues} réunions tenues en {d.annee}
@@ -124,12 +121,3 @@ function Mandats({ mandats, vide }) {
   );
 }
 
-const styles = {
-  onglets: { display: "flex", gap: "4px", borderBottom: "2px solid #e5e7eb", marginBottom: "1rem", flexWrap: "wrap" },
-  onglet: (actif) => ({
-    width: "auto", borderRadius: 0,
-    padding: "9px 16px", fontSize: "13px", fontWeight: "600", background: "none", cursor: "pointer",
-    color: actif ? "#1F75BE" : "#666", border: "none",
-    borderBottom: actif ? "3px solid #2A7A22" : "3px solid transparent", marginBottom: "-2px",
-  }),
-};

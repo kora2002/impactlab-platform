@@ -204,7 +204,7 @@ function Indicateur({ indicateur, annees, peutEcrire, envoyer, renommer, supprim
   const url = `planification/indicateurs/${indicateur.id}/`;
   return (
     <tr>
-      <td style={{ ...s.td, paddingLeft: "66px", color: "#555" }}>
+      <td style={{ ...s.td, paddingLeft: "66px", color: "#71717A" }}>
         {indicateur.libelle}{" "}
         <Saisie key={indicateur.unite} type="text" valeur={indicateur.unite} peutEcrire={peutEcrire} largeur={70}
           libelle={`Unité — ${indicateur.libelle}`} onSauve={(unite) => envoyer(api.patch(url, { unite }))} />
@@ -307,7 +307,7 @@ function Anomalies({ anomalies }) {
 const styles = {
   thNombre:      { ...s.th, textAlign: "right" },
   tdNombre:      { ...s.td, textAlign: "right", whiteSpace: "nowrap" },
-  ligneObjectif: { background: "#E5E9EE", fontWeight: "700" },
-  ligneAxe:      { background: "#F3F5F7", fontWeight: "600" },
-  ligneTotal:    { background: "#D5DBE1", fontWeight: "700" },
+  ligneObjectif: { background: "#E4E4E7", fontWeight: "700" },
+  ligneAxe:      { background: "#FAFAFA", fontWeight: "600" },
+  ligneTotal:    { background: "#E4E4E7", fontWeight: "700" },
 };

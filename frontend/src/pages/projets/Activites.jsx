@@ -87,7 +87,7 @@ function Travail({ travail, url, estTache, personnes, peutEcrire, envoyer, onTer
   );
 
   return (
-    <tr style={estTache ? undefined : { background: "#F3F5F7", fontWeight: "600" }}>
+    <tr style={estTache ? undefined : { background: "#FAFAFA", fontWeight: "600" }}>
       <td style={{ ...s.td, paddingLeft: estTache ? "32px" : "10px", minWidth: "300px" }}>
         {travail.libelle}{" "}
         {travail.en_retard && <Pastille niveau="rouge">En retard</Pastille>}
@@ -136,8 +136,8 @@ function Cloture({ activite, indicateurs, envoyer, fermer }) {
   };
 
   return (
-    <form onSubmit={valider} style={{ background: "#fff", border: "1px solid #d0d7de", borderRadius: "8px", padding: "12px" }}>
-      <div style={{ fontWeight: "600", color: "#1a1a1a", marginBottom: "8px" }}>
+    <form onSubmit={valider} style={{ background: "#fff", border: "1px solid #E4E4E7", borderRadius: "8px", padding: "12px" }}>
+      <div style={{ fontWeight: "600", color: "#18181B", marginBottom: "8px" }}>
         Clôture de « {activite.libelle} » : réalisations des indicateurs
       </div>
       {indicateurs.length === 0 && (

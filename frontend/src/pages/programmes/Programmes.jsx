@@ -50,8 +50,8 @@ export default function Programmes() {
       {/* ── EN-TÊTE ── */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
         <div>
-          <h1 style={{ fontSize: "22px", fontWeight: "700", color: "#1a1a1a" }}>Programmes</h1>
-          <p style={{ fontSize: "13px", color: "#888", marginTop: "4px" }}>
+          <h1 style={{ fontSize: "22px", fontWeight: "700", color: "#18181B" }}>Programmes</h1>
+          <p style={{ fontSize: "13px", color: "#71717A", marginTop: "4px" }}>
             Gestion des programmes Impact'Lab GDC
           </p>
         </div>
@@ -65,14 +65,14 @@ export default function Programmes() {
 
       {/* ── PROGRAMMES CRM ── */}
       {chargement ? (
-        <div style={{ textAlign: "center", padding: "2rem", color: "#888" }}>Chargement...</div>
+        <div style={{ textAlign: "center", padding: "2rem", color: "#71717A" }}>Chargement...</div>
       ) : programmes.length > 0 && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "1rem", marginBottom: "1.5rem" }}>
           {programmes.map((p) => (
-            <div key={p.id} style={{ background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #f0f0f0", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
+            <div key={p.id} style={{ background: "#fff", borderRadius: "12px", padding: "1.25rem", border: "1px solid #E4E4E7", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "12px" }}>
-                <h3 style={{ fontSize: "15px", fontWeight: "700", color: "#1a1a1a" }}>{p.nom}</h3>
-                <span style={{ padding: "3px 10px", borderRadius: "20px", fontSize: "11px", fontWeight: "600", ...(typeColors[p.type] || { background: "#f0f0f0", color: "#555" }) }}>
+                <h3 style={{ fontSize: "15px", fontWeight: "700", color: "#18181B" }}>{p.nom}</h3>
+                <span style={{ padding: "3px 10px", borderRadius: "20px", fontSize: "11px", fontWeight: "600", ...(typeColors[p.type] || { background: "#E4E4E7", color: "#71717A" }) }}>
                   {p.type_display}
                 </span>
               </div>
@@ -81,7 +81,7 @@ export default function Programmes() {
                   {p.statut_display}
                 </span>
               </div>
-              <div style={{ fontSize: "12px", color: "#888", display: "flex", flexDirection: "column", gap: "4px", marginBottom: "12px" }}>
+              <div style={{ fontSize: "12px", color: "#71717A", display: "flex", flexDirection: "column", gap: "4px", marginBottom: "12px" }}>
                 <span>📅 Début : {new Date(p.date_debut).toLocaleDateString("fr-FR")}</span>
                 {p.date_fin && <span>📅 Fin : {new Date(p.date_fin).toLocaleDateString("fr-FR")}</span>}
                 {p.localite && <span>📍 {p.localite}</span>}
@@ -89,7 +89,7 @@ export default function Programmes() {
               </div>
               <button
                 onClick={() => navigate(`/programmes/${p.id}`)}
-                style={{ width: "100%", padding: "8px", background: "#f8f9fa", color: "#1F75BE", borderRadius: "8px", fontSize: "13px", fontWeight: "600", border: "1px solid #e0e0e0", cursor: "pointer" }}
+                style={{ width: "100%", padding: "8px", background: "#FAFAFA", color: "#1F75BE", borderRadius: "8px", fontSize: "13px", fontWeight: "600", border: "1px solid #E4E4E7", cursor: "pointer" }}
               >
                 Voir le programme
               </button>
@@ -102,7 +102,7 @@ export default function Programmes() {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
 
         {/* ── IGBS ── */}
-        <div style={{ background: "#fff", borderRadius: "12px", border: "1px solid #f0f0f0", overflow: "hidden" }}>
+        <div style={{ background: "#fff", borderRadius: "12px", border: "1px solid #E4E4E7", overflow: "hidden" }}>
           <div
             onClick={() => setShowIgbs(!showIgbs)}
             style={{ padding: "1.25rem", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", background: showIgbs ? "#EFF6FF" : "#fff" }}
@@ -115,36 +115,36 @@ export default function Programmes() {
                   Pré-incubation
                 </span>
               </div>
-              <p style={{ fontSize: "12px", color: "#888", marginTop: "4px" }}>
+              <p style={{ fontSize: "12px", color: "#71717A", marginTop: "4px" }}>
                 {cohortesIGBS.length} cohorte(s) — Green Business Studio
               </p>
             </div>
-            <span style={{ fontSize: "18px", color: "#888" }}>{showIgbs ? "▲" : "▼"}</span>
+            <span style={{ fontSize: "18px", color: "#71717A" }}>{showIgbs ? "▲" : "▼"}</span>
           </div>
 
           {showIgbs && (
             <div style={{ padding: "0 1.25rem 1.25rem" }}>
               {reportingExterne?.global && (
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px", marginBottom: "1rem" }}>
-                  <div style={{ background: "#f8f9fa", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
+                  <div style={{ background: "#FAFAFA", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
                     <div style={{ fontSize: "18px", fontWeight: "700", color: "#1F75BE" }}>{reportingExterne.global.entreprises}</div>
-                    <div style={{ fontSize: "11px", color: "#888" }}>Entreprises</div>
+                    <div style={{ fontSize: "11px", color: "#71717A" }}>Entreprises</div>
                   </div>
-                  <div style={{ background: "#f8f9fa", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
+                  <div style={{ background: "#FAFAFA", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
                     <div style={{ fontSize: "18px", fontWeight: "700", color: "#9D174D" }}>{reportingExterne.global.partFemmes}%</div>
-                    <div style={{ fontSize: "11px", color: "#888" }}>Femmes</div>
+                    <div style={{ fontSize: "11px", color: "#71717A" }}>Femmes</div>
                   </div>
-                  <div style={{ background: "#f8f9fa", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
+                  <div style={{ background: "#FAFAFA", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
                     <div style={{ fontSize: "18px", fontWeight: "700", color: "#2A7A22" }}>{reportingExterne.global.emplois}</div>
-                    <div style={{ fontSize: "11px", color: "#888" }}>Emplois</div>
+                    <div style={{ fontSize: "11px", color: "#71717A" }}>Emplois</div>
                   </div>
                 </div>
               )}
               {cohortesIGBS.length === 0 ? (
-                <p style={{ color: "#aaa", fontSize: "13px" }}>Aucune cohorte IGBS.</p>
+                <p style={{ color: "#A1A1AA", fontSize: "13px" }}>Aucune cohorte IGBS.</p>
               ) : (
                 cohortesIGBS.map((c) => (
-                  <div key={c.ref} style={{ background: "#f8f9fa", borderRadius: "8px", padding: "12px", marginBottom: "8px" }}>
+                  <div key={c.ref} style={{ background: "#FAFAFA", borderRadius: "8px", padding: "12px", marginBottom: "8px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
                       <span style={{ fontWeight: "600", fontSize: "13px" }}>{c.nom}</span>
                       <span style={{
@@ -155,7 +155,7 @@ export default function Programmes() {
                         {c.statutLabel}
                       </span>
                     </div>
-                    <div style={{ fontSize: "12px", color: "#888", display: "flex", gap: "12px" }}>
+                    <div style={{ fontSize: "12px", color: "#71717A", display: "flex", gap: "12px" }}>
                       <span>👥 {c.effectif}/{c.effectifCible}</span>
                       <span>👩 {c.quotaFemmes}% femmes</span>
                       <span>📅 {c.dateDebut} → {c.dateFin}</span>
@@ -165,8 +165,8 @@ export default function Programmes() {
                 ))
               )}
               {reportingExterne?.parcours?.find(p => p.code === "IGBS")?.kpis.map((kpi) => (
-                <div key={kpi.cle} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderTop: "1px solid #f0f0f0" }}>
-                  <span style={{ fontSize: "12px", color: "#555" }}>{kpi.libelle}</span>
+                <div key={kpi.cle} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderTop: "1px solid #E4E4E7" }}>
+                  <span style={{ fontSize: "12px", color: "#71717A" }}>{kpi.libelle}</span>
                   <span style={{ fontSize: "13px", fontWeight: "700", color: kpi.atteint ? "#2A7A22" : "#B91C1C" }}>
                     {kpi.actuel}{kpi.unite} / {kpi.cible}{kpi.unite}
                   </span>
@@ -177,7 +177,7 @@ export default function Programmes() {
         </div>
 
         {/* ── SAGEO ── */}
-        <div style={{ background: "#fff", borderRadius: "12px", border: "1px solid #f0f0f0", overflow: "hidden" }}>
+        <div style={{ background: "#fff", borderRadius: "12px", border: "1px solid #E4E4E7", overflow: "hidden" }}>
           <div
             onClick={() => setShowSageo(!showSageo)}
             style={{ padding: "1.25rem", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", background: showSageo ? "#ECFDF5" : "#fff" }}
@@ -190,36 +190,36 @@ export default function Programmes() {
                   Incubation
                 </span>
               </div>
-              <p style={{ fontSize: "12px", color: "#888", marginTop: "4px" }}>
+              <p style={{ fontSize: "12px", color: "#71717A", marginTop: "4px" }}>
                 {cohortesSAGEO.length} cohorte(s) — Accompagnement PME
               </p>
             </div>
-            <span style={{ fontSize: "18px", color: "#888" }}>{showSageo ? "▲" : "▼"}</span>
+            <span style={{ fontSize: "18px", color: "#71717A" }}>{showSageo ? "▲" : "▼"}</span>
           </div>
 
           {showSageo && (
             <div style={{ padding: "0 1.25rem 1.25rem" }}>
               {reportingExterne?.global && (
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px", marginBottom: "1rem" }}>
-                  <div style={{ background: "#f8f9fa", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
+                  <div style={{ background: "#FAFAFA", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
                     <div style={{ fontSize: "18px", fontWeight: "700", color: "#1F75BE" }}>{reportingExterne.global.financementsMobilises}</div>
-                    <div style={{ fontSize: "11px", color: "#888" }}>Financement (FCFA)</div>
+                    <div style={{ fontSize: "11px", color: "#71717A" }}>Financement (FCFA)</div>
                   </div>
-                  <div style={{ background: "#f8f9fa", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
+                  <div style={{ background: "#FAFAFA", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
                     <div style={{ fontSize: "18px", fontWeight: "700", color: "#9D174D" }}>{reportingExterne.global.partFemmes}%</div>
-                    <div style={{ fontSize: "11px", color: "#888" }}>Femmes</div>
+                    <div style={{ fontSize: "11px", color: "#71717A" }}>Femmes</div>
                   </div>
-                  <div style={{ background: "#f8f9fa", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
+                  <div style={{ background: "#FAFAFA", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
                     <div style={{ fontSize: "18px", fontWeight: "700", color: "#2A7A22" }}>{reportingExterne.global.diagnosticsAboutis}</div>
-                    <div style={{ fontSize: "11px", color: "#888" }}>Diagnostics</div>
+                    <div style={{ fontSize: "11px", color: "#71717A" }}>Diagnostics</div>
                   </div>
                 </div>
               )}
               {cohortesSAGEO.length === 0 ? (
-                <p style={{ color: "#aaa", fontSize: "13px" }}>Aucune cohorte SAGEO.</p>
+                <p style={{ color: "#A1A1AA", fontSize: "13px" }}>Aucune cohorte SAGEO.</p>
               ) : (
                 cohortesSAGEO.map((c) => (
-                  <div key={c.ref} style={{ background: "#f8f9fa", borderRadius: "8px", padding: "12px", marginBottom: "8px" }}>
+                  <div key={c.ref} style={{ background: "#FAFAFA", borderRadius: "8px", padding: "12px", marginBottom: "8px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
                       <span style={{ fontWeight: "600", fontSize: "13px" }}>{c.nom}</span>
                       <span style={{
@@ -230,7 +230,7 @@ export default function Programmes() {
                         {c.statutLabel}
                       </span>
                     </div>
-                    <div style={{ fontSize: "12px", color: "#888", display: "flex", gap: "12px" }}>
+                    <div style={{ fontSize: "12px", color: "#71717A", display: "flex", gap: "12px" }}>
                       <span>👥 {c.effectif}/{c.effectifCible}</span>
                       <span>👩 {c.quotaFemmes}% femmes</span>
                       <span>📅 {c.dateDebut} → {c.dateFin}</span>
@@ -240,8 +240,8 @@ export default function Programmes() {
                 ))
               )}
               {reportingExterne?.parcours?.find(p => p.code === "SAGEO")?.kpis.map((kpi) => (
-                <div key={kpi.cle} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderTop: "1px solid #f0f0f0" }}>
-                  <span style={{ fontSize: "12px", color: "#555" }}>{kpi.libelle}</span>
+                <div key={kpi.cle} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderTop: "1px solid #E4E4E7" }}>
+                  <span style={{ fontSize: "12px", color: "#71717A" }}>{kpi.libelle}</span>
                   <span style={{ fontSize: "13px", fontWeight: "700", color: kpi.atteint ? "#2A7A22" : "#B91C1C" }}>
                     {kpi.actuel}{kpi.unite} / {kpi.cible}{kpi.unite}
                   </span>
@@ -252,7 +252,7 @@ export default function Programmes() {
         </div>
 
         {/* ── ASSO-PRO ── */}
-        <div style={{ background: "#fff", borderRadius: "12px", border: "1px solid #f0f0f0", overflow: "hidden" }}>
+        <div style={{ background: "#fff", borderRadius: "12px", border: "1px solid #E4E4E7", overflow: "hidden" }}>
           <div
             onClick={() => setShowAssoPro(!showAssoPro)}
             style={{ padding: "1.25rem", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", background: showAssoPro ? "#FEF9EC" : "#fff" }}
@@ -265,39 +265,39 @@ export default function Programmes() {
                   Développement associatif
                 </span>
               </div>
-              <p style={{ fontSize: "12px", color: "#888", marginTop: "4px" }}>
+              <p style={{ fontSize: "12px", color: "#71717A", marginTop: "4px" }}>
                 {structures.length} organisation(s) accompagnée(s)
               </p>
             </div>
-            <span style={{ fontSize: "18px", color: "#888" }}>{showAssoPro ? "▲" : "▼"}</span>
+            <span style={{ fontSize: "18px", color: "#71717A" }}>{showAssoPro ? "▲" : "▼"}</span>
           </div>
 
           {showAssoPro && (
             <div style={{ padding: "0 1.25rem 1.25rem" }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px", marginBottom: "1rem" }}>
-                <div style={{ background: "#f8f9fa", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
+                <div style={{ background: "#FAFAFA", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
                   <div style={{ fontSize: "18px", fontWeight: "700", color: "#1F75BE" }}>{structures.length}</div>
-                  <div style={{ fontSize: "11px", color: "#888" }}>Organisations</div>
+                  <div style={{ fontSize: "11px", color: "#71717A" }}>Organisations</div>
                 </div>
-                <div style={{ background: "#f8f9fa", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
+                <div style={{ background: "#FAFAFA", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
                   <div style={{ fontSize: "18px", fontWeight: "700", color: "#2A7A22" }}>
                     {structures.filter(s => s.niveau_professionnalisation?.includes("Moyen") || s.niveau_professionnalisation?.includes("Élevé")).length}
                   </div>
-                  <div style={{ fontSize: "11px", color: "#888" }}>Niveau Moyen+</div>
+                  <div style={{ fontSize: "11px", color: "#71717A" }}>Niveau Moyen+</div>
                 </div>
-                <div style={{ background: "#f8f9fa", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
+                <div style={{ background: "#FAFAFA", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
                   <div style={{ fontSize: "18px", fontWeight: "700", color: "#B91C1C" }}>
                     {structures.filter(s => s.niveau_professionnalisation?.includes("Faible")).length}
                   </div>
-                  <div style={{ fontSize: "11px", color: "#888" }}>Niveau Faible</div>
+                  <div style={{ fontSize: "11px", color: "#71717A" }}>Niveau Faible</div>
                 </div>
               </div>
 
               {structures.length === 0 ? (
-                <p style={{ color: "#aaa", fontSize: "13px" }}>Aucune organisation ASSO-PRO.</p>
+                <p style={{ color: "#A1A1AA", fontSize: "13px" }}>Aucune organisation ASSO-PRO.</p>
               ) : (
                 structures.slice(0, 5).map((st) => (
-                  <div key={st.id} style={{ background: "#f8f9fa", borderRadius: "8px", padding: "10px 12px", marginBottom: "6px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div key={st.id} style={{ background: "#FAFAFA", borderRadius: "8px", padding: "10px 12px", marginBottom: "6px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <span style={{ fontWeight: "500", fontSize: "13px" }}>{st.nom}</span>
                     {st.niveau_professionnalisation ? (
                       <span style={{
@@ -309,12 +309,12 @@ export default function Programmes() {
                       }}>
                         {st.niveau_professionnalisation.split("—")[1]?.trim() || st.niveau_professionnalisation}
                       </span>
-                    ) : <span style={{ fontSize: "11px", color: "#aaa" }}>—</span>}
+                    ) : <span style={{ fontSize: "11px", color: "#A1A1AA" }}>—</span>}
                   </div>
                 ))
               )}
               {structures.length > 5 && (
-                <p style={{ fontSize: "12px", color: "#888", textAlign: "center", marginTop: "8px" }}>
+                <p style={{ fontSize: "12px", color: "#71717A", textAlign: "center", marginTop: "8px" }}>
                   + {structures.length - 5} autre(s) organisation(s)
                 </p>
               )}

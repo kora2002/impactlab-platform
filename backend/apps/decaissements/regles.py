@@ -7,6 +7,10 @@ from django.db.models import Q, Sum
 from django.utils.dateparse import parse_date
 from rest_framework.exceptions import ValidationError
 
+from apps.ethique.regles import conflit
+from apps.notifications.models import Notification
+from apps.notifications.services import fcfa, notifier, par_role
+
 from .models import (
     BonCommande, Decision, Facture, Fournisseur, Imputation, LigneBudgetaire, MouvementCaisse, Offre, Paiement, Reception,
     Requisition, Signature,
@@ -139,6 +143,16 @@ def actions_permises(requisition, utilisateur):
 def _exiger(action, requisition, utilisateur):
     if action not in actions_permises(requisition, utilisateur):
         raise ValidationError("Cette action n'est pas possible pour vous à cette étape de la demande.")
+    offre = requisition.offres.filter(retenue=True).select_related('fournisseur').first()
+    if offre:
+        _sans_conflit(utilisateur, offre.fournisseur)
+
+
+def _sans_conflit(utilisateur, fournisseur):
+    """Exclusion M21 : qui a déclaré un conflit d'intérêts sur le fournisseur n'agit pas sur sa commande."""
+    if conflit(compte=utilisateur, fournisseur=fournisseur):
+        raise ValidationError(f"Vous avez déclaré un conflit d'intérêts avec {fournisseur.nom} : "
+                              "une autre personne doit traiter cette demande.")
 
 
 def _decider(requisition, utilisateur, etape, sens, commentaire="", derogation=False):
@@ -155,6 +169,8 @@ def soumettre(requisition, utilisateur):
     requisition.statut = Statut.SOUMISE
     requisition.save(update_fields=['statut', 'updated_at'])
     _decider(requisition, utilisateur, Etape.SOUMISSION, Sens.VALIDEE)
+    notifier(par_role('finances'), "Nouvelle demande à vérifier", f"{requisition.reference} · {requisition.objet}",
+             f"/finances/requisitions/{requisition.pk}", Notification.Categorie.DECAISSEMENT, sauf=utilisateur)
 
 
 @transaction.atomic
@@ -217,6 +233,9 @@ def renvoyer(requisition, utilisateur, commentaire=""):
     requisition.offres.all().delete()  # la demande corrigée sera de nouveau vérifiée puis mise en concurrence
     requisition.statut = Statut.BROUILLON
     requisition.save(update_fields=['statut', 'updated_at'])
+    notifier([requisition.demandeur], "Demande renvoyée pour correction",
+             f"{requisition.reference} · {commentaire.strip()}", f"/finances/requisitions/{requisition.pk}",
+             Notification.Categorie.DECAISSEMENT, sauf=utilisateur)
 
 
 @transaction.atomic
@@ -228,6 +247,9 @@ def rejeter(requisition, utilisateur, commentaire=""):
     requisition.imputations.all().delete()
     requisition.statut = Statut.REJETEE
     requisition.save(update_fields=['statut', 'updated_at'])
+    notifier([requisition.demandeur], "Demande rejetée",
+             f"{requisition.reference} · {commentaire.strip()}", f"/finances/requisitions/{requisition.pk}",
+             Notification.Categorie.DECAISSEMENT, sauf=utilisateur)
 
 
 # ─── Lot D2 : mise en concurrence, bon de commande, réception, facture ────────
@@ -280,6 +302,7 @@ def retenir(requisition, utilisateur, offre=None, commentaire=""):
     choisie = next((o for o in offres if str(o.id) == str(offre)), None)
     if choisie is None:
         raise ValidationError("Choisissez l'offre retenue.")
+    _sans_conflit(utilisateur, choisie.fournisseur)
     if choisie.fournisseur.liste_noire:
         raise ValidationError(f"{choisie.fournisseur.nom} est sur liste noire.")
     if choisie.montant > total:
@@ -292,6 +315,9 @@ def retenir(requisition, utilisateur, offre=None, commentaire=""):
     requisition.save(update_fields=['statut', 'updated_at'])
     _decider(requisition, utilisateur, Etape.CONSULTATION, Sens.VALIDEE,
              commentaire or f"Offre retenue : {choisie.fournisseur.nom}, {choisie.montant} FCFA")
+    notifier(par_role('direction'), "Demande à approuver",
+             f"{requisition.reference} · offre retenue : {choisie.fournisseur.nom}, {fcfa(choisie.montant)}",
+             f"/finances/requisitions/{requisition.pk}", Notification.Categorie.DECAISSEMENT, sauf=utilisateur)
 
 
 @transaction.atomic
@@ -335,6 +361,8 @@ def facturer(requisition, utilisateur, numero="", date=None, montant=None):
     requisition.statut = Statut.FACTUREE
     requisition.save(update_fields=['statut', 'updated_at'])
     _decider(requisition, utilisateur, Etape.FACTURE, Sens.VALIDEE, f"Facture {numero.strip()}")
+    notifier(par_role('finances'), "Facture à payer", f"{requisition.reference} · facture {numero.strip()}, {fcfa(montant)}",
+             f"/finances/requisitions/{requisition.pk}", Notification.Categorie.DECAISSEMENT, sauf=utilisateur)
 
 
 # ─── Lot D3 : paiement et caisse ──────────────────────────────────────────────
@@ -347,6 +375,14 @@ def signatures_requises(paiement):
 def signatures_manquantes(paiement):
     faites = set(paiement.signatures.values_list('qualite', flat=True))
     return [qualite for qualite in signatures_requises(paiement) if qualite not in faites]
+
+
+def delai_traitement(paiement):
+    """Jours entre la soumission de la demande et l'exécution du paiement (KPI du cockpit)."""
+    soumissions = [decision.date for decision in paiement.requisition.decisions.all()
+                   if decision.etape == Etape.SOUMISSION]
+    depart = (min(soumissions) if soumissions else paiement.requisition.created_at).date()
+    return (paiement.date_execution - depart).days
 
 
 def solde_caisse():
@@ -382,6 +418,9 @@ def preparer_paiement(requisition, utilisateur, mode="", reference=""):
         'mode': mode, 'reference': reference, 'montant': montant, 'prepare_par': utilisateur})
     _decider(requisition, utilisateur, Etape.PAIEMENT, Sens.VALIDEE,
              f"Ordre de paiement préparé : {Paiement.Mode(mode).label.lower()}{' n° ' + reference if reference else ''}")
+    notifier(par_role('direction', 'finances'), "Paiement à signer",
+             f"{requisition.reference} · {Paiement.Mode(mode).label.lower()}, {fcfa(montant)}",
+             f"/finances/requisitions/{requisition.pk}", Notification.Categorie.DECAISSEMENT, sauf=utilisateur)
 
 
 @transaction.atomic
@@ -406,6 +445,9 @@ def signer(requisition, utilisateur, commentaire=""):
     requisition.save(update_fields=['statut', 'updated_at'])
     _decider(requisition, utilisateur, Etape.PAIEMENT, Sens.VALIDEE,
              commentaire or f"Paiement exécuté ({paiement.get_mode_display().lower()})")
+    notifier([requisition.demandeur], "Paiement exécuté",
+             f"{requisition.reference} · {paiement.get_mode_display().lower()}, {fcfa(paiement.montant)}",
+             f"/finances/requisitions/{requisition.pk}", Notification.Categorie.DECAISSEMENT, sauf=utilisateur)
 
 
 def approvisionner(utilisateur, montant=None, libelle=""):
@@ -456,3 +498,62 @@ def a_traiter(requisitions, utilisateur):
                          'action': libelle, 'depuis': requisition.updated_at,
                          'demandeur': requisition.demandeur.get_full_name() or requisition.demandeur.username})
     return file
+
+
+# ─── Montant en lettres (documents de décaissement imprimés) ──────────────────
+# Orthographe traditionnelle : « vingt et un », « quatre-vingts », « deux cents », « mille » invariable.
+
+_UNITES = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix",
+           "onze", "douze", "treize", "quatorze", "quinze", "seize"]
+_DIZAINES = {2: "vingt", 3: "trente", 4: "quarante", 5: "cinquante", 6: "soixante"}
+
+
+def _moins_de_cent(n, pluriel=True):
+    if n <= 16:
+        return _UNITES[n]
+    if n < 20:
+        return f"dix-{_UNITES[n - 10]}"
+    dizaine, unite = divmod(n, 10)
+    if dizaine == 7:
+        return "soixante et onze" if n == 71 else f"soixante-{_moins_de_cent(n - 60)}"
+    if dizaine == 8:
+        return ("quatre-vingts" if pluriel else "quatre-vingt") if unite == 0 else f"quatre-vingt-{_UNITES[unite]}"
+    if dizaine == 9:
+        return f"quatre-vingt-{_moins_de_cent(n - 80)}"
+    base = _DIZAINES[dizaine]
+    return base if unite == 0 else f"{base} et un" if unite == 1 else f"{base}-{_UNITES[unite]}"
+
+
+def _moins_de_mille(n, pluriel=True):
+    """pluriel=False devant « mille » : « deux cent mille », « quatre-vingt mille »."""
+    centaine, reste = divmod(n, 100)
+    if centaine == 0:
+        return _moins_de_cent(reste, pluriel)
+    tete = "cent" if centaine == 1 else f"{_UNITES[centaine]} cent"
+    if reste == 0:
+        return f"{tete}s" if centaine > 1 and pluriel else tete
+    return f"{tete} {_moins_de_cent(reste, pluriel)}"
+
+
+def nombre_en_lettres(n):
+    if n == 0:
+        return "zéro"
+    morceaux = []
+    for valeur, nom in ((10 ** 9, "milliard"), (10 ** 6, "million")):
+        quotient, n = divmod(n, valeur)
+        if quotient:
+            morceaux.append(f"{_moins_de_mille(quotient)} {nom}{'s' if quotient > 1 else ''}")
+    milliers, n = divmod(n, 1000)
+    if milliers:
+        morceaux.append("mille" if milliers == 1 else f"{_moins_de_mille(milliers, pluriel=False)} mille")
+    if n:
+        morceaux.append(_moins_de_mille(n))
+    return " ".join(morceaux)
+
+
+def montant_en_lettres(montant):
+    """905000 → « Neuf cent cinq mille francs CFA » ; 2000000 → « Deux millions de francs CFA »."""
+    montant = int(montant)
+    texte = nombre_en_lettres(montant)
+    liaison = " de" if montant >= 10 ** 6 and montant % 10 ** 6 == 0 else ""
+    return f"{texte[0].upper()}{texte[1:]}{liaison} franc{'s' if montant > 1 else ''} CFA"

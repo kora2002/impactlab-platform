@@ -34,8 +34,47 @@ import Plans from "./pages/planification/Plans";
 import Plan from "./pages/planification/Plan";
 import Projets from "./pages/projets/Projets";
 import Projet from "./pages/projets/Projet";
+import Risques from "./pages/risques/Risques";
+import Risque from "./pages/risques/Risque";
+import SuiviEvaluation from "./pages/suivi-evaluation/SuiviEvaluation";
+import ProjetSE from "./pages/suivi-evaluation/ProjetSE";
+import EvaluationSE from "./pages/suivi-evaluation/EvaluationSE";
+import Inclusion from "./pages/inclusion/Inclusion";
+import ProfilInclusion from "./pages/inclusion/ProfilInclusion";
+import Membres from "./pages/membres/Membres";
+import Membre from "./pages/membres/Membre";
+import Dons from "./pages/dons/Dons";
+import Don from "./pages/dons/Don";
+import Donateur from "./pages/dons/Donateur";
+import { Attestation, Lettre, Recu } from "./pages/dons/Documents";
+import Benevoles from "./pages/benevoles/Benevoles";
+import Benevole, { AttestationBenevole } from "./pages/benevoles/Benevole";
+import Personnel from "./pages/personnel/Personnel";
+import AgentPersonnel from "./pages/personnel/Agent";
+import FeuilleTemps from "./pages/personnel/Feuille";
+import Consultants from "./pages/consultants/Consultants";
+import IntervenantConsultant from "./pages/consultants/Intervenant";
+import MissionConsultant from "./pages/consultants/Mission";
+import Propositions from "./pages/propositions/Propositions";
+import PropositionFiche from "./pages/propositions/Proposition";
+import ImpressionProposition from "./pages/propositions/Impression";
+import Opportunites from "./pages/opportunites/Opportunites";
+import OpportuniteFiche from "./pages/opportunites/Opportunite";
+import Partenariats from "./pages/partenariats/Partenariats";
+import PartenaireFiche from "./pages/partenariats/Partenaire";
+import ConventionFiche from "./pages/partenariats/Convention";
+import MesureImpact from "./pages/mesure-impact/MesureImpact";
+import ProjetImpact from "./pages/mesure-impact/ProjetImpact";
+import { FicheImpact, RapportImpact } from "./pages/mesure-impact/Impression";
+import Ethique from "./pages/ethique/Ethique";
+import AlerteEthique from "./pages/ethique/Alerte";
+import { Signaler, SuiviSignalement } from "./pages/ethique/Signaler";
 import Requisitions from "./pages/finances/Requisitions";
 import Requisition from "./pages/finances/Requisition";
+import ImpressionDecaissement from "./pages/finances/Impression";
+import Justifications from "./pages/finances/Justifications";
+import FicheDepense from "./pages/finances/FicheDepense";
+import EtatJustifications from "./pages/finances/EtatJustifications";
 import Budgets from "./pages/finances/Budgets";
 import Fournisseurs from "./pages/finances/Fournisseurs";
 import Caisse from "./pages/finances/Caisse";
@@ -51,6 +90,9 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      {/* Canal d'alerte public (M21) : sans connexion */}
+      <Route path="/signaler" element={<Signaler />} />
+      <Route path="/signaler/suivi" element={<SuiviSignalement />} />
       <Route
         path="/"
         element={
@@ -94,13 +136,55 @@ export default function App() {
         <Route path="planification/:id" element={<Plan />} />
         <Route path="projets" element={<Projets />} />
         <Route path="projets/:id" element={<Projet />} />
+        <Route path="risques" element={<Risques />} />
+        <Route path="risques/:id" element={<Risque />} />
+        <Route path="suivi-evaluation" element={<SuiviEvaluation />} />
+        <Route path="suivi-evaluation/projets/:id" element={<ProjetSE />} />
+        <Route path="suivi-evaluation/evaluations/:id" element={<EvaluationSE />} />
+        <Route path="inclusion" element={<Inclusion />} />
+        <Route path="inclusion/beneficiaires/:id" element={<ProfilInclusion />} />
+        <Route path="membres" element={<Membres />} />
+        <Route path="membres/:id" element={<Membre />} />
+        <Route path="dons" element={<Dons />} />
+        <Route path="dons/:id" element={<Don />} />
+        <Route path="dons/:id/recu" element={<Recu />} />
+        <Route path="dons/:id/lettre" element={<Lettre />} />
+        <Route path="dons/donateurs/:id" element={<Donateur />} />
+        <Route path="dons/donateurs/:id/attestation/:annee" element={<Attestation />} />
+        <Route path="benevoles" element={<Benevoles />} />
+        <Route path="benevoles/:id" element={<Benevole />} />
+        <Route path="benevoles/:id/attestation" element={<AttestationBenevole />} />
+        <Route path="personnel" element={<Personnel />} />
+        <Route path="personnel/:id" element={<AgentPersonnel />} />
+        <Route path="personnel/feuilles/:id" element={<FeuilleTemps />} />
+        <Route path="consultants" element={<Consultants />} />
+        <Route path="consultants/intervenants/:id" element={<IntervenantConsultant />} />
+        <Route path="consultants/missions/:id" element={<MissionConsultant />} />
+        <Route path="propositions" element={<Propositions />} />
+        <Route path="propositions/:id" element={<PropositionFiche />} />
+        <Route path="propositions/:id/imprimer" element={<ImpressionProposition />} />
+        <Route path="opportunites" element={<Opportunites />} />
+        <Route path="opportunites/:id" element={<OpportuniteFiche />} />
+        <Route path="partenariats" element={<Partenariats />} />
+        <Route path="partenariats/partenaires/:id" element={<PartenaireFiche />} />
+        <Route path="partenariats/conventions/:id" element={<ConventionFiche />} />
+        <Route path="mesure-impact" element={<MesureImpact />} />
+        <Route path="mesure-impact/projets/:id" element={<ProjetImpact />} />
+        <Route path="mesure-impact/projets/:id/fiche" element={<FicheImpact />} />
+        <Route path="mesure-impact/rapport/:annee" element={<RapportImpact />} />
+        <Route path="ethique" element={<Ethique />} />
+        <Route path="ethique/alertes/:id" element={<AlerteEthique />} />
         <Route path="finances/requisitions" element={<Requisitions />} />
         <Route path="finances/requisitions/nouvelle" element={<Requisition />} />
         <Route path="finances/requisitions/:id" element={<Requisition />} />
+        <Route path="finances/requisitions/:id/imprimer/:modele" element={<ImpressionDecaissement />} />
         <Route path="finances/budgets" element={<Budgets />} />
         <Route path="finances/fournisseurs" element={<Fournisseurs />} />
         <Route path="finances/caisse" element={<Caisse />} />
         <Route path="finances/cockpit" element={<Cockpit />} />
+        <Route path="finances/justifications" element={<Justifications />} />
+        <Route path="finances/justifications/:id" element={<FicheDepense />} />
+        <Route path="finances/etat-justifications" element={<EtatJustifications />} />
       </Route>
     </Routes>
   );

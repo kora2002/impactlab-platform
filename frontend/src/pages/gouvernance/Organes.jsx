@@ -63,7 +63,7 @@ function Regles({ organe, envoyer }) {
     </label>
   );
   return (
-    <div style={{ ...styles.formulaire, marginBottom: "1rem", paddingBottom: "1rem", borderBottom: "1px solid #f0f0f0" }}>
+    <div style={{ ...styles.formulaire, marginBottom: "1rem", paddingBottom: "1rem", borderBottom: "1px solid #E4E4E7" }}>
       {nombre("reunions_par_an", "Réunions par an", true)}
       <div>Quorum : part des membres<br />
         <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
@@ -157,5 +157,5 @@ function RegistreMandats({ organe, mandats, envoyer }) {
 }
 
 const styles = {
-  formulaire: { display: "flex", gap: "14px", flexWrap: "wrap", alignItems: "end", fontSize: "13px", color: "#555" },
+  formulaire: { display: "flex", gap: "14px", flexWrap: "wrap", alignItems: "end", fontSize: "13px", color: "#71717A" },
 };
