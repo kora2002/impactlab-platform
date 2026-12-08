@@ -6,6 +6,7 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.entites.regles import perimetre
 from apps.planification.models import Action
 from apps.users.permissions import (
     EstFinancesOuDirection, LecturePilotageEcriturePlanification, LectureSeulementSaufDirection,
@@ -18,6 +19,13 @@ from .serializers import (
 )
 
 PERMISSIONS = [LecturePilotageEcriturePlanification]
+
+
+def visibles(objets, compte, chemin='entite'):
+    """Cloisonnement par entité (M22-04) : un compte d'une représentation ne voit que les projets de son périmètre, et
+    leurs activités, tâches et tranches. `chemin` mène de l'objet à l'entité de son projet."""
+    ids = perimetre(compte)
+    return objets if ids is None else objets.filter(**{f'{chemin}__in': ids})
 
 
 def projets_complets():
@@ -37,7 +45,7 @@ class ProjetListCreateView(generics.ListCreateAPIView):
     def list(self, request, *args, **kwargs):
         aujourd_hui = date.today()
         portefeuille = []
-        for projet in projets_complets():
+        for projet in visibles(projets_complets(), request.user):
             execution = calculs.execution(projet, aujourd_hui)
             finances = calculs.finances(projet, aujourd_hui)
             portefeuille.append({
@@ -55,10 +63,12 @@ class ProjetListCreateView(generics.ListCreateAPIView):
 class ProjetDetailView(generics.RetrieveUpdateDestroyAPIView):
     """GET /api/projets/<id>/ (fiche calculée)  ·  PATCH  ·  DELETE"""
     serializer_class, permission_classes = ProjetSerializer, PERMISSIONS
-    queryset = Projet.objects.all()
+
+    def get_queryset(self):
+        return visibles(Projet.objects.all(), self.request.user)
 
     def retrieve(self, request, *args, **kwargs):
-        projet = get_object_or_404(projets_complets(), pk=kwargs['pk'])
+        projet = get_object_or_404(visibles(projets_complets(), request.user), pk=kwargs['pk'])
         return Response({**ProjetSerializer(projet).data, **calculs.fiche(projet)})
 
 
@@ -87,13 +97,15 @@ class IntervenantDetailView(generics.RetrieveUpdateDestroyAPIView):
 # ─── Activités et tâches ──────────────────────────────────────────────────────
 
 class ActiviteCreateView(generics.CreateAPIView):
-    """POST /api/projets/activites/"""
+    """POST /api/projets/activites/ (le projet visé doit être dans le périmètre du compte : serializers.DuPerimetre)"""
     serializer_class, permission_classes = ActiviteSerializer, PERMISSIONS
 
 
 class ActiviteDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class, permission_classes = ActiviteSerializer, PERMISSIONS
-    queryset = Activite.objects.all()
+
+    def get_queryset(self):
+        return visibles(Activite.objects.all(), self.request.user, 'projet__entite')
 
 
 class ClotureView(APIView):
@@ -101,7 +113,7 @@ class ClotureView(APIView):
     permission_classes = PERMISSIONS
 
     def post(self, request, pk):
-        activite = get_object_or_404(Activite, pk=pk)
+        activite = get_object_or_404(visibles(Activite.objects.all(), request.user, 'projet__entite'), pk=pk)
         try:
             brut = request.data.get('date_cloture')
             jour = parse_date(str(brut)) if brut else date.today()
@@ -120,7 +132,9 @@ class TacheCreateView(generics.CreateAPIView):
 
 class TacheDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class, permission_classes = TacheSerializer, PERMISSIONS
-    queryset = Tache.objects.all()
+
+    def get_queryset(self):
+        return visibles(Tache.objects.all(), self.request.user, 'activite__projet__entite')
 
 
 # ─── Tranches (les conventions passent par /api/financements/) ────────────────
@@ -132,4 +146,6 @@ class TrancheCreateView(generics.CreateAPIView):
 
 class TrancheDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class, permission_classes = TrancheSerializer, [EstFinancesOuDirection]
-    queryset = Tranche.objects.all()
+
+    def get_queryset(self):
+        return visibles(Tranche.objects.all(), self.request.user, 'financement__projet__entite')

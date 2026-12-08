@@ -78,6 +78,7 @@ INSTALLED_APPS = [
     "apps.partenariats",
     "apps.mesure_impact",
     "apps.ethique",
+    "apps.entites",
     "apps.decaissements",
     "apps.comptabilite",
 ]

@@ -6,7 +6,7 @@ import { Carte, Etat, Pastille } from "../conductor/ui";
 import { s, texte, useDonnees } from "../conductor/outils";
 import { ROLES_ECRITURE, fcfa, messageErreur } from "../planification/outils";
 import { PHASES, TYPES_FINANCEMENT, formLigne } from "./outils";
-import { Avancement } from "./ui";
+import { Avancement, Choix } from "./ui";
 
 const VIDE = { programme: "", intitule: "", type_financement: "bailleur", date_debut: "", date_fin: "", budget: "", chef_projet: "" };
 const COLONNES = ["Code", "Intitulé", "Programme", "Phase", "Chef de projet", "Avancement", "Retards", "Reçu / acquis (FCFA)"];
@@ -18,6 +18,10 @@ export default function Projets() {
   const ressource = useDonnees("projets/");
   const programmes = useDonnees("programmes/");
   const intervenants = useDonnees("projets/intervenants/");
+  const entites = useDonnees("entites/"); // M22 : filtre par entité (siège ou représentation)
+  const [entite, setEntite] = useState("");
+  // Une entité montre aussi les projets de ses antennes et sous-entités, comme le cloisonnement (M22-04)
+  const sousEntites = (id) => [id, ...(entites.data || []).filter((x) => String(x.parent) === id).flatMap((x) => sousEntites(String(x.id)))];
   const [form, setForm] = useState(VIDE);
   const [erreur, setErreur] = useState("");
 
@@ -74,8 +78,9 @@ export default function Projets() {
         </Carte>
       )}
 
+      {(entites.data || []).length > 0 && <div style={{ marginBottom: "10px" }}><Choix valeur={entite} vide="Toutes les entités" libelle="Filtrer les projets par entité" options={[...entites.data.map((e) => [e.id, e.nom]), ["aucune", "Non rattachés"]]} onChange={setEntite} /></div>}
       <Etat ressource={ressource}>
-        {(projets) => (
+        {(tous) => { const ids = sousEntites(entite); const projets = tous.filter((p) => !entite || (entite === "aucune" ? !p.entite : ids.includes(String(p.entite)))); return (
           <Carte titre={`${projets.length} projet(s)`}>
             {projets.length === 0 ? <div style={s.centre}>Aucun projet pour l'instant.</div> : (
               <div style={{ overflowX: "auto" }}>
@@ -101,7 +106,7 @@ export default function Projets() {
               </div>
             )}
           </Carte>
-        )}
+        ); }}
       </Etat>
 
       {utilisateur?.role === "direction" && <Intervenants ressource={intervenants} />}

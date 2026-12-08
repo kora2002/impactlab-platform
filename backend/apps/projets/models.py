@@ -49,6 +49,8 @@ class Projet(models.Model):
     chef_projet      = models.ForeignKey(
         Intervenant, on_delete=models.SET_NULL, null=True, blank=True, related_name='projets')
     actions          = models.ManyToManyField('planification.Action', blank=True, related_name='projets')
+    entite           = models.ForeignKey(  # siège ou représentation qui porte le projet (M22-04) ; vide : non rattaché
+        'entites.Entite', on_delete=models.PROTECT, null=True, blank=True, related_name='projets')
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

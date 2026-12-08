@@ -1,6 +1,6 @@
 import {
   Accessibility, Banknote, BookOpen, Briefcase, Building2, FileBarChart, FileSignature, Gift, HandCoins, HandHeart, Handshake, Landmark as Banque, Plane, Settings2, ClipboardCheck, ClipboardList, Gauge, Compass, FilePenLine, Folder, FolderKanban, GraduationCap, IdCard, Landmark,
-  LayoutDashboard, ListTree, NotebookPen, Map as IconePlan, PiggyBank, Plug, Radar, Receipt, Scale, ShieldAlert, ShieldCheck, Sprout, Store, Target, TrendingUp, UserCheck, UserCog, Users, Wallet,
+  LayoutDashboard, ListTree, Network, NotebookPen, Map as IconePlan, PiggyBank, Plug, Radar, Receipt, Scale, ShieldAlert, ShieldCheck, Sprout, Store, Target, TrendingUp, UserCheck, UserCog, Users, Wallet,
 } from "lucide-react";
 
 // Le rôle tel qu'on le dirait à un collègue, pas son code technique
@@ -18,6 +18,7 @@ const RUBRIQUES = [
     { path: "/gouvernance", label: "Gouvernance", icon: Landmark, roles: ["direction"] },
     { path: "/membres", label: "Membres", icon: IdCard, roles: ["direction", "finances"] },
     { path: "/ethique", label: "Éthique et alertes", icon: ShieldCheck, roles: [...EQUIPES, "finances"] },
+    { path: "/entites", label: "Entités et représentations", icon: Network, roles: PILOTAGE },
   ] },
   { label: "Planification", icon: IconePlan, liens: [
     { path: "/planification", label: "Plan stratégique", icon: IconePlan, roles: PILOTAGE },

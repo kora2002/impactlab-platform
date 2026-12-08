@@ -78,6 +78,7 @@ urlpatterns = [
     path('api/partenariats/', include('apps.partenariats.urls')),
     path('api/mesure-impact/', include('apps.mesure_impact.urls')),
     path('api/ethique/', include('apps.ethique.urls')),
+    path('api/entites/', include('apps.entites.urls')),
 
     # API Décaissements IMPACT'LAB 360 (lignes budgétaires, réquisitions et leur circuit de validation)
     path('api/decaissements/', include('apps.decaissements.urls')),
