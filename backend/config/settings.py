@@ -193,6 +193,9 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "config.pagination.PaginationStandard",
     # Connexion : dix tentatives par minute et par adresse, pour arrêter un essai de mots de passe en série
     # Canal d'alerte public (M21) : cinq signalements et trente consultations de suivi par heure et par adresse
+    # Nombre de proxys inverses devant le serveur : 0 = adresse vue par le serveur, sinon l'en-tête X-Forwarded-For
+    # n'est lu qu'à cette profondeur (sans ce réglage, un client change d'identité en changeant l'en-tête)
+    "NUM_PROXIES": int(os.getenv("NUM_PROXIES", "0")),
     "DEFAULT_THROTTLE_RATES": {"login": os.getenv("LOGIN_THROTTLE_RATE", "10/min"), "signalement": "5/hour", "suivi_alerte": "30/hour"},
 }
 
