@@ -92,10 +92,15 @@ import Budgets from "./pages/finances/Budgets";
 import Fournisseurs from "./pages/finances/Fournisseurs";
 import Caisse from "./pages/finances/Caisse";
 import Cockpit from "./pages/finances/Cockpit";
+import Integrations from "./pages/portail/Integrations";
+import { EspacePortail, PaiementsPortail, PortailLayout, PortailProtege } from "./pages/portail/Portail";
+import { getUtilisateur } from "./services/authService";
 
 function PrivateRoute({ children }) {
   const token = localStorage.getItem("access");
   if (!token) return <Navigate to="/login" replace />;
+  // Compte du portail extranet (M24-04) : son espace, jamais les écrans internes
+  if (getUtilisateur()?.portail) return <Navigate to="/portail" replace />;
   return children;
 }
 
@@ -107,6 +112,11 @@ export default function App() {
       <Route path="/signaler" element={<Signaler />} />
       <Route path="/signaler/suivi" element={<SuiviSignalement />} />
       <Route path="/notre-impact" element={<NotreImpact />} />
+      {/* Portail extranet (M24) : comptes reliés à une fiche de membre, bénévole, consultant, partenaire ou donateur */}
+      <Route path="/portail" element={<PortailProtege><PortailLayout /></PortailProtege>}>
+        <Route index element={<EspacePortail />} />
+        <Route path="paiements" element={<PaiementsPortail />} />
+      </Route>
       <Route
         path="/"
         element={
@@ -211,6 +221,7 @@ export default function App() {
         <Route path="finances/justifications" element={<Justifications />} />
         <Route path="finances/justifications/:id" element={<FicheDepense />} />
         <Route path="finances/etat-justifications" element={<EtatJustifications />} />
+        <Route path="integrations" element={<Integrations />} />
       </Route>
     </Routes>
   );

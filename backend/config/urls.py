@@ -85,6 +85,8 @@ urlpatterns = [
     path('api/comptabilite/', include('apps.comptabilite.urls')),
     path('api/logistique/', include('apps.logistique.urls')),
     path('api/workflows/', include('apps.workflows.urls')),
+    # API Portail et intégrations IMPACT'LAB 360 (clés d'API, webhooks, registre partagé, extranet, paiements en ligne)
+    path('api/portail/', include('apps.portail.urls')),
     # API Tableaux de bord et reporting IMPACT'LAB 360 (dix tableaux, rapports standards, page publique « Notre impact »)
     path('api/pilotage/', include('apps.pilotage.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

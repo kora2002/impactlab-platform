@@ -30,6 +30,8 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
             'email'     : self.user.email,
             'nom'       : self.user.get_full_name(),
             'role'      : self.user.role,
+            # Compte du portail extranet (M24-04) : l'espace qu'il ouvre, sinon None
+            'portail'   : getattr(getattr(self.user, 'compte_portail', None), 'espace', None),
             'telephone' : self.user.telephone,
         }
         return data

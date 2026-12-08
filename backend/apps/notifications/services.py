@@ -11,7 +11,8 @@ def fcfa(montant):
 
 def par_role(*roles):
     """Les comptes actifs d'un ou plusieurs rôles (finances, direction…)."""
-    return Utilisateur.objects.filter(role__in=roles, is_active=True)
+    # les comptes du portail extranet (M24) ont le rôle terrain mais ne sont pas de l'équipe
+    return Utilisateur.objects.filter(role__in=roles, is_active=True, compte_portail__isnull=True)
 
 
 def notifier(destinataires, titre, message='', lien='', categorie=Notification.Categorie.SYSTEME, sauf=None):

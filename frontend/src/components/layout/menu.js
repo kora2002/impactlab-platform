@@ -1,7 +1,7 @@
 import {
   Accessibility, Banknote, BookOpen, Briefcase, Building2, FileBarChart, FileSignature, Gift, HandCoins, HandHeart, Handshake, Landmark as Banque, Package, Plane, Settings2, ClipboardCheck, ClipboardList, Gauge, Compass, FilePenLine, Folder, FolderKanban, GraduationCap, IdCard, Landmark,
   LayoutDashboard, ListTree, Network, NotebookPen, Map as IconePlan, PiggyBank, Plug, Radar, Receipt, Scale, ShieldAlert, ShieldCheck, Sprout, Store, Target, TrendingUp, UserCheck, UserCog, Users, Wallet,
-  Workflow, ChartColumnBig,
+  Workflow, Waypoints, ChartColumnBig,
 } from "lucide-react";
 
 // Le rôle tel qu'on le dirait à un collègue, pas son code technique
@@ -79,6 +79,7 @@ const RUBRIQUES = [
   { label: "Administration", icon: Plug, liens: [
     { path: "/equipe", label: "Équipe", icon: UserCog, roles: ["direction"] },
     { path: "/connecteurs", label: "Connecteurs", icon: Plug, roles: ["direction"] },
+    { path: "/integrations", label: "Intégrations et portail", icon: Waypoints, roles: ["direction", "finances"] },
   ] },
 ];
 

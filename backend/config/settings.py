@@ -83,6 +83,7 @@ INSTALLED_APPS = [
     "apps.comptabilite",
     "apps.logistique",
     "apps.workflows",
+    "apps.portail",
     "apps.pilotage",
 ]
 
@@ -188,7 +189,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # ==========================================================
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        # JWT de simplejwt ; un compte du portail extranet n'y ouvre que son espace (M24-04)
+        "apps.portail.authentification.JWTCloisonne",
     ),
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticated",
@@ -204,6 +206,10 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {"login": os.getenv("LOGIN_THROTTLE_RATE", "10/min"), "signalement": "5/hour", "suivi_alerte": "30/hour",
                                "impact_public": "60/min"},  # page publique « Notre impact » (M23-04)
 }
+
+# Paiements en ligne du portail (M24-05) : retour de l'opérateur simulé tant que l'agrégateur n'est pas branché.
+# À mettre à False en production : sinon un titulaire peut confirmer lui-même un paiement qu'il n'a pas fait.
+PAIEMENT_SIMULE = os.getenv("PAIEMENT_SIMULE", "False") == "True"
 
 # ==========================================================
 # JWT
