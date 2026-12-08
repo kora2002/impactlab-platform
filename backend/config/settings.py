@@ -82,6 +82,7 @@ INSTALLED_APPS = [
     "apps.decaissements",
     "apps.comptabilite",
     "apps.logistique",
+    "apps.workflows",
 ]
 
 # ==========================================================
@@ -96,6 +97,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "apps.workflows.journal.JournalMiddleware",  # journal d'audit des écritures (M20-05)
 ]
 
 # ==========================================================

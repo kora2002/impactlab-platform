@@ -75,6 +75,10 @@ import FicheArchive from "./pages/logistique/Archives";
 import FicheMissionLogistique from "./pages/logistique/Missions";
 import Entites from "./pages/entites/Entites";
 import EntiteFiche from "./pages/entites/Entite";
+import Procedures from "./pages/workflows/Procedures";
+import ProcedureFiche from "./pages/workflows/Procedure";
+import DemandeCircuit from "./pages/workflows/Demande";
+import ImpressionModele from "./pages/workflows/Impression";
 import Requisitions from "./pages/finances/Requisitions";
 import Requisition from "./pages/finances/Requisition";
 import ImpressionDecaissement from "./pages/finances/Impression";
@@ -186,6 +190,10 @@ export default function App() {
         <Route path="logistique/missions/:id" element={<FicheMissionLogistique />} />
         <Route path="entites" element={<Entites />} />
         <Route path="entites/:id" element={<EntiteFiche />} />
+        <Route path="procedures" element={<Procedures />} />
+        <Route path="procedures/manuel/:code" element={<ProcedureFiche />} />
+        <Route path="procedures/demandes/:id" element={<DemandeCircuit />} />
+        <Route path="procedures/modeles/:id/imprimer" element={<ImpressionModele />} />
         <Route path="finances/requisitions" element={<Requisitions />} />
         <Route path="finances/requisitions/nouvelle" element={<Requisition />} />
         <Route path="finances/requisitions/:id" element={<Requisition />} />

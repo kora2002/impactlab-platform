@@ -84,4 +84,5 @@ urlpatterns = [
     path('api/decaissements/', include('apps.decaissements.urls')),
     path('api/comptabilite/', include('apps.comptabilite.urls')),
     path('api/logistique/', include('apps.logistique.urls')),
+    path('api/workflows/', include('apps.workflows.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
