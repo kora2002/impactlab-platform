@@ -3,13 +3,16 @@ from datetime import date
 from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models.functions import Length
 
 
 def numero_suivant(modele, champ, prefixe):
     """PREFIXE-AAAA-NNN suivant pour l'année en cours (REQ-2026-001, BC-2026-014…)."""
     # shortcut: deux créations simultanées peuvent viser le même numéro (l'unicité refuse la seconde), à verrouiller si l'usage le demande
     debut = f"{prefixe}-{date.today().year}-"
-    dernier = modele.objects.filter(**{f"{champ}__startswith": debut}).order_by(f"-{champ}").values_list(champ, flat=True).first()
+    # tri par longueur puis texte : à préfixe égal, c'est l'ordre numérique (CA-2026-1000 vient après CA-2026-999)
+    dernier = (modele.objects.filter(**{f"{champ}__startswith": debut}).order_by(Length(champ).desc(), f"-{champ}")
+               .values_list(champ, flat=True).first())
     return f"{debut}{(int(dernier.rsplit('-', 1)[1]) + 1) if dernier else 1:03d}"
 
 
