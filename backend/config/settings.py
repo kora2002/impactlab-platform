@@ -81,6 +81,7 @@ INSTALLED_APPS = [
     "apps.entites",
     "apps.decaissements",
     "apps.comptabilite",
+    "apps.logistique",
 ]
 
 # ==========================================================

@@ -83,4 +83,5 @@ urlpatterns = [
     # API Décaissements IMPACT'LAB 360 (lignes budgétaires, réquisitions et leur circuit de validation)
     path('api/decaissements/', include('apps.decaissements.urls')),
     path('api/comptabilite/', include('apps.comptabilite.urls')),
+    path('api/logistique/', include('apps.logistique.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

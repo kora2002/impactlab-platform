@@ -64,62 +64,12 @@ function ListeMissions() {
             </Etat>
           </CardContent>
         </Card>
-        <NouvelleMission onCree={() => missions.recharger()} />
+        <Card className="max-w-xl self-start 2xl:max-w-none">
+          <CardHeader><CardTitle>Demander une mission</CardTitle><CardDescription>Frais calculés au barème, ordre de mission et visa d'accueil : la demande se fait dans Logistique.</CardDescription></CardHeader>
+          <CardContent><Link to="/logistique?onglet=missions" className="font-semibold text-primary hover:underline"><Plus aria-hidden="true" className="inline size-4" /> Demander une mission</Link></CardContent>
+        </Card>
       </div>
     </div>
-  );
-}
-
-function NouvelleMission({ onCree }) {
-  const projets = useDonnees("decaissements/projets/");
-  const vide = { destination: "", objet: "", debut: aujourdhui(), fin: aujourdhui(), projet: "", ligne: "", avance: "0" };
-  const [form, setForm] = useState(vide);
-  const [message, setMessage] = useState({ texte: "", erreur: false });
-  const changer = (cle, valeur) => setForm((f) => ({ ...f, [cle]: valeur }));
-
-  const envoyer = (e) => {
-    e.preventDefault();
-    setMessage({ texte: "", erreur: false });
-    api.post("comptabilite/missions/", form)
-      .then((res) => { setForm(vide); setMessage({ texte: `Mission ${res.data.reference} soumise à la Direction.`, erreur: false }); onCree(); })
-      .catch((err) => setMessage({ texte: messageErreur(err), erreur: true }));
-  };
-
-  return (
-    <Card className="max-w-xl self-start 2xl:max-w-none">
-      <CardHeader><CardTitle>Demander une mission</CardTitle><CardDescription>La Direction l'approuve, puis les Finances versent l'avance.</CardDescription></CardHeader>
-      <CardContent>
-        <form onSubmit={envoyer} className="grid gap-3">
-          {message.texte && <p role={message.erreur ? "alert" : "status"} className={`rounded-md border px-3 py-2 text-sm ${message.erreur ? "border-destructive/30 bg-destructive-soft text-destructive" : "border-success/30 bg-success-soft text-success"}`}>{message.texte}</p>}
-          <div><Label htmlFor="m-destination">Destination</Label><Input id="m-destination" required maxLength={200} value={form.destination} onChange={(e) => changer("destination", e.target.value)} placeholder="Bouaké" /></div>
-          <div><Label htmlFor="m-objet">Objet</Label><Input id="m-objet" required maxLength={255} value={form.objet} onChange={(e) => changer("objet", e.target.value)} /></div>
-          <div className="grid grid-cols-2 gap-3">
-            <div><Label htmlFor="m-debut">Départ</Label><Input id="m-debut" type="date" required value={form.debut} onChange={(e) => changer("debut", e.target.value)} /></div>
-            <div><Label htmlFor="m-fin">Retour</Label><Input id="m-fin" type="date" required value={form.fin} onChange={(e) => changer("fin", e.target.value)} /></div>
-          </div>
-          <div>
-            <Label htmlFor="m-projet">Projet</Label>
-            <Select id="m-projet" required value={form.projet} onChange={(e) => setForm({ ...form, projet: e.target.value, ligne: "" })}>
-              <option value="">Choisir…</option>
-              {(projets.data || []).map((p) => <option key={p.id} value={p.id}>{p.libelle}</option>)}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="m-ligne">Ligne budgétaire</Label>
-            <Select id="m-ligne" required disabled={!form.projet} value={form.ligne} onChange={(e) => changer("ligne", e.target.value)}>
-              <option value="">Choisir…</option>
-              {((projets.data || []).find((p) => String(p.id) === form.projet)?.lignes || []).map((l) => <option key={l.id} value={l.id}>{l.libelle}</option>)}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="m-avance">Avance demandée (FCFA)</Label>
-            <Input id="m-avance" type="number" min="0" step="1" required value={form.avance} onChange={(e) => changer("avance", e.target.value)} aria-describedby="m-aide" />
-            <p id="m-aide" className="mt-1 text-xs text-muted-foreground">Transport, hébergement, perdiems. Aucun barème n'est appliqué tant que la politique de mission n'est pas paramétrée.</p>
-          </div>
-          <Button type="submit"><Plus aria-hidden="true" /> Soumettre la mission</Button>
-        </form>
-      </CardContent>
-    </Card>
   );
 }
 
@@ -145,7 +95,7 @@ function FicheMission({ id }) {
         const ecart = m.depenses === null ? null : m.avance - m.depenses;
         return (
           <div className="mx-auto max-w-6xl">
-            <p className="text-sm text-muted-foreground"><Link to="/finances/missions" className="hover:underline">Missions</Link></p>
+            <p className="text-sm text-muted-foreground"><Link to="/finances/missions" className="hover:underline">Missions</Link> · <Link to={`/logistique/missions/${m.id}`} className="hover:underline">Ordre de mission, frais au barème et visa d'accueil</Link></p>
             <h1 className="mb-1 flex flex-wrap items-center gap-2 text-[24px] font-semibold leading-tight tracking-[-0.015em]">{m.reference} <Badge variant={STATUTS[m.statut]}>{m.statut_libelle}</Badge></h1>
             <p className="mb-5 text-sm text-muted-foreground">{m.missionnaire_nom} · {m.destination} · {dateFr(m.debut)} au {dateFr(m.fin)} ({m.duree} jours)</p>
             <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_360px]">

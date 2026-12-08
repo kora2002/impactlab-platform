@@ -1,5 +1,5 @@
 import {
-  Accessibility, Banknote, BookOpen, Briefcase, Building2, FileBarChart, FileSignature, Gift, HandCoins, HandHeart, Handshake, Landmark as Banque, Plane, Settings2, ClipboardCheck, ClipboardList, Gauge, Compass, FilePenLine, Folder, FolderKanban, GraduationCap, IdCard, Landmark,
+  Accessibility, Banknote, BookOpen, Briefcase, Building2, FileBarChart, FileSignature, Gift, HandCoins, HandHeart, Handshake, Landmark as Banque, Package, Plane, Settings2, ClipboardCheck, ClipboardList, Gauge, Compass, FilePenLine, Folder, FolderKanban, GraduationCap, IdCard, Landmark,
   LayoutDashboard, ListTree, Network, NotebookPen, Map as IconePlan, PiggyBank, Plug, Radar, Receipt, Scale, ShieldAlert, ShieldCheck, Sprout, Store, Target, TrendingUp, UserCheck, UserCog, Users, Wallet,
 } from "lucide-react";
 
@@ -71,6 +71,7 @@ const RUBRIQUES = [
     { path: "/personnel", label: "Personnel", icon: Briefcase, roles: [...EQUIPES, "finances"] },
     { path: "/consultants", label: "Consultants", icon: UserCheck, roles: PILOTAGE },
     { path: "/documents", label: "Documents", icon: Folder, roles: [...EQUIPES, "finances"] },
+    { path: "/logistique", label: "Logistique", icon: Package, roles: [...EQUIPES, "finances"] },
   ] },
   { label: "Administration", icon: Plug, liens: [
     { path: "/equipe", label: "Équipe", icon: UserCog, roles: ["direction"] },

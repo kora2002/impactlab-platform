@@ -69,6 +69,10 @@ import { FicheImpact, RapportImpact } from "./pages/mesure-impact/Impression";
 import Ethique from "./pages/ethique/Ethique";
 import AlerteEthique from "./pages/ethique/Alerte";
 import { Signaler, SuiviSignalement } from "./pages/ethique/Signaler";
+import Logistique from "./pages/logistique/Logistique";
+import FicheCourrier from "./pages/logistique/Courrier";
+import FicheArchive from "./pages/logistique/Archives";
+import FicheMissionLogistique from "./pages/logistique/Missions";
 import Entites from "./pages/entites/Entites";
 import EntiteFiche from "./pages/entites/Entite";
 import Requisitions from "./pages/finances/Requisitions";
@@ -176,6 +180,10 @@ export default function App() {
         <Route path="mesure-impact/rapport/:annee" element={<RapportImpact />} />
         <Route path="ethique" element={<Ethique />} />
         <Route path="ethique/alertes/:id" element={<AlerteEthique />} />
+        <Route path="logistique" element={<Logistique />} />
+        <Route path="logistique/courriers/:id" element={<FicheCourrier />} />
+        <Route path="logistique/archives/:id" element={<FicheArchive />} />
+        <Route path="logistique/missions/:id" element={<FicheMissionLogistique />} />
         <Route path="entites" element={<Entites />} />
         <Route path="entites/:id" element={<EntiteFiche />} />
         <Route path="finances/requisitions" element={<Requisitions />} />
