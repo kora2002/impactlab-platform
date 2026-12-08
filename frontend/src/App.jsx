@@ -69,6 +69,9 @@ import { FicheImpact, RapportImpact } from "./pages/mesure-impact/Impression";
 import Ethique from "./pages/ethique/Ethique";
 import AlerteEthique from "./pages/ethique/Alerte";
 import { Signaler, SuiviSignalement } from "./pages/ethique/Signaler";
+import Pilotage from "./pages/pilotage/Pilotage";
+import RapportPilotage from "./pages/pilotage/Rapport";
+import NotreImpact from "./pages/pilotage/NotreImpact";
 import Logistique from "./pages/logistique/Logistique";
 import FicheCourrier from "./pages/logistique/Courrier";
 import FicheArchive from "./pages/logistique/Archives";
@@ -103,6 +106,7 @@ export default function App() {
       {/* Canal d'alerte public (M21) : sans connexion */}
       <Route path="/signaler" element={<Signaler />} />
       <Route path="/signaler/suivi" element={<SuiviSignalement />} />
+      <Route path="/notre-impact" element={<NotreImpact />} />
       <Route
         path="/"
         element={
@@ -184,6 +188,8 @@ export default function App() {
         <Route path="mesure-impact/rapport/:annee" element={<RapportImpact />} />
         <Route path="ethique" element={<Ethique />} />
         <Route path="ethique/alertes/:id" element={<AlerteEthique />} />
+        <Route path="pilotage" element={<Pilotage />} />
+        <Route path="pilotage/rapports/:code" element={<RapportPilotage />} />
         <Route path="logistique" element={<Logistique />} />
         <Route path="logistique/courriers/:id" element={<FicheCourrier />} />
         <Route path="logistique/archives/:id" element={<FicheArchive />} />

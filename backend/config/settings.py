@@ -83,6 +83,7 @@ INSTALLED_APPS = [
     "apps.comptabilite",
     "apps.logistique",
     "apps.workflows",
+    "apps.pilotage",
 ]
 
 # ==========================================================
@@ -200,7 +201,8 @@ REST_FRAMEWORK = {
     # Nombre de proxys inverses devant le serveur : 0 = adresse vue par le serveur, sinon l'en-tête X-Forwarded-For
     # n'est lu qu'à cette profondeur (sans ce réglage, un client change d'identité en changeant l'en-tête)
     "NUM_PROXIES": int(os.getenv("NUM_PROXIES", "0")),
-    "DEFAULT_THROTTLE_RATES": {"login": os.getenv("LOGIN_THROTTLE_RATE", "10/min"), "signalement": "5/hour", "suivi_alerte": "30/hour"},
+    "DEFAULT_THROTTLE_RATES": {"login": os.getenv("LOGIN_THROTTLE_RATE", "10/min"), "signalement": "5/hour", "suivi_alerte": "30/hour",
+                               "impact_public": "60/min"},  # page publique « Notre impact » (M23-04)
 }
 
 # ==========================================================
